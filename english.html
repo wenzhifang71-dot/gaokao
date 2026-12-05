@@ -2,7 +2,7 @@
 .targets{margin:18px 0 6px;padding:12px 14px;border:1px solid #d8c9b4;border-radius:12px;background:#fffdf8}
 .targets h3{margin:0 0 8px;font-size:15px;color:#7a4a1c}
 .tgrid{display:flex;flex-wrap:wrap;gap:8px}
-.tchip{display:inline-flex;align-items:center;gap:6px;border:1px solid #d3c3ac;border-radius:999px;padding:3px 6px 3px 10px;background:#fff;font-size:14px}
+.tchip{cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid #d3c3ac;border-radius:999px;padding:3px 6px 3px 10px;background:#fff;font-size:14px}
 .tchip.on{border-color:#bd7527;background:#ffe6a9}
 .tchip b{font-weight:600}
 .tchip i{font-style:normal;color:#6b5a45;font-size:13px}
@@ -64,9 +64,12 @@ html[data-theme="dark"] .article-fav[aria-pressed="true"]{background:#503d23;bor
     return '<section class="targets"><h3>本篇目标词 · '+ts.length+' 个（点\u2606收藏，已收藏的在上方尖角标里）</h3><div class="tgrid">'+chips+'</div></section>';
   };
   document.addEventListener('click',function(e){
-    const b=e.target&&e.target.closest&&e.target.closest('[data-tfav]');
+    const hit=e.target&&e.target.closest&&e.target.closest('.tchip');
+    if(!hit) return;
+    const b=hit.querySelector('[data-tfav]');
     if(!b) return;
     e.preventDefault();
+    e.stopPropagation();
     const w=b.getAttribute('data-tfav'), m=b.getAttribute('data-tmean')||'';
     toggleFavWord(w,m);
     const on=isFavWord(w);
