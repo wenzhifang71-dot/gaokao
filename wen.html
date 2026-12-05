@@ -120,7 +120,7 @@ article{max-width:42em;margin-inline:auto}.para + .para{margin-top:1.35em}.para 
 <h1>每日阅读</h1>
 <div id="daily-articles"></div>
 <div class="library-actions">
-<button type="button" id="all-articles-open">全部篇目</button>
+<button type="button" id="all-articles-open">全部篇目</button><button type="button" id="extra-articles-open">课外篇目</button>
 <button type="button" id="library-recitation">背诵营</button>
 <button type="button" id="library-clips">我的夹子</button>
 </div>
@@ -2394,6 +2394,8 @@ function wordCount(entry) {
 
 
 const requiredArticles = articles.filter(entry => !entry.isExtracurricular);
+const extraArticles = articles.filter(entry => entry.isExtracurricular);
+let libraryScope = 'required';
 
 function localDay(date) {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
@@ -2435,7 +2437,10 @@ function renderLibrary() {
   const dynasty = byId('library-dynasty').value;
   const read = byId('library-read').value;
   const favorite = byId('library-favorite').value;
-  const matches = requiredArticles.filter(entry =>
+  const pool = libraryScope === 'extra' ? extraArticles : requiredArticles;
+  const libraryHeading = document.querySelector('#all-articles h1');
+  if (libraryHeading) libraryHeading.textContent = libraryScope === 'extra' ? '课外篇目' : '全部篇目';
+  const matches = pool.filter(entry =>
     (!dynasty || entry.dynasty === dynasty) &&
     (!read || entry.read === (read === 'yes')) &&
     (!favorite || entry.favorite === (favorite === 'yes')) &&
@@ -2470,7 +2475,7 @@ function renderDaily() {
   }));
 }
 
-for (const dynasty of new Set(requiredArticles.map(entry => entry.dynasty).filter(Boolean))) {
+for (const dynasty of new Set(articles.map(entry => entry.dynasty).filter(Boolean))) {
   byId('library-dynasty').append(new Option(dynasty, dynasty));
 }
 for (const id of ['library-search', 'library-dynasty', 'library-read', 'library-favorite']) {
@@ -2724,7 +2729,9 @@ function navigate(next) {
 for (const button of document.querySelectorAll('[data-page]')) button.onclick = () => navigate(button.dataset.page);
 byId('library-back').onclick = () => navigate(readingOrigin);
 byId('all-articles-open').textContent = '全部篇目（' + requiredArticles.length + ' 篇）';
-byId('all-articles-open').onclick = () => navigate('all-articles');
+byId('all-articles-open').onclick = () => { libraryScope = 'required'; navigate('all-articles'); };
+byId('extra-articles-open').textContent = '课外篇目（' + extraArticles.length + ' 篇）';
+byId('extra-articles-open').onclick = () => { libraryScope = 'extra'; navigate('all-articles'); };
 byId('all-articles-back').onclick = () => navigate('library');
 byId('library-recitation').onclick = () => navigate('recitation');
 byId('library-clips').onclick = () => navigate('clips');
