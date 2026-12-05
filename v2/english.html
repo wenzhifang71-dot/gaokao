@@ -302,6 +302,42 @@ function diagram(q,i){
  return '<div class="sentence-diagram">'+componentChunks[i].map((x,k)=>{const label=componentLabels[i][k];const type=label==='主语'?'subject':label==='谓语'?'verb':label.endsWith('宾语')?'object':label==='表语'?'predicate':label.endsWith('状语')?'adverbial':label==='同位语'?'appositive':'other';return '<div class="'+type+'"><span class="en" lang="en">'+esc(x)+'</span><small>'+label+'</small></div>'}).join('')+'</div>';
 }
 let writingIndex=0;
+
+const tenseData=[
+ ['一般现在时','do / does','am / is / are + done','He writes a letter every day.','A letter is written by him every day.','第三人称单数加 -s；客观真理、习惯、时刻表用一般现在时。'],
+ ['一般过去时','did','was / were + done','They built the bridge in 1990.','The bridge was built in 1990.','与明确过去时间连用；used to 表过去习惯，would 只表过去反复动作。'],
+ ['一般将来时','will do / be going to do','will be + done','We will finish the work tomorrow.','The work will be finished tomorrow.','be going to 表计划或有迹象；时间/条件状语从句中用一般现在时表将来。'],
+ ['过去将来时','would do / was going to do','would be + done','He said he would come.','He said the work would be finished.','多用于宾语从句，受主句过去时制约。'],
+ ['现在进行时','am / is / are + doing','am / is / are being + done','They are repairing the road.','The road is being repaired.','see、know、belong to、have（拥有）等状态动词一般不用进行时。'],
+ ['过去进行时','was / were + doing','was / were being + done','She was cleaning the room at eight.','The room was being cleaned at eight.','常与一般过去时配合：进行时铺背景，过去时点动作。'],
+ ['将来进行时','will be + doing','（几乎不用被动）','This time tomorrow I will be flying to Tokyo.','—','表示将来某时刻正在进行；高中只需主动形式。'],
+ ['过去将来进行时','would be + doing','（不用被动）','He said he would be working at nine.','—','高中只需认得，出现在宾语从句里。'],
+ ['现在完成时','have / has + done','have / has been + done','I have finished the report.','The report has been finished.','不与明确的过去时间连用；区分 have been to（去过）与 have gone to（去了）。'],
+ ['过去完成时','had + done','had been + done','By 2010 they had built ten schools.','By 2010 ten schools had been built.','「过去的过去」；常与 by、before、when 连用。'],
+ ['将来完成时','will have + done','will have been + done','By next June we will have planted 1,000 trees.','By next June 1,000 trees will have been planted.','必须与 by + 将来时间连用。'],
+ ['过去将来完成时','would have + done','would have been + done','He said he would have finished by then.','—','高中只需认得，出现在宾语从句。'],
+ ['现在完成进行时','have / has been + doing','（不用被动）','She has been teaching here for ten years.','—','强调持续到现在且可能继续；无被动形式。'],
+ ['过去完成进行时','had been + doing','（不用被动）','He had been waiting for two hours when she came.','—','强调持续到过去某一点；无被动形式。'],
+ ['将来完成进行时','will have been + doing','（不用被动）','By May he will have been working here for a year.','—','高中极少考，认得即可。'],
+ ['过去将来完成进行时','would have been + doing','（不用被动）','—','—','高中不考，仅作了解。']
+];
+function tenseSection(){
+ const rows=tenseData.map(function(r,i){
+  return '<tr><td class="tt-name">'+r[0]+'</td><td class="tt-act">'+r[1]+'</td><td class="tt-pas">'+r[2]+'</td>'
+   +'<td class="tt-ex"><span class="en" lang="en">'+r[3]+'</span>'+(r[4]&&r[4]!=='—'?'<br><span class="en tt-p" lang="en">'+r[4]+'</span>':'')+'</td>'
+   +'<td class="tt-tip">'+r[5]+'</td></tr>';
+ }).join('');
+ return '<article><h2>时态 × 语态总表（高中全部 16 种）</h2>'
+  +'<p>被动语态只有一个公式：<b>be + 过去分词</b>，时态的变化全部体现在 <b>be</b> 上。下表把 16 个时态的主动、被动并列，灰色小字是被动例句。</p>'
+  +'<div class="tense-wrap"><table class="tense-table"><thead><tr><th>时态</th><th>主动结构</th><th>被动结构</th><th>例句（主动 / 被动）</th><th>高中要点</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+  +'<details class="tense-note"><summary>被动语态的 4 类特殊情况（必看）</summary><ol>'
+  +'<li><b>不能用被动的动词</b>：happen、occur、take place、break out、belong to、consist of、last、appear、arrive。它们是「发生/属于/由…组成」这类不以人为主体的动作。</li>'
+  +'<li><b>主动表被动</b>：The book <i>sells</i> well.（书好卖）／The pen <i>writes</i> smoothly.（笔好写）／This cloth <i>washes</i> easily.（布耐洗）。主语是物、谓语表示其属性时用主动。</li>'
+  +'<li><b>不定式表被动</b>：I have nothing <i>to worry about</i>.（有事要担心）／The house is <i>to let</i>.（房屋出租）——不定式与前面名词构成动宾关系时，用主动形式表被动。</li>'
+  +'<li><b>get + 过去分词</b>：He <i>got hurt</i> in the match.／They <i>got married</i> last year. 口语化被动，强调结果或意外。</li>'
+  +'</ol></details></article>';
+}
+
 function grammarView(){
 const [stage,title,rule,sentence,answer,explanation]=course[grammarIndex];
 const groups=[...new Set(course.map(x=>x[0]))];
@@ -315,7 +351,7 @@ app.innerHTML='<h1>语法实训</h1><p>'+label+' · 第 '+(grammarIndex+1)+' 课
 '<article><h2>先拆句</h2><p>先独立找出主干和本题关键结构，再展开解析。</p>'+exercises.slice(1).map(([,t,,q,,a])=>'<section><p class="en" lang="en">'+q+'</p><details><summary>查看拆解</summary>'+answerDiagram(q)+'</details></section>').join('')+'</article>'+
 '<article><h2>再做语法填空选择题</h2><p>点选一个选项即可作答，也可直接查看答案和解析。</p>'+exercises.map(([,t,,q,a,why],i)=>{
 const ix=course.findIndex(x=>x[1]===t), options=[...distractors[ix]];options.splice((ix+studyDay())%4,0,a);
-return '<section class="section"><p class="en" lang="en">'+q.replace(new RegExp('(?<![A-Za-z])'+a+'(?![A-Za-z])'),'________')+'</p><div class="choices" aria-label="第 '+(i+1)+' 题选项">'+options.map(o=>'<button data-option="'+esc(o)+'" aria-pressed="false">'+esc(o)+'</button>').join('')+'</div><p role="status"></p><details><summary>查看答案和解析</summary><p>本题参考答案 · '+esc(a)+'</p><p>考点 · '+t+'。'+why+'</p></details></section>'}).join('')+'</article>';
+return '<section class="section"><p class="en" lang="en">'+q.replace(new RegExp('(?<![A-Za-z])'+a+'(?![A-Za-z])'),'________')+'</p><div class="choices" aria-label="第 '+(i+1)+' 题选项">'+options.map(o=>'<button data-option="'+esc(o)+'" aria-pressed="false">'+esc(o)+'</button>').join('')+'</div><p role="status"></p><details><summary>查看答案和解析</summary><p>本题参考答案 · '+esc(a)+'</p><p>考点 · '+t+'。'+why+'</p></details></section>'}).join('')+'</article>'+tenseSection();
 for(const section of app.querySelectorAll('.section'))for(const button of section.querySelectorAll('[data-option]'))button.onclick=()=>{
 const n=[...app.querySelectorAll('.section')].indexOf(section);const a=exercises[n][4];
 for(const choice of section.querySelectorAll('[data-option]'))choice.setAttribute('aria-pressed',String(choice===button));
@@ -573,6 +609,23 @@ if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWo
 #dsh-back{position:fixed;left:10px;top:8px;z-index:2147483000;padding:7px 14px;border-radius:999px;border:1px solid rgba(120,120,120,.5);background:rgba(255,255,255,.95);color:#111;font:600 14px/1.25 system-ui,"Microsoft YaHei",sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.22);cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
 #dsh-back:hover{filter:brightness(1.06)}
 [data-theme=dark] #dsh-back{background:rgba(28,32,34,.96);color:#f3f3f3;border-color:rgba(255,255,255,.38)}
+
+/* ===== 时态语态总表 ===== */
+.tense-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 6px;border:1px solid var(--line,#e5e0d8);border-radius:12px}
+.tense-table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+.tense-table th,.tense-table td{padding:8px 10px;border-bottom:1px solid var(--line,#e5e0d8);text-align:left;vertical-align:top}
+.tense-table thead th{background:rgba(0,0,0,.04);font-weight:600;white-space:nowrap;position:sticky;top:0}
+.tense-table tr:last-child td{border-bottom:0}
+.tt-name{white-space:nowrap;font-weight:600}
+.tt-act,.tt-pas{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;white-space:nowrap}
+.tt-pas{color:#c0392b}
+.tt-ex{min-width:200px}
+.tt-p{opacity:.68;font-size:13px}
+.tt-tip{min-width:170px;font-size:13px;opacity:.9}
+.tense-note{margin-top:10px}
+.tense-note ol{margin:8px 0 0;padding-left:1.3em}
+.tense-note li{margin:6px 0;line-height:1.7}
+body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
 </style>
 <button type="button" id="dsh-back" aria-label="返回上一级">← 返回</button>
 <script>
