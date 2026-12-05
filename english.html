@@ -616,14 +616,16 @@ if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWo
     }
     // 2) 所有文章：每个条目后面（列表按钮没有 data-article，按标题匹配）
     if (page === '所有文章') {
-      for (const el of app.querySelectorAll('button')) {
-        const title = (el.textContent || '').trim();
-        if (!title) continue;
-        const hit = lessons.find(l => l.title === title);
+      // 条目是 <details><summary>标题 · X 组 · 状态</summary>，也可能有 <button>
+      for (const el of app.querySelectorAll('summary, button')) {
+        let raw = (el.textContent || '').trim();
+        if (!raw) continue;
+        if (el.tagName === 'SUMMARY' && raw.indexOf(' · ') > 0) raw = raw.split(' · ')[0].trim();
+        const hit = lessons.find(l => l.title === raw);
         if (!hit) continue;
-        const sib = el.nextElementSibling;
-        if (sib && sib.classList && sib.classList.contains('article-fav')) continue;
-        el.insertAdjacentElement('afterend', makeBtn(hit.title));
+        if (el.classList && el.classList.contains('article-fav')) continue;
+        if (el.querySelector && el.querySelector('.article-fav')) continue;
+        el.appendChild(makeBtn(hit.title));
       }
     }
     // 3) 收藏夹：追加「文章」区（放在最前）
