@@ -8449,4 +8449,28 @@ knowledgeSearch.addEventListener('input', renderKnowledge);
 }
 </script><script>/* 字号调节：作用于正文容器，存本地 */(function(){var KEY="his-font";var STEPS=[100,110,120,130,145];var box=function(){return document.querySelector('main');};function apply(pct){  var el=box(); if(el){ el.style.zoom=(pct/100); }  var r=document.getElementById("font-reset"); if(r) r.textContent=pct+"%";}function load(){try{var v=parseInt(localStorage.getItem(KEY),10);if(STEPS.indexOf(v)<0)v=100;return v;}catch(e){return 100;}}function save(v){try{localStorage.setItem(KEY,String(v));}catch(e){}}var cur=load();function step(d){  var i=STEPS.indexOf(cur); if(i<0)i=0;  i=Math.min(STEPS.length-1,Math.max(0,i+d));  cur=STEPS[i]; apply(cur); save(cur);}var dec=document.getElementById("font-dec"),inc=document.getElementById("font-inc"),res=document.getElementById("font-reset");if(dec)dec.onclick=function(){step(-1);};if(inc)inc.onclick=function(){step(1);};if(res)res.onclick=function(){cur=100;apply(100);save(100);};apply(cur);window.addEventListener("load",function(){apply(cur);});})();</script>
 
+<style>
+#dsh-back{position:fixed;left:10px;top:8px;z-index:2147483000;padding:7px 14px;border-radius:999px;
+border:1px solid rgba(120,120,120,.5);background:rgba(255,255,255,.95);color:#111;
+font:600 14px/1.25 system-ui,"Microsoft YaHei",sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.22);
+cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
+#dsh-back:hover{filter:brightness(1.06)}
+[data-theme=dark] #dsh-back{background:rgba(28,32,34,.96);color:#f3f3f3;border-color:rgba(255,255,255,.38)}
+</style>
+<button type="button" id="dsh-back" aria-label="返回上一级">← 返回</button>
+<script>
+(function(){
+ var B=document.getElementById('dsh-back');
+ var st=[],cur='overview';
+ var sv=window.showView;
+ if(typeof sv==='function'){
+   window.showView=function(n){if(n!==cur){st.push(cur);cur=n;}vis();return sv.apply(this,arguments);};
+ }
+ function vis(){B.style.display=(cur&&cur!=='overview')?'block':'none';}
+ function go(){var p=st.pop()||'overview';cur=p;vis();if(typeof sv==='function')sv.call(window,p);}
+ B.onclick=go;
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();go();}});
+ vis();
+})();
+</script>
 </body></html>
