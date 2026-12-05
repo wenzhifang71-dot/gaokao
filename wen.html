@@ -138,7 +138,7 @@ article{max-width:42em;margin-inline:auto}.para + .para{margin-top:1.35em}.para 
 </section>
 
 <section class="page" id="reading" hidden><button type="button" id="library-back">← 返回文库</button><div class="heading"><div><h1 id="title"></h1><small id="xunxue-note" hidden>本篇为《荀子·劝学》全文，教材节选为其中前三段。</small><p class="byline" id="byline"></p><p id="mastered-badge" hidden>本篇已过关</p></div></div><div id="translation-float"><input type="checkbox" id="translate" hidden><button type="button" id="translation-toggle" aria-label="显示译文" aria-pressed="false">译 OFF</button><button type="button" id="appreciation-toggle" aria-label="显示赏析" aria-pressed="false">析 OFF</button><span id="translation-pending"></span></div>
-<section class="outline" aria-labelledby="outline-title"><h2 id="outline-title">篇章结构</h2><ol id="outline-steps"></ol></section>
+<section class="outline" id="reading-background" aria-labelledby="reading-background-title" hidden><h2 id="reading-background-title">写作背景</h2><p id="reading-background-content"></p></section><section class="outline" aria-labelledby="outline-title"><h2 id="outline-title">篇章结构</h2><ol id="outline-steps"></ol></section>
 <article id="article"></article><section id="poem-notes" class="outline" hidden><h2>字词注释</h2><div id="poem-note-list" class="practice-controls"></div></section><section class="outline appreciation" id="appreciation" aria-labelledby="appreciation-title" hidden><h2 id="appreciation-title">解读赏析</h2><div id="appreciation-content"></div></section><div class="training-entry" id="training-entry" hidden><button type="button" id="start-training">读完三关</button></div></section>
 <section class="page" id="training" hidden>
 <div class="heading"><h1 id="training-title"></h1><button type="button" id="training-back">返回阅读</button></div>
@@ -1667,12 +1667,20 @@ function renderAppreciation() {
   const section = byId('appreciation');
   const content = byId('appreciation-content');
   const entry = books[page].appreciation ?? appreciations[books[page].title];
+  // 写作背景：显示在正文之前，不受「析」开关影响
+  const bgSection = byId('reading-background');
+  const bgContent = byId('reading-background-content');
+  if (bgSection && bgContent) {
+    const bg = (entry && entry.background) ? String(entry.background).trim() : '';
+    bgSection.hidden = !bg;
+    bgContent.textContent = bg;
+  }
+
   section.hidden = !entry;
   content.replaceChildren();
   if (!entry) return;
 
   content.append(
-    element('h3', '写作背景'), element('p', entry.background),
     element('h3', '主旨解读'), element('p', entry.theme)
   );
 
