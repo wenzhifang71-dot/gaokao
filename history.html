@@ -1,5 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head><script>/* Safari 旧版本兼容补丁：不影响新浏览器 */(function(){if(typeof Object.hasOwn!=="function"){Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);};}if(typeof Array.prototype.at!=="function"){Array.prototype.at=function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return (i>=0&&i<this.length)?this[i]:undefined;};}if(typeof String.prototype.at!=="function"){String.prototype.at=function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return (i>=0&&i<this.length)?this[i]:undefined;};}if(typeof String.prototype.replaceAll!=="function"){String.prototype.replaceAll=function(s,r){return this.split(s).join(r);};}if(typeof Array.prototype.findLast!=="function"){Array.prototype.findLast=function(f){for(var i=this.length-1;i>=0;i--){if(f(this[i],i,this))return this[i];}return undefined;};}})();</script><meta charset="utf-8">
+<style id="hi-lesson-fav-style">
+.hi-fav{margin-left:8px;padding:2px 9px;border-radius:12px;border:1px solid #b9a184;background:#fffaf2;color:#7a4a1c;font:inherit;font-size:12px;cursor:pointer;flex:none}
+.hi-fav[data-on="1"]{background:#ffe6a9;border-color:#bd7527;color:#5a3510;font-weight:700}
+html[data-theme="dark"] .hi-fav{background:#3a3128;border-color:#8a7256;color:#ffd9a8}
+html[data-theme="dark"] .hi-fav[data-on="1"]{background:#503d23;border-color:#c99a5e;color:#ffe9c4}
+</style>
+
 <script>
 (function () {
   var theme = 'dark';
@@ -7478,7 +7485,7 @@ for(const [name, framework, exam, prompt, answer, points, url] of [...answerTemp
 }
 answerTemplatePanels[0][0].click();
 viewNames.push('favorites');
-const favoriteTypes = ['事件详解', '背诵清单', '答题模板', '教材目录', '专题资料'];
+const favoriteTypes = ['课', '事件详解', '背诵清单', '答题模板', '教材目录', '专题资料'];
 const favoriteKey = 'history-selection-favorites-v1';
 const favoriteNav = button('收藏夹', () => {
  renderFavorites();
@@ -8473,4 +8480,97 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
  vis();
 })();
 </script>
-</body></html>
+</body>
+<script>
+/* ===== 历史：教材目录「☆ 收藏本课」 ===== */
+(function () {
+  if (window.__hiLessonFav) return;
+  window.__hiLessonFav = true;
+  var KEY = 'history-selection-favorites-v1';
+
+  function readAll() {
+    try { var v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function writeAll(arr) {
+    try { localStorage.setItem(KEY, JSON.stringify(arr)); return true; }
+    catch (e) { return false; }
+  }
+  function isOn(text) {
+    return readAll().some(function (x) { return x.type === '课' && x.text === text; });
+  }
+  function toggle(text, source) {
+    var all = readAll();
+    var i = -1;
+    for (var k = 0; k < all.length; k++) {
+      if (all[k].type === '课' && all[k].text === text) { i = k; break; }
+    }
+    if (i >= 0) all.splice(i, 1);
+    else all.push({
+      id: 'lesson-' + text + '-' + Date.now(),
+      type: '课',
+      text: text,
+      source: source || '教材目录',
+      time: new Date().toISOString()
+    });
+    return writeAll(all);
+  }
+
+  function decorateCatalog() {
+    var cat = document.getElementById('catalog');
+    if (!cat) return;
+    var heads = cat.querySelectorAll('details > summary');
+    for (var i = 0; i < heads.length; i++) {
+      var sum = heads[i];
+      var strong = sum.querySelector('strong');
+      if (!strong) continue;
+      var name = (strong.textContent || '').trim();
+      if (!name) continue;
+      if (sum.querySelector('.hi-fav')) {
+        var old = sum.querySelector('.hi-fav');
+        old.setAttribute('data-on', isOn(name) ? '1' : '0');
+        old.textContent = isOn(name) ? '★ 已收藏' : '☆ 收藏本课';
+        continue;
+      }
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hi-fav';
+      b.setAttribute('data-on', isOn(name) ? '1' : '0');
+      b.textContent = isOn(name) ? '★ 已收藏' : '☆ 收藏本课';
+      b.setAttribute('aria-label', '收藏这一课：' + name);
+      b.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var nm = this.getAttribute('data-name') || '';
+        toggle(nm, '教材目录');
+        var on = isOn(nm);
+        this.setAttribute('data-on', on ? '1' : '0');
+        this.textContent = on ? '★ 已收藏' : '☆ 收藏本课';
+        var fav = document.getElementById('favorites-button');
+        if (fav && document.getElementById('favorites') && !document.getElementById('favorites').hidden) {
+          try { renderFavorites(); } catch (e) {}
+        }
+      }.bind(b));
+      b.setAttribute('data-name', name);
+      sum.appendChild(b);
+    }
+  }
+
+  var _showView = window.showView;
+  if (typeof _showView === 'function') {
+    window.showView = function (name) {
+      var r = _showView.apply(this, arguments);
+      if (name === 'catalog') { try { decorateCatalog(); } catch (e) {} }
+      return r;
+    };
+  }
+  // 收藏夹渲染后也补一次（用户可能先打开收藏夹）
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    if (el && el.id === 'favorites-button') {
+      setTimeout(function () { try { decorateCatalog(); } catch (err) {} }, 0);
+    }
+  }, true);
+})();
+</script>
+</html>
