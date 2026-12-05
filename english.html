@@ -716,4 +716,53 @@ if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWo
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261206-0114";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script></html>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261206-0114";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
+<script>
+/* ===== 数据抢救 + 空内容自救 ===== */
+(function(){
+  var K='daily-reader-fj-2027';
+  function valid(){
+    try{
+      var raw=localStorage.getItem(K);
+      if(!raw) return true;
+      var d=JSON.parse(raw);
+      if(!d || typeof d!=='object') return false;
+      var arrs=['favorites','clips','cards','lookups','days','history'];
+      for(var i=0;i<arrs.length;i++){ var k=arrs[i]; if(d[k]!=null && !Array.isArray(d[k])) return false; }
+      var objs=['settings','progress','review'];
+      for(var j=0;j<objs.length;j++){ var k2=objs[j]; if(d[k2]!=null && typeof d[k2]!=='object') return false; }
+      return true;
+    }catch(e){ return false; }
+  }
+  window.__enRepair=function(){
+    try{ var raw=localStorage.getItem(K); if(raw) localStorage.setItem(K+'-backup-'+Date.now(), raw); }catch(e){}
+    try{ localStorage.removeItem(K); }catch(e){}
+    try{ location.reload(); }catch(e){}
+  };
+  if(!valid()){ window.__enRepair(); return; }
+  setTimeout(function(){
+    try{
+      if(document.querySelectorAll('article').length>0) return;
+      var app=document.getElementById('app');
+      if(!app) return;
+      if(document.getElementById('__enfix')) return;
+      var box=document.createElement('div');
+      box.id='__enfix';
+      box.style.cssText='position:fixed;left:12px;right:12px;bottom:44px;z-index:99999;background:#fff3cd;color:#664d03;'+
+        'border:1px solid #ffe69c;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;'+
+        'box-shadow:0 4px 16px rgba(0,0,0,.18);text-align:left';
+      box.innerHTML='<b>文章没有加载出来</b><br>本机保存的学习进度可能损坏。'+
+        '点下面按钮会先把旧数据备份，再重建（文章本身不会丢）。';
+      var b=document.createElement('button');
+      b.type='button';
+      b.textContent='修复并重建';
+      b.style.cssText='margin-top:10px;font:inherit;padding:8px 18px;border-radius:999px;'+
+        'border:1px solid #664d03;background:#fff;color:#664d03;cursor:pointer';
+      b.onclick=function(){ window.__enRepair(); };
+      box.appendChild(b);
+      document.body.appendChild(box);
+    }catch(e){}
+  },2500);
+})();
+</script>
+</html>
