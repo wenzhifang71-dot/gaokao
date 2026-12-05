@@ -20,7 +20,7 @@ main{flex:1;min-height:0;overflow:auto;padding:24px 18px 60px}
 .page{max-width:760px;margin:auto}
 .heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:18px}
 #translation-float{position:fixed;z-index:4;right:16px;top:38%;width:max-content;max-width:min(10rem,100vw);display:grid;justify-items:center;gap:4px}
-#translation-toggle{width:100%;min-width:48px;min-height:48px;border-radius:24px;background:#e6e3df;color:#2b241d;box-shadow:0 3px 10px #0003;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#favorite-inline{width:100%;min-width:48px;min-height:48px;border-radius:24px;background:#e6e3df;color:#7a2b12;box-shadow:0 3px 10px #0003;font-weight:700;border:0;font-size:13px;line-height:1.15;padding:4px}:root[data-theme=dark] #favorite-inline{background:#4a3f33;color:#ffc37c}#translation-toggle{width:100%;min-width:48px;min-height:48px;border-radius:24px;background:#e6e3df;color:#2b241d;box-shadow:0 3px 10px #0003;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 :root[data-theme=dark] #translation-toggle{background:#4a4540;color:#f3e9da}
 #translation-float #translation-toggle[aria-pressed=true]{background:var(--red);color:var(--paper)}
 #translation-toggle:active{cursor:grabbing}
@@ -137,7 +137,7 @@ article{max-width:42em;margin-inline:auto}.para + .para{margin-top:1.35em}.para 
 </div><div id="library-results" aria-live="polite"></div>
 </section>
 
-<section class="page" id="reading" hidden><button type="button" id="library-back">← 返回文库</button><div class="heading"><div><h1 id="title"></h1><small id="xunxue-note" hidden>本篇为《荀子·劝学》全文，教材节选为其中前三段。</small><p class="byline" id="byline"></p><p id="mastered-badge" hidden>本篇已过关</p></div></div><div id="translation-float"><input type="checkbox" id="translate" hidden><button type="button" id="translation-toggle" aria-label="显示译文" aria-pressed="false">译 OFF</button><button type="button" id="appreciation-toggle" aria-label="显示赏析" aria-pressed="false">析 OFF</button><span id="translation-pending"></span></div>
+<section class="page" id="reading" hidden><button type="button" id="library-back">← 返回文库</button><div class="heading"><div><h1 id="title"></h1><small id="xunxue-note" hidden>本篇为《荀子·劝学》全文，教材节选为其中前三段。</small><p class="byline" id="byline"></p><p id="mastered-badge" hidden>本篇已过关</p></div></div><div id="translation-float"><input type="checkbox" id="translate" hidden><button type="button" id="translation-toggle" aria-label="显示译文" aria-pressed="false">译 OFF</button><button type="button" id="appreciation-toggle" aria-label="显示赏析" aria-pressed="false">析 OFF</button><button type="button" id="favorite-inline" hidden aria-pressed="false">☆ 收藏</button><span id="translation-pending"></span></div>
 <section class="outline" id="reading-background" aria-labelledby="reading-background-title" hidden><h2 id="reading-background-title">写作背景</h2><p id="reading-background-content"></p></section><section class="outline" aria-labelledby="outline-title"><h2 id="outline-title">篇章结构</h2><ol id="outline-steps"></ol></section>
 <article id="article"></article><section id="poem-notes" class="outline" hidden><h2>字词注释</h2><div id="poem-note-list" class="practice-controls"></div></section><section class="outline appreciation" id="appreciation" aria-labelledby="appreciation-title" hidden><h2 id="appreciation-title">解读赏析</h2><div id="appreciation-content"></div></section><div class="training-entry" id="training-entry" hidden><button type="button" id="start-training">读完三关</button></div></section>
 <section class="page" id="training" hidden>
@@ -2425,13 +2425,31 @@ function localDay(date) {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
 }
 
+function localDayKey(date) {
+  const d = date instanceof Date ? date : new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
 function dailyArticles(date) {
   const pool = articles.filter(entry => entry.isExtracurricular);
   const count = pool.length;
   const size = Math.min(2, count);
-  const start = ((localDay(date) * size % count) + count) % count;
+  if (count <= size) return pool.slice(0, size);
+  const key = localDayKey(date);
+  const q = state.dailyPush ?? (state.dailyPush = {day: '', cursor: 0});
+  if (q.day !== key) {
+    q.cursor = q.day ? (((q.cursor || 0) + size) % count) : 0;
+    q.day = key;
+    save();
+  }
+  const start = ((q.cursor % count) + count) % count;
   return Array.from({length: size}, (_, i) => pool[(start + i) % count]);
 }
+
+setInterval(() => {
+  const q = state.dailyPush;
+  if (!q || q.day !== localDayKey(new Date())) renderDaily();
+}, 30000);
 
 function recordDailyReading(entry) {
   const day = localDay(new Date());
@@ -2512,7 +2530,7 @@ byId('mark-read').onclick = () => {
   save('已标记《' + entry.title + '》为已读');
   updateReadButton(entry);
 };
-byId('favorite-article').onclick = () => {
+function toggleFavorite() {
   const entry = articles[page];
   if (!entry) return;
   const next = !entry.favorite;
@@ -2520,7 +2538,13 @@ byId('favorite-article').onclick = () => {
   save(next ? '已收藏《' + entry.title + '》' : '已取消收藏《' + entry.title + '》');
   updateReadButton(entry);
   if (page === 'library') renderDaily();
-};
+  if (page === 'clips' && typeof renderClips === 'function') renderClips();
+}
+byId('favorite-article').onclick = toggleFavorite;
+{
+  const inlineFav = byId('favorite-inline');
+  if (inlineFav) inlineFav.onclick = toggleFavorite;
+}
 
 function updateReadButton(entry) {
   const button = byId('mark-read');
@@ -2532,6 +2556,13 @@ function updateReadButton(entry) {
   fav.textContent = entry?.favorite ? '★ 已收藏' : '☆ 收藏';
   fav.setAttribute('aria-pressed', String(Boolean(entry?.favorite)));
   fav.setAttribute('aria-label', (entry?.favorite ? '取消收藏' : '收藏') + (entry ? '《' + entry.title + '》' : ''));
+  const favInline = byId('favorite-inline');
+  if (favInline) {
+    favInline.hidden = !entry;
+    favInline.textContent = entry?.favorite ? '★ 已收藏' : '☆ 收藏';
+    favInline.setAttribute('aria-pressed', String(Boolean(entry?.favorite)));
+    favInline.setAttribute('aria-label', (entry?.favorite ? '取消收藏' : '收藏') + (entry ? '《' + entry.title + '》' : ''));
+  }
 }
 
 
