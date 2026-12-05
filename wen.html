@@ -2238,6 +2238,26 @@ function renderReading() {
   byId('byline').textContent = [book.dynasty, book.author].filter(Boolean).join(' · ');
   if (typeof paintAppreciation === 'function') paintAppreciation();
   const passages = document.createDocumentFragment();
+  // ---- 长段落再切分：数据里的一个 paragraph 若过长，按约 120 汉字拆成若干小段 ----
+  const segLimit = 120;
+  const segOf = (() => {
+    const map = new Array(book.lines.length);
+    if (regroup) return map;                       // 劝学重排模式沿用原逻辑
+    if (book.notes) {                              // 诗歌：仍逐行成段
+      book.lines.forEach((_, i) => { map[i] = i; });
+      return map;
+    }
+    let current = 0, acc = 0, prevPara = null;
+    book.lines.forEach((line, i) => {
+      const p = line.paragraph;
+      const len = (line.source || '').replace(/[^\u4e00-\u9fff]/g, '').length;
+      if (p !== prevPara) { current++; acc = 0; prevPara = p; }
+      else if (acc > 0 && acc + len > segLimit) { current++; acc = 0; }
+      map[i] = current;
+      acc += len;
+    });
+    return map;
+  })();
   const paragraphBreak = /\\+n|\r\n?|\n/;
   let originalParagraph, translationParagraph, sentence;
   let previousParagraph, paragraphStart = 0;
@@ -2251,7 +2271,7 @@ function renderReading() {
   }
 
   book.lines.forEach((line, index) => {
-    const paragraph = book.notes ? index : regroup ? undefined : line.paragraph;
+    const paragraph = segOf[index];
     if (paragraph != null && paragraph !== previousParagraph) {
       originalParagraph = sentence = undefined;
     }
