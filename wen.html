@@ -1812,6 +1812,13 @@ function lookupWord(word, original, offset) {
   const senses = [...(lexicalSenses[word] ?? []), ...(focusSenseAdditions[word] ?? [])];
   const attested = examplesByWord.get(word) ?? [];
   const source = withoutPunctuation(line?.source ?? '');
+  const inherited = (() => {
+    const at = Number(offset);
+    if (!Number.isFinite(at)) return null;
+    const host = readingAnnotations(page, lineIndex).find(note =>
+      note.word !== word && note.start <= at && at < note.start + note.word.length);
+    return host && host.meaning ? {word: host.word, meaning: host.meaning} : null;
+  })();
   const batchMatch = (batchOneWords.has(word) || batchTwoWords.has(word) || batchThreeWords.has(word) || batchFourWords.has(word) || expandedLookupWords.has(word)) && senses.find(([, example]) => {
     const excerpt = withoutPunctuation(example);
     const prefix = withoutPunctuation(line?.source.slice(0, offset) ?? '');
@@ -1852,8 +1859,10 @@ function lookupWord(word, original, offset) {
     category: display?.category,
     related: display?.related.map(note => ({...note, senses:note.senses ?? []})),
     meaning: display?.meaning ?? exact?.meaning ?? (matched ? matched[0] :
+      inherited ? '（见「' + inherited.word + '」）' + inherited.meaning :
       dictionaryWords.has(word) ? '本句义待核' : '该字词暂无释义'),
     reason: display?.reason ?? exact?.reason ?? (matched ? (namedPerson ? '此处是人物姓名。' : '当前原句与该义项的短例吻合。') :
+      inherited ? '本字在「' + inherited.word + '」之内，取该词在本句的释义；本句原文：' + (line?.source ?? '') :
       line?.translate?.trim() ? '本句译文供对照：' + line.translate : '当前选段没有可用于判定的释义。'),
     senses: listed,
     other: [exact?.other, ...recorded.filter(item => item !== exact?.other)].filter(Boolean).join('；'),
