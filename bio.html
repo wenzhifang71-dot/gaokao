@@ -335,7 +335,76 @@ const homeReview=[
  ['exam','高频考点','按章速查高考设问和答题要点。','search']
 ];
 const hubCard=(route,title,desc,icon,kind='')=>'<a class="hub-card '+kind+'" href="#'+route+'"><span class="hub-icon">'+iconH(icon)+'</span><span><strong>'+safe(title)+'</strong><span class="hub-desc">'+safe(desc)+'</span></span><span class="hub-arrow">'+iconH('arrow')+'</span></a>';
-function reviewCards(){return '<div class="hub-grid">'+homeReview.map(([r,t,d,i],j)=>hubCard('review/'+r,t,d,i,'review-card review-'+j)).join('')+hubCard('genetics-foundation/seg','遗传与分子基础速查','分离定律、自由组合、伴性遗传与 DNA 计算','search','review-card review-3')+'</div>'}
+const compareSets=[
+{t:'光合作用 vs 细胞呼吸',n:'都涉及能量转化，但方向与场所相反。',h:['对比项','光合作用','细胞呼吸','判据'],r:[
+['能量流向','光能→化学能','有机物中的化学能→ATP与热能','看能量从哪来、到哪去'],
+['场所','叶绿体','细胞质基质与线粒体（有氧）','真核细胞的定位'],
+['气体','吸收CO₂、释放O₂','吸收O₂、释放CO₂（有氧）','按净交换量判断'],
+['发生条件','需光（光反应阶段）','有光无光都进行','“只在白天进行”是常见误判'],
+['物质关系','产物是有机物','消耗有机物','两者在白天可同时进行']]},
+{t:'有丝分裂 vs 减数分裂',n:'产物与染色体行为不同。',h:['对比项','有丝分裂','减数分裂','判据'],r:[
+['分裂次数','一次','连续两次','看是否出现两次分裂'],
+['同源染色体','不配对、不分离','第一次分裂后期分离','关键区别在有无同源染色体分离'],
+['子细胞数','2 个','4 个（或1个卵细胞+3个极体）','按产物计数'],
+['染色体数','子细胞与母细胞相同','子细胞减半','看是否减半'],
+['发生部位','体细胞与生殖原细胞增殖','产生配子时','看细胞类型']]},
+{t:'原核细胞 vs 真核细胞',n:'是否有核膜包被的细胞核。',h:['对比项','原核细胞','真核细胞','判据'],r:[
+['细胞核','无以核膜为界的细胞核','有细胞核','看核膜'],
+['细胞器','只有核糖体','有多种膜包被细胞器','原核仍有核糖体'],
+['DNA','拟核区裸露环状DNA','核内与蛋白质结合成染色体','存在形式不同'],
+['实例','蓝细菌、细菌','动物、植物、真菌','蓝细菌能光合但无叶绿体']]},
+{t:'细胞凋亡 vs 细胞坏死',n:'程序性死亡与损伤性死亡。',h:['对比项','细胞凋亡','细胞坏死','判据'],r:[
+['性质','基因决定的程序性死亡','外界损伤引起的被动死亡','是否受基因调控'],
+['是否生理','正常生理过程','病理过程','发生条件'],
+['膜变化','细胞膜内陷形成凋亡小体','细胞膜破裂、内容物外溢','形态表现'],
+['炎症','一般不引起','常引起炎症','看有无炎症反应']]},
+{t:'协助扩散 vs 主动运输',n:'是否需要能量、是否逆浓度梯度。',h:['对比项','协助扩散','主动运输','判据'],r:[
+['浓度梯度','顺浓度梯度','逆浓度梯度','方向是第一判据'],
+['是否耗能','不消耗ATP','消耗ATP','能量是第二判据'],
+['是否需要载体','需要载体或通道蛋白','需要载体蛋白','两者都需要蛋白'],
+['实例','葡萄糖进入红细胞','小肠上皮吸收葡萄糖、根吸收无机盐','按情境区分']]},
+{t:'体液免疫 vs 细胞免疫',n:'作用对象不同。',h:['对比项','体液免疫','细胞免疫','判据'],r:[
+['主要对象','细胞外病原体及其毒素','被病原体感染的靶细胞','看病原体在哪'],
+['关键细胞','B细胞→浆细胞→抗体','细胞毒性T细胞','效应分子与效应细胞'],
+['效应物质','抗体','不靠抗体，直接接触靶细胞','有无抗体参与'],
+['记忆细胞','有','有','两者都可形成记忆']]},
+{t:'神经调节 vs 体液调节',n:'信息传递方式与速度不同。',h:['对比项','神经调节','体液调节','判据'],r:[
+['信息载体','神经冲动与神经递质','激素等化学物质','传递介质'],
+['传导途径','反射弧','体液运输','路径不同'],
+['速度','迅速','较缓慢','时间尺度'],
+['作用范围','准确、局限','较广泛','空间范围'],
+['持续时间','短暂','较长','时间长短']]},
+{t:'J 形增长 vs S 形增长',n:'有无环境容纳量限制。',h:['对比项','J 形增长','S 形增长','判据'],r:[
+['前提','食物空间充裕、无敌害的理想条件','存在环境阻力','条件不同'],
+['增长率','保持不变','先增后减，K/2 时增长最快','看增长率曲线'],
+['环境容纳量','无K值','有K值并上下波动','有无上限'],
+['适用','实验室短期培养','自然界多数种群','情境判断']]},
+{t:'初生演替 vs 次生演替',n:'起点是否保留土壤与繁殖体。',h:['对比项','初生演替','次生演替','判据'],r:[
+['起点','无植被、无土壤（裸岩、沙丘）','原有土壤条件与繁殖体保留','看起点'],
+['速度','缓慢','较快','时间对比'],
+['实例','裸岩→地衣→苔藓','弃耕农田、火灾后森林','按起点归类'],
+['终点','取决于气候条件','同样取决于气候','不是必然到森林']]},
+{t:'基因突变 / 基因重组 / 染色体变异',n:'三种可遗传变异的层次不同。',h:['对比项','基因突变','基因重组','染色体变异','判据'],r:[
+['层次','分子水平，碱基序列改变','分子重组，基因重新组合','细胞水平，结构或数目改变','改变发生在哪一层'],
+['是否产生新基因','产生新基因','不产生新基因，只产生新组合','关键区别'],
+['能否显微镜看到','不能','不能','结构变异可在显微镜下观察','观察手段'],
+['常见来源','复制出错、诱变因素','减数分裂与受精作用','数目或结构异常','来源判断']]},
+{t:'植物激素 vs 植物生长调节剂',n:'来源与化学本质不同。',h:['对比项','植物激素','植物生长调节剂','判据'],r:[
+['来源','植物自身合成','人工合成','谁合成的'],
+['化学本质','多为小分子有机物','结构与天然激素相似或不同','并非都是激素'],
+['作用特点','微量、高效、可有两重性','同样可有两重性','浓度过高都可能抑制'],
+['应用','天然含量有限','生产上更常用','实际使用差异']]},
+{t:'传统发酵 vs 发酵工程',n:'规模与可控程度不同。',h:['对比项','传统发酵','发酵工程','判据'],r:[
+['菌种','自然存在的混合菌群','选育的纯种或明确菌群','是否纯种'],
+['条件控制','主要凭经验，控制较粗','严格控制温度、pH、溶氧','可控性'],
+['规模','家庭或作坊','工业化大规模','生产规模'],
+['产品','风味食品','抗生素、氨基酸、单细胞蛋白等','产品类型']]}
+];
+function compareView(){const q=(compareView.q||'').trim().toLowerCase();const sets=compareSets.filter(s=>!q||JSON.stringify(s).toLowerCase().includes(q));
+return shell('五册复习','易混对比',para('把高考选择题最常成对出现的概念放在同一张表里对照。每组给出判据——做题时先找判据，再下结论。')+
+'<div class="review-filters"><label>搜索 <input id="compare-search" class="search" type="search" placeholder="输入概念，如 光合、减数、主动运输" value="'+(compareView.q||'')+'"></label></div>'+
+'<div id="compare-list">'+(sets.length?sets.map((s,i)=>'<section class="compare-block"><h2>'+(i+1)+'. '+safe(s.t)+'</h2><p class="source">'+safe(s.n)+'</p><div class="tabular"><table><thead><tr>'+s.h.map(h=>'<th scope="col">'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+s.r.map(row=>'<tr>'+row.map(c=>'<td>'+safe(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>').join(''):'<p>没有匹配的对比组，换个关键词试试。</p>')+'</div>')}
+function reviewCards(){return '<div class="hub-grid">'+homeReview.map(([r,t,d,i],j)=>hubCard('review/'+r,t,d,i,'review-card review-'+j)).join('')+hubCard('compare','易混对比','光合/呼吸、有丝/减数、原核/真核等成对概念对照','loop','review-card review-4')+hubCard('genetics-foundation/seg','遗传与分子基础速查','分离定律、自由组合、伴性遗传与 DNA 计算','search','review-card review-3')+'</div>'}
 function home(){
  const last=idx.get(state.last), current=last&&pct(last)===100?all[all.indexOf(last)+1]||last:last||all[0];
  const restart=current===last&&pct(last)>0&&pct(last)<100;
@@ -532,7 +601,7 @@ if(h===''||h==='home'){b=null;A.innerHTML=home()}
 else if(parts[0]==='genetics-foundation'&&geneticsTabs.some(x=>x[0]===parts[1])){b=B[1];c=b.ch[{seg:0,ind:0,sex:1,dna:2}[parts[1]]];A.innerHTML=geneticFoundation(parts[1])}
 else if(h==='genetics-ratios'){b=B[1];c=b.ch[0];A.innerHTML=ratioPage()}
 else if(h==='favorites'){b=null;A.innerHTML=favoritePage()}
-else if(h==='review'){b=null;A.innerHTML=reviewHub()}
+else if(h==='review'){b=null;A.innerHTML=reviewHub()} else if(h==='compare'){b=null;A.innerHTML=compareView();const cs=A.querySelector('#compare-search');if(cs){cs.oninput=()=>{compareView.q=cs.value;A.innerHTML=compareView();const n=A.querySelector('#compare-search');n.focus();n.setSelectionRange(n.value.length,n.value.length);};}}
 else if(parts[0]==='review'&&homeReview.some(x=>x[0]===parts[1])){b=null;const mode=parts[1];A.innerHTML=reviewMode(mode);const p=A.querySelector('#recap-book'),q=A.querySelector('#recap-search'),r=A.querySelector('#recap-list');const update=()=>r.innerHTML=recapResults(mode,p.value,q.value);p.onchange=update;q.oninput=update;update()}
 else if(h==='browse'){b=null;A.innerHTML=browse(h==='review');const q=A.querySelector('#reader-search'),r=A.querySelector('.rresults');const update=()=>r.innerHTML=results(h==='review',q.value);q.oninput=update;update()}
 else if((parts[0]==='book'&&b)||legacy){b=legacy||b;A.innerHTML=book(b)}
@@ -572,4 +641,4 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261207-0400";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script></body></html>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261207-0500";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script></body></html>
