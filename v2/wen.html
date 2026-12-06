@@ -29,7 +29,7 @@ main{flex:1;min-height:0;overflow:auto;padding:24px 18px 60px}
 h1{font-family:"Songti SC",SimSun,serif;font-size:2.5rem;margin:12px 0 4px} .byline,.hint,small{color:var(--muted)}
 article{font-family:"Songti SC",SimSun,serif;font-size:18px;line-height:1.9;overflow-wrap:anywhere}
 article{max-width:42em;margin-inline:auto}.para + .para{margin-top:1.35em}.para p{margin:0}.para .yiwen{font:16px/1.9 "Microsoft YaHei",sans-serif;color:var(--muted);background:var(--wash);border-left:3px solid var(--orange);margin-top:.65em;padding:8px 12px} #library-back{margin-bottom:10px}
-.lookup-word{cursor:pointer}
+.lookup-word{cursor:pointer}#annotation-toggle{width:100%;min-width:48px;min-height:48px;border-radius:24px;background:#e6e3df;color:#2b241d;box-shadow:0 3px 10px #0003;font-weight:700;border:0;font-size:13px;line-height:1.15;padding:4px;cursor:pointer}:root[data-theme=dark] #annotation-toggle{background:#4a4540;color:#f3e9da}#annotation-toggle[aria-pressed=false]{opacity:.55}body.annot-off article,body.annot-off article *{text-decoration:none !important;text-decoration-line:none !important;background-image:none !important;border-bottom:0 !important}body.annot-off .term,body.annot-off .term.secondary,body.annot-off .key-sentence{color:inherit !important;background:none !important;border:0 !important;padding:0 !important;margin:0 !important;font:inherit !important;cursor:auto !important;pointer-events:none !important}body.annot-off article ::selection{background:var(--highlight)}
 #senses ul{margin:.4em 0;padding-inline-start:1.4em}
 .term{cursor:pointer;color:var(--red);text-decoration:underline;text-underline-offset:.2em}
 .term.secondary{color:var(--orange);text-decoration-style:dashed}
@@ -163,7 +163,7 @@ body.wb-dark .wb-chip.mastered{background:rgba(230,120,110,.16)}
 </div><div id="library-results" aria-live="polite"></div>
 </section>
 
-<section class="page" id="reading" hidden><button type="button" id="library-back">← 返回文库</button><div class="heading"><div><h1 id="title"></h1><small id="xunxue-note" hidden>本篇为《荀子·劝学》全文，教材节选为其中前三段。</small><p class="byline" id="byline"></p><p id="mastered-badge" hidden>本篇已过关</p></div></div><div id="translation-float"><input type="checkbox" id="translate" hidden><button type="button" id="translation-toggle" aria-label="显示译文" aria-pressed="false">译 OFF</button><button type="button" id="appreciation-toggle" aria-label="显示赏析" aria-pressed="false">析 OFF</button><button type="button" id="favorite-inline" hidden aria-pressed="false">☆ 收藏</button><span id="translation-pending"></span></div>
+<section class="page" id="reading" hidden><button type="button" id="library-back">← 返回文库</button><div class="heading"><div><h1 id="title"></h1><small id="xunxue-note" hidden>本篇为《荀子·劝学》全文，教材节选为其中前三段。</small><p class="byline" id="byline"></p><p id="mastered-badge" hidden>本篇已过关</p></div></div><div id="translation-float"><input type="checkbox" id="translate" hidden><button type="button" id="translation-toggle" aria-label="显示译文" aria-pressed="false">译 OFF</button><button type="button" id="appreciation-toggle" aria-label="显示赏析" aria-pressed="false">析 OFF</button><button type="button" id="annotation-toggle" aria-label="显示词句标注" aria-pressed="true">注 ON</button><button type="button" id="favorite-inline" hidden aria-pressed="false">☆ 收藏</button><span id="translation-pending"></span></div>
 <section class="outline" id="reading-background" aria-labelledby="reading-background-title" hidden><h2 id="reading-background-title">写作背景</h2><p id="reading-background-content"></p></section><section class="outline" aria-labelledby="outline-title"><h2 id="outline-title">篇章结构</h2><ol id="outline-steps"></ol></section>
 <article id="article"></article><section id="poem-notes" class="outline" hidden><h2>字词注释</h2><div id="poem-note-list" class="practice-controls"></div></section><section class="outline appreciation" id="appreciation" aria-labelledby="appreciation-title" hidden><h2 id="appreciation-title">解读赏析</h2><div id="appreciation-content"></div></section><div class="training-entry" id="training-entry" hidden><button type="button" id="start-training">读完三关</button></div></section>
 <section class="page" id="training" hidden>
@@ -2084,6 +2084,26 @@ appreciationToggle.addEventListener('click', event => {
   paintAppreciation();
 });
 paintAppreciation();
+const annotationToggle = byId('annotation-toggle');
+const annotationKey = 'wen-annotations-on';
+let annotationsOn = true;
+try { const savedA = localStorage.getItem(annotationKey); if (savedA !== null) annotationsOn = savedA === '1'; } catch {}
+function paintAnnotations() {
+  if (document.body) document.body.classList.toggle('annot-off', !annotationsOn);
+  if (!annotationToggle) return;
+  annotationToggle.textContent = annotationsOn ? '注 ON' : '注 OFF';
+  annotationToggle.setAttribute('aria-pressed', String(annotationsOn));
+}
+if (annotationToggle) {
+  annotationToggle.addEventListener('click', event => {
+    event.stopPropagation();
+    annotationsOn = !annotationsOn;
+    try { localStorage.setItem(annotationKey, annotationsOn ? '1' : '0'); } catch {}
+    paintAnnotations();
+    try { renderReading(); } catch (e) {}
+  });
+}
+paintAnnotations();
 const translationFloat = byId('translation-float');
 const translationToggle = byId('translation-toggle');
 const translationPositionKey = 'translation-button-position';
@@ -2323,7 +2343,7 @@ function renderReading() {
       original.dataset.line = index;
       original.dataset.sourceOffset = start;
       let cursor = 0;
-      for (const note of readingAnnotations(page,index)) {
+      for (const note of (annotationsOn ? readingAnnotations(page,index) : [])) {
         const position = note.start - start;
         if (position < cursor || position + note.word.length > chunk.length) continue;
         appendLookupText(original, chunk.slice(cursor, position), start + cursor);
@@ -3363,5 +3383,5 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261207-0200";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script></body>
+</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261207-0300";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script></body>
 </html>
