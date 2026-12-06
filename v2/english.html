@@ -200,13 +200,31 @@ function speak(from=0){
 function activate(p){stop();page=p;render()}
 function applyTheme(){const dark=data.settings.theme==='dark';document.documentElement.setAttribute('data-theme',dark?'dark':'light');document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#111715':'#153c32')}
 document.addEventListener('click',e=>{const button=e.target.closest('[data-theme-toggle]');if(!button)return;data.settings.theme=data.settings.theme==='dark'?'light':'dark';applyTheme();const dark=data.settings.theme==='dark';button.setAttribute('aria-pressed',String(dark));button.textContent=dark?'☀ 浅色模式':'☾ 深色模式';save()});
+
+function badgeify(){
+  try{
+    var hs=app.querySelectorAll('article h2, article h1, h1');
+    for(var i=0;i<hs.length;i++){
+      var h=hs[i];
+      if(h.querySelector('.lbadge'))continue;
+      var m=/^(.*?)\s*·\s*([A-Z])\s*组\s*$/.exec((h.textContent||'').trim());
+      if(!m)continue;
+      h.textContent='';
+      var b=document.createElement('span');b.className='lbadge';b.textContent=m[2]+' 组';
+      var t=document.createElement('span');t.setAttribute('lang','en');t.textContent=m[1];
+      h.appendChild(b);h.appendChild(t);
+    }
+  }catch(e){}
+}
+
 function render(){applyTheme();document.documentElement.style.setProperty('--reading',data.settings.size+'px');const navButton=t=>'<button data-page="'+t+'" class="'+(t===page?'on':'')+'" '+(t===page?'aria-current="page"':'')+'>'+t+'</button>';const daysLeft=Math.floor(Date.UTC(2027,5,7)/86400000)-day();nav.innerHTML='<div class="exam-count" title="暂按 2027 年 6 月 7 日开考计算，以福建官方安排为准">◷ '+(daysLeft>0?'距 2027 高考 '+daysLeft+' 天（暂定）':daysLeft===0?'暂定高考开考日':'暂定高考开考日已过')+'</div><div class="nav-study" aria-label="学习功能">'+titles.slice(0,4).map(navButton).join('')+'</div><div class="nav-library" aria-label="资料库及设置">'+titles.slice(4).map(navButton).join('')+'<button data-theme-toggle aria-pressed="'+(data.settings.theme==='dark')+'">'+(data.settings.theme==='dark'?'☀ 浅色模式':'☾ 深色模式')+'</button></div>';
-if(page==='阅读背词'){const pack=readingPack(), l=articleIndex<0?{title:'Today’s Reading',topic:'今日 '+letterFor()+' 组 · '+dictionary.filter(x=>normalize(x.name).startsWith(letterFor().toLowerCase())).length+' 个词表目标 · '+pack.length+' 篇 · '+wordCount(pack.flatMap(k=>lessons[k].p))+' 英文词'}:lessons[articleIndex];app.innerHTML='<div class="layout"><div><p class="eyebrow">'+l.topic+'</p><h1 lang="en">'+esc(l.title)+(l.letter?' · '+l.letter+' 组':'')+'</h1><div class="tools" aria-label="阅读设置"><button data-round="1" aria-pressed="'+(round===1)+'" class="'+(round===1?'on':'')+'">第一遍 · 有词义</button><button data-round="2" aria-pressed="'+(round===2)+'" class="'+(round===2?'on':'')+'">第二遍 · 无词义</button><button data-act="translation" aria-pressed="'+data.settings.translation+'">'+(data.settings.translation?'隐藏段落译文':'显示段落译文')+'</button><button data-act="speak">'+(speaking?'停止朗读':'🔊 朗读英文')+'</button>'+'<select data-letter aria-label="选择字母" title="选择字母组">'+'<option value="">自动</option>'+alphabet.split('').map(L=>'<option value="'+L+'"'+(letterFor()===L?' selected':'')+'>'+L+' 组'+((availableLetters().includes(L))?'':'（空）')+'</option>').join('')+'</select></div>'+speechTools()+'<article>'+((articleIndex<0?pack:[articleIndex]).map(k=>(articleIndex<0?'<h2 lang="en">'+esc(lessons[k].title)+' · '+lessons[k].letter+' 组</h2>':'')+lessons[k].p.map(([en,cn])=>readingLines(en,cn)).join('')+targetsHtml(lessons[k])).join(''))+(pack.length||articleIndex>=0?'<button class="primary" data-act="advance">'+(round===1?'读完，开始第二遍':(articleIndex<0?'完成整组':'完成本篇'))+'</button>':'<p>本字母的专用正文尚未编齐。</p>')+'</article></div><aside><details class="card"><summary>文章目录</summary><p><button data-page="所有文章">查看所有文章</button></p><p><button data-article="-1">连读今日整组</button></p>'+pack.map(i=>'<p><button lang="en" data-article="'+i+'">'+esc(lessons[i].title)+' · '+lessons[i].letter+' 组</button></p>').join('')+'<small>原创练习 · 示例文章库</small></details><div class="card"><h3>今天的进度</h3><p>'+Object.keys(data.progress[dateKey()]||{}).length+' 篇已读完</p><small>两遍共用段落译文开关。</small></div></aside></div>'}
+if(page==='阅读背词'){const pack=readingPack(), l=articleIndex<0?{title:'Today’s Reading',topic:'今日 '+letterFor()+' 组 · '+dictionary.filter(x=>normalize(x.name).startsWith(letterFor().toLowerCase())).length+' 个词表目标 · '+pack.length+' 篇 · '+wordCount(pack.flatMap(k=>lessons[k].p))+' 英文词'}:lessons[articleIndex];app.innerHTML='<div class="layout"><div><p class="eyebrow">'+l.topic+'</p><h1>'+(l.letter?'<span class="lbadge">'+l.letter+' 组</span>':'')+'<span lang="en">'+esc(l.title)+'</span></h1><div class="tools" aria-label="阅读设置"><button data-round="1" aria-pressed="'+(round===1)+'" class="'+(round===1?'on':'')+'">第一遍 · 有词义</button><button data-round="2" aria-pressed="'+(round===2)+'" class="'+(round===2?'on':'')+'">第二遍 · 无词义</button><button data-act="translation" aria-pressed="'+data.settings.translation+'">'+(data.settings.translation?'隐藏段落译文':'显示段落译文')+'</button><button data-act="speak">'+(speaking?'停止朗读':'🔊 朗读英文')+'</button>'+'<select data-letter aria-label="选择字母" title="选择字母组" onchange="__pickLetter(this.value)">'+'<option value="">自动</option>'+alphabet.split('').map(L=>'<option value="'+L+'"'+(letterFor()===L?' selected':'')+'>'+L+' 组'+((availableLetters().includes(L))?'':'（空）')+'</option>').join('')+'</select></div>'+speechTools()+'<article>'+((articleIndex<0?pack:[articleIndex]).map(k=>(articleIndex<0?'<h2 lang="en">'+esc(lessons[k].title)+' · '+lessons[k].letter+' 组</h2>':'')+lessons[k].p.map(([en,cn])=>readingLines(en,cn)).join('')+targetsHtml(lessons[k])).join(''))+(pack.length||articleIndex>=0?'<button class="primary" data-act="advance">'+(round===1?'读完，开始第二遍':(articleIndex<0?'完成整组':'完成本篇'))+'</button>':'<p>本字母的专用正文尚未编齐。</p>')+'</article></div><aside><details class="card"><summary>文章目录</summary><p><button data-page="所有文章">查看所有文章</button></p><p><button data-article="-1">连读今日整组</button></p>'+pack.map(i=>'<p><button lang="en" data-article="'+i+'">'+esc(lessons[i].title)+' · '+lessons[i].letter+' 组</button></p>').join('')+'<small>原创练习 · 示例文章库</small></details><div class="card"><h3>今天的进度</h3><p>'+Object.keys(data.progress[dateKey()]||{}).length+' 篇已读完</p><small>两遍共用段落译文开关。</small></div></aside></div>'}
 if(page==='语法实训'){const g=grammar[grammarIndex];app.innerHTML='<p class="eyebrow">高中英语语法</p><h1>语法实训</h1><div class="tools">'+grammar.map((x,i)=>'<button data-grammar="'+i+'" class="'+(i===grammarIndex?'on':'')+'">'+x.title+'</button>').join('')+'</div><div class="card"><h2>'+g.title+'</h2><p>'+g.summary+'</p><p class="en" lang="en">'+g.example+'</p><p>'+g.explain+'</p></div><div class="card"><h2>拆句练习</h2><p class="en" lang="en">'+g.prompt+'</p><div class="choices">'+g.choices.map((x,i)=>'<button data-answer="'+i+'">'+x+'</button>').join('')+'</div><p id="feedback" role="status"></p></div><div class="card"><h2>语法填空</h2><small>原创练习</small><p class="en" lang="en">'+g.fill+'</p><form id="fill"><label for="response">填入答案</label> <input id="response" type="text" autocomplete="off" required> <button class="primary">提交</button></form><p id="fillFeedback" role="status"></p><p>教育部教育考试院 · 新课标英语样卷与解读（出处：neea.edu.cn，离线版不设外链）</p></div>'}
 if(page==='写作背诵'&&studyDay()%7===0){const m=weeklyModels[(Math.floor(studyDay()/7)-1)%weeklyModels.length];app.innerHTML='<p class="eyebrow">第 '+studyDay()+' 天 · 每周整篇背诵</p><h1>本周范文</h1><article><small>'+m.type+' · 2022 新高考Ⅰ卷 · 卓越教育高中英语团队参考范文</small><h2>'+m.title+'</h2><p>今天只背这篇完整范文。原文页找到「'+m.section+'」。</p><p><a target="_blank" rel="noopener" href="'+weeklySource+'">打开出处阅读完整范文</a></p><details><summary>看中文情节或段意，自查复述</summary><p>'+m.cn+'</p></details></article>';return}
 if(page==='写作背诵'){const count=data.settings.third?3:2;const today=writingPlan(studyDay(),count);const due=Object.keys(data.review).map(Number).filter(k=>cards[k]&&data.review[k].due<=day()&&!today.includes(k));app.innerHTML='<p class="eyebrow">应用文与读后续写</p><h1>写作背诵</h1><p><span class="syntax">蓝色 · 句型</span>　<span class="advanced">赭色 · 词汇</span></p><p>学习第 '+studyDay()+' 天 · 距整篇范文 '+(7-studyDay()%7)+' 天</p><p>今日必背 '+count+' 段'+(due.length?' · 到期 '+due.length+' 段':'')+'</p>'+(writingIndex=Math.min(writingIndex,today.length+due.length-1),'<div class="tools"><button data-card-page="-1" '+(writingIndex===0?'disabled':'')+'>上一张</button><span>第 '+(writingIndex+1)+' / '+(today.length+due.length)+' 张</span><button data-card-page="1" '+(writingIndex===today.length+due.length-1?'disabled':'')+'>下一张</button></div>')+[...today,...due].slice(writingIndex,writingIndex+1).map(k=>{const c=cards[k],r=data.review[k];return '<article><small>'+c.type+(due.includes(k)?' · 到期复习':' · 今日背诵')+'</small><h2>'+c.title+'</h2>'+(cardMode[k]?'<p class="cn">'+c.cn+'</p>':'<p class="en" lang="en">'+formatWriting(c)+'</p>'+writingExplanation(c)+'<p>'+c.phrase+'</p><p>'+c.use+'</p>')+'<div class="tools"><button data-card="'+k+'">'+(cardMode[k]?'显示英文':'中文自查')+'</button><button class="primary" data-done="'+k+'" '+(r?.last===day()?'disabled':'')+'>'+(r?.last===day()?'今日已背':'标记已背')+'</button></div></article>'}).join('')}
 if(page==='设置')app.innerHTML='<h1>阅读设置</h1><div class="card"><p><label>英文字号 <select id="size">'+[22,26,30,34,38,42].map(x=>'<option '+(x===Number(data.settings.size)?'selected':'')+'>'+x+'</option>').join('')+'</select></label></p><p><label>朗读速度 <select id="rate">'+[.7,.8,.9,1,1.1].map(x=>'<option '+(x===Number(data.settings.rate)?'selected':'')+'>'+x+'</option>').join('')+'</select></label></p><p><label><input type="checkbox" id="third" '+(data.settings.third?'checked':'')+'> 每天增加第 3 段背诵</label></p><p><button data-act="export">导出学习记录</button></p><p><label>恢复学习记录 <input type="file" accept="application/json" id="restore"></label></p></div><div class="card"><h2>在 iPad 主屏幕打开</h2><p>通过 Safari 打开 HTTPS 版，点「分享」，再选「添加到主屏幕」。</p><small>学习记录保存在当前设备。朗读使用设备可用的英语合成语音。</small></div>';
 if(page==='时态语态'){app.innerHTML=tensePageView();tenseBind();}
+if(page==='阅读背词')badgeify();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.page){activate(d.page);window.scrollTo(0,0);return} if(d.gotoArticle!=null){activate('阅读背词');articleIndex=Number(d.gotoArticle);round=1;render();window.scrollTo(0,0);return}
@@ -249,6 +267,15 @@ function writingExplanation(c){
 const moduleNames=['阅读背词','语法实训','写作背诵'];
 const checkin=()=>{const rec=data.hearts[dateKey()]||{};const n=moduleNames.filter(x=>rec[x]).length;return '<section class="card"><strong>'+dateKey()+' · 今日打卡 '+n+'/3</strong><div class="tools">'+moduleNames.map((s,i)=>'<button data-heart="'+i+'" aria-pressed="'+!!rec[s]+'">'+(rec[s]?'❤️':'♡')+' '+s+'</button>').join('')+'</div>'+(n===3?'<p>今日已全部完成 · '+esc(rec.time||'')+'</p>':'')+'</section>'};
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+window.__pickLetter=function(v){
+  try{
+    data.settings.letterPick=v||'';
+    save();
+    articleIndex=-1; round=1;
+    render();
+    try{window.scrollTo(0,0);}catch(e){}
+  }catch(err){}
+};
 document.addEventListener('change',e=>{
  const sel=e.target&&e.target.closest&&e.target.closest('[data-letter]');
  if(!sel)return;
@@ -729,6 +756,10 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
 .tn-ex{font-size:13px;line-height:1.65;margin:7px 0 0}
 .tn-ex .p{opacity:.62;font-size:12.5px}
 .tn-tip{font-size:12.5px;opacity:.85;margin-top:8px;padding-top:7px;border-top:1px dashed rgba(128,128,128,.35);line-height:1.6}
+
+.lbadge{display:inline-block;font-size:.62em;font-weight:600;letter-spacing:.02em;
+ padding:.18em .55em;margin-right:.5em;border-radius:999px;vertical-align:.18em;
+ border:1.5px solid currentColor;opacity:.85;font-family:inherit}
 </style>
 <button type="button" id="dsh-back" aria-label="返回上一级">← 返回</button>
 <script>
