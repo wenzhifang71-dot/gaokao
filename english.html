@@ -1378,7 +1378,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-0500";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-0600";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
@@ -1889,7 +1889,7 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
 (function(){
  var KEY='dsfloatpos2:'+(((location.pathname.split('/').pop()||'app').replace(/\.[a-z]+$/i,''))||'app');
  var pos={};try{pos=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){pos={}}
- var targets=['#readFloat','#annListBtn','#selTool'];
+ var targets=['#readFloat','#annListBtn'];
  var bound=[];
 
  function save(){try{localStorage.setItem(KEY,JSON.stringify(pos))}catch(e){}}
@@ -1922,8 +1922,8 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
      if(Math.abs(dx)>10||Math.abs(dy)>10)moved=true;
      if(!moved)return;
      e.preventDefault();
-     var l=Math.min(Math.max(0,ox+dx),window.innerWidth-60);
-     var t=Math.min(Math.max(0,oy+dy),window.innerHeight-40);
+     var l=Math.min(Math.max(0,ox+dx),Math.max(0,window.innerWidth-el.offsetWidth));
+     var t=Math.min(Math.max(0,oy+dy),Math.max(0,window.innerHeight-el.offsetHeight));
      el.style.left=l+'px';el.style.top=t+'px';
      el.style.right='auto';el.style.bottom='auto';el.style.transform='none';
    });
@@ -2002,7 +2002,7 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
  },false);
 })();
 </script>
-<style id="sel-tool-ios-style">#selTool{right:10px!important;left:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;flex-direction:column;flex-wrap:nowrap;max-width:40vw;justify-content:center;align-items:stretch;-webkit-touch-callout:none}#selTool button{white-space:nowrap;text-align:center}#annPanel{-webkit-touch-callout:none}#selTool button{-webkit-tap-highlight-color:transparent}</style><style id="backup-style">
+<style id="sel-tool-ios-style">#selTool{flex-direction:column;flex-wrap:nowrap;max-width:40vw;justify-content:center;align-items:stretch;-webkit-touch-callout:none}#selTool button{white-space:nowrap;text-align:center}#annPanel{-webkit-touch-callout:none}#selTool button{-webkit-tap-highlight-color:transparent}</style><style id="backup-style">
 #bkBtn{position:fixed;left:12px;bottom:58px;z-index:2147482500;border:0;border-radius:20px;
  padding:9px 14px;font:inherit;font-size:13px;font-weight:600;color:#fff;background:rgba(28,28,32,.92);
  box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;touch-action:none}
@@ -2349,8 +2349,7 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
 })();
 </script>
 <style id="selToolFix">
-#selTool{position:fixed!important;top:14px!important;right:10px!important;left:auto!important;bottom:auto!important;
-  transform:none!important;flex-direction:column!important;flex-wrap:nowrap!important;
+#selTool{position:fixed!important;flex-direction:column!important;flex-wrap:nowrap!important;
   gap:8px!important;padding:8px!important;max-width:none!important;z-index:2147483600!important}
 
 #selTool button{pointer-events:auto!important;display:block!important;width:100%!important;
