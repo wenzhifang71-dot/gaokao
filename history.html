@@ -8680,7 +8680,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-5600";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-5700";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -8867,7 +8867,44 @@ try{
 }catch(e){}
 })();
 
-</script></body>
+</script>﻿<script id="toolbarDrag">
+(function(){
+try{
+ var SEL=['#selTool','#toolbar','#collectFloat','#selectToolbar','.sel-tool','[id*="selTool"]','[id*="floatBar"]','[id*="selection"]'];
+ function vis(el){var r=el.getBoundingClientRect();return r.width>30&&r.height>20&&getComputedStyle(el).display!=='none';}
+ function attach(el){
+  if(el.getAttribute('data-drag')==='1')return;
+  el.setAttribute('data-drag','1');
+  var key='tbar:'+location.pathname+':'+el.id;
+  try{var p=JSON.parse(localStorage.getItem(key));if(p&&p.length===2){el.style.left=p[0]+'px';el.style.top=p[1]+'px';el.style.right='auto';el.style.bottom='auto';el.style.transform='none';}}catch(e){}
+  el.style.touchAction='none';
+  var sx=0,sy=0,ox=0,oy=0,moved=false,act=false;
+  el.addEventListener('touchstart',function(e){
+   if(e.touches.length!==1)return;act=true;moved=false;
+   sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+   var r=el.getBoundingClientRect();ox=r.left;oy=r.top;
+  },false);
+  el.addEventListener('touchmove',function(e){
+   if(!act||e.touches.length!==1)return;
+   var dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;
+   if(!moved&&(Math.abs(dx)+Math.abs(dy))<10)return;
+   moved=true;e.preventDefault();
+   var x=Math.max(0,Math.min(window.innerWidth-50,ox+dx));
+   var y=Math.max(0,Math.min(window.innerHeight-50,oy+dy));
+   el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';el.style.transform='none';
+  },{passive:false});
+  el.addEventListener('touchend',function(e){
+   if(!act)return;act=false;
+   if(moved){try{localStorage.setItem(key,JSON.stringify([el.offsetLeft,el.offsetTop]));}catch(err){}}
+  },false);
+ }
+ function scan(){var i,j;for(i=0;i<SEL.length;i++){var l=document.querySelectorAll(SEL[i]);for(j=0;j<l.length;j++){if(vis(l[j]))attach(l[j]);}}}
+ setTimeout(scan,1500);setInterval(scan,2500);
+ document.addEventListener('selectionchange',function(){setTimeout(scan,300);},false);
+}catch(e){}
+})();
+</script>
+</body>
 <script>
 /* ===== 历史：教材目录「☆ 收藏本课」 ===== */
 (function () {
