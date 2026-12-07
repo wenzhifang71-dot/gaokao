@@ -1378,7 +1378,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-5800";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-5900";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
@@ -2833,6 +2833,7 @@ function tick(){ var sig='',i,el,r;
   if(sig!==lastSig){ lastSig=sig; paint(); }
   raf=requestAnimationFrame(tick); }
 function safePaint(){try{paint();}catch(e){}}setInterval(safePaint,200);document.addEventListener('scroll',safePaint,true);window.addEventListener('scroll',safePaint,false);document.addEventListener('touchmove',safePaint,{passive:true});window.addEventListener('resize',safePaint,false);
+var hpc=0,hud=document.createElement('div');hud.style.cssText='position:fixed;left:4px;bottom:4px;z-index:2147482000;background:#000a;color:#0f0;font:11px monospace;padding:3px 6px;border-radius:6px;pointer-events:none;display:none';document.body.appendChild(hud);var _paint0=paint;paint=function(){hpc++;try{_paint0();}catch(e){}var y='-';try{if(all.length){var e0=anchor(all[0]);if(e0)y=((e0.getBoundingClientRect().top)|0);}}catch(e2){}hud.textContent='笔迹 '+all.length+' 笔 · 重绘 '+hpc+' 次 · 锚点Y '+y;hud.style.display=all.length?'block':'none';};
 fit(); tick();
 window.addEventListener('resize',function(){ fit(); });
 }catch(err){
