@@ -914,7 +914,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261207-2300";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261208-0800";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -925,6 +925,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
 <button type="button" data-sel="search">搜索</button>
 <button type="button" data-sel="ann">划线</button>
 <button type="button" data-sel="ai">AI</button>
+<button type="button" data-sel="gpt">GPT</button>
 <button type="button" data-sel="copy">复制</button>
 </div>
 <script>
@@ -989,13 +990,27 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
     else if(k==='baidu'){window.open(baidu(last),'_blank');hide();}
     else if(k==='search'){window.open(search(last),'_blank');hide();}
     else if(k==='ann'){ if(window.__annAdd)window.__annAdd(last); hide(); }
-    else if(k==='ai'){
-      var okAi=false;
-      try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(last);okAi=true;} }catch(err){}
-      if(!okAi){ try{var ta2=document.createElement('textarea');ta2.value=last;ta2.style.position='fixed';ta2.style.opacity='0';document.body.appendChild(ta2);ta2.select();document.execCommand('copy');document.body.removeChild(ta2);okAi=true;}catch(err2){} }
-      window.open('https://chat.deepseek.com/','_blank');
-      b.textContent=okAi?'已复制':'AI';
-      setTimeout(function(){b.textContent='AI';hide();},900);
+    else if(k==='ai'||k==='gpt'){
+      var label=k==='gpt'?'GPT':'AI';
+      var scheme=k==='gpt'?'chatgpt://':'deepseek://';
+      var web=k==='gpt'?'https://chatgpt.com/':'https://chat.deepseek.com/';
+      var ok=false;
+      try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(last);ok=true;} }catch(err){}
+      if(!ok){ try{var ta2=document.createElement('textarea');ta2.value=last;ta2.style.position='fixed';ta2.style.opacity='0';document.body.appendChild(ta2);ta2.select();document.execCommand('copy');document.body.removeChild(ta2);ok=true;}catch(err2){} }
+      b.textContent=ok?'已复制':'…';
+      // 先试着唤起 App；若页面被切走（说明 App 打开了）就不再开网页
+      var stamp=Date.now(), left=false;
+      var onHide=function(){left=true;};
+      document.addEventListener('visibilitychange',onHide,{once:true});
+      window.addEventListener('blur',onHide,{once:true});
+      try{ location.href=scheme; }catch(err3){}
+      setTimeout(function(){
+        if(!left && !document.hidden && Date.now()-stamp<2500){
+          try{ window.open(web,'_blank'); }catch(err4){}
+        }
+        b.textContent=label;
+        hide();
+      },1200);
     }
     else if(k==='copy'){
       var ok=false;
