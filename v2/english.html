@@ -86,7 +86,7 @@ let data;try{data=JSON.parse(localStorage.getItem(storeKey))||{}}catch{data={}}
 data.settings??={translation:true,size:26,rate:.9};data.review??={};data.progress??={};data.cloze??={answers:{},done:{},wrong:[]};
 const app=document.querySelector('#app'),nav=document.querySelector('#nav');
 let page='阅读背词',round=1,articleIndex=0,speechId=0,speaking=false,grammarIndex=0,cardMode={};
-const titles=['阅读背词','语法实训','时态','语态','完形','写作背诵','所有文章','所有卡片','3500 词汇查找','收藏夹','设置'];
+const titles=['阅读背词','语法实训','时态','语态','完形','写作背诵','所有文章','所有卡片','3500 词汇查找','收藏夹','错题本','设置'];
 const lessons=new Array(7);
 const grammar=[
 {title:'先找主干',summary:'先找带时态的谓语，再问「谁做什么」。介词短语、定语和状语可以暂时搁在一边。',example:'The books on the upper shelf belong to our class.',explain:'主语 The books，谓语 belong，to our class 补充归属关系。on the upper shelf 修饰 books。',prompt:'The volunteers from our school restored the reading room before Friday.',choices:['The volunteers restored the reading room.','Our school restored Friday.','The reading room restored the volunteers.'],answer:0,why:'from our school 修饰 the volunteers，before Friday 是时间状语。主干是主谓宾。',fill:'The students ______ (organize) a book drive last Friday.',accepted:['organized','organised'],fillWhy:'last Friday 指明确的过去时间，谓语用一般过去时。'},
@@ -219,7 +219,7 @@ const clozeData=[
   });
 })();
 let clozeIndex=0,clozeMode='cloze',qxwIndex=0;
-const czStore=()=>{data.cloze??={answers:{},done:{},wrong:[]};data.cloze.answers??={};data.cloze.done??={};data.cloze.wrong??=[];data.qxw??={answers:{},done:{}};data.qxw.answers??={};data.qxw.done??={};};
+const czStore=()=>{data.cloze??={answers:{},done:{},wrong:[]};data.cloze.answers??={};data.cloze.done??={};data.cloze.wrong??=[];data.qxw??={answers:{},done:{},wrong:[]};data.qxw.answers??={};data.qxw.done??={};data.qxw.wrong??=[];};
 const czAns=id=>{czStore();return data.cloze.answers[id]??={};};
 function clozeView(){
   czStore();
@@ -379,6 +379,16 @@ function qxwBind(){
     }
     const got=Object.keys(p.answers).filter(n=>ans[n]===p.answers[n]).length;
     data.qxw.done[p.id]={score:got,total,t:Date.now()};
+    Object.keys(p.answers).forEach(function(n){
+      if(ans[n]!==p.answers[n]){
+        const key=p.id+'#'+n;
+        data.qxw.wrong=data.qxw.wrong.filter(w=>w.key!==key);
+        data.qxw.wrong.push({key,passage:p.title,gap:Number(n),
+          your:String.fromCharCode(65+ans[n])+'. '+p.options[ans[n]],
+          right:String.fromCharCode(65+p.answers[n])+'. '+p.options[p.answers[n]],
+          why:p.why[n]||'',t:Date.now()});
+      }
+    });
     const keep=window.scrollY;save();render();window.scrollTo(0,keep);
     const s=app.querySelector('#czScore');if(s)s.textContent='本次得分：'+got+' / '+total;
   };
@@ -386,6 +396,46 @@ function qxwBind(){
   if(rst)rst.onclick=()=>{
     const p=qxwData[qxwIndex];
     data.qxw.answers[p.id]={};delete data.qxw.done[p.id];
+    data.qxw.wrong=data.qxw.wrong.filter(w=>!String(w.key).startsWith(p.id+'#'));
+    const keep=window.scrollY;save();render();window.scrollTo(0,keep);
+  };
+}
+
+
+function wrongView(){
+  czStore();
+  const cw=(data.cloze.wrong||[]).slice().sort((a,b)=>b.t-a.t);
+  const qw=(data.qxw.wrong||[]).slice().sort((a,b)=>b.t-a.t);
+  const card=function(it,kind){
+    const label=kind==='cloze'?'完形':'七选五';
+    const prompt=it.prompt?('<p class="cz-q"><span lang="en">'+esc(it.prompt)+'</span></p>'):'';
+    return '<div class="cz-item"><p class="cz-q"><b>'+esc(label)+'</b> · '+esc(it.passage)+' · 第 '+it.gap+' 空</p>'
+      +prompt
+      +'<p class="cz-fb bad">你选：'+esc(it.your)+'</p>'
+      +'<p class="cz-fb ok">正确：'+esc(it.right)+'</p>'
+      +'<p class="cz-tip">'+esc(it.why||'')+'</p>'
+      +'<div class="tools"><button type="button" data-wrong-del="'+esc(it.key)+'" data-wrong-kind="'+kind+'">移出错题本</button></div></div>';
+  };
+  const empty='<p class="eyebrow">还没有错题。做完形或七选五，做错的题会自动收到这里。</p>';
+  return '<h1>错题本</h1>'
+   +'<p class="eyebrow">做错的题自动汇总 · 可逐条移除或清空</p>'
+   +'<article><h2>完形填空（'+cw.length+' 题）</h2>'+(cw.length?cw.map(x=>card(x,'cloze')).join(''):empty)+'</article>'
+   +'<article><h2>七选五（'+qw.length+' 题）</h2>'+(qw.length?qw.map(x=>card(x,'qxw')).join(''):empty)+'</article>'
+   +'<div class="tools"><button type="button" class="primary" data-wrong-clear="1">清空全部错题</button></div>';
+}
+function wrongBind(){
+  app.querySelectorAll('[data-wrong-del]').forEach(function(b){
+    b.onclick=function(){
+      const key=b.dataset.wrongDel, kind=b.dataset.wrongKind;
+      if(kind==='cloze')data.cloze.wrong=(data.cloze.wrong||[]).filter(w=>w.key!==key);
+      else data.qxw.wrong=(data.qxw.wrong||[]).filter(w=>w.key!==key);
+      const keep=window.scrollY;save();render();window.scrollTo(0,keep);
+    };
+  });
+  const cl=app.querySelector('[data-wrong-clear]');
+  if(cl)cl.onclick=function(){
+    if(!confirm('确定清空全部错题记录吗？'))return;
+    data.cloze.wrong=[];data.qxw.wrong=[];
     const keep=window.scrollY;save();render();window.scrollTo(0,keep);
   };
 }
@@ -495,6 +545,7 @@ if(page==='写作背诵'){const count=data.settings.third?3:2;const today=writin
 if(page==='设置')app.innerHTML='<h1>阅读设置</h1><div class="card"><p><label>英文字号 <select id="size">'+[22,26,30,34,38,42].map(x=>'<option '+(x===Number(data.settings.size)?'selected':'')+'>'+x+'</option>').join('')+'</select></label></p><p><label>朗读速度 <select id="rate">'+[.7,.8,.9,1,1.1].map(x=>'<option '+(x===Number(data.settings.rate)?'selected':'')+'>'+x+'</option>').join('')+'</select></label></p><p><label><input type="checkbox" id="third" '+(data.settings.third?'checked':'')+'> 每天增加第 3 段背诵</label></p><p><button data-act="export">导出学习记录</button></p><p><label>恢复学习记录 <input type="file" accept="application/json" id="restore"></label></p></div><div class="card"><h2>在 iPad 主屏幕打开</h2><p>通过 Safari 打开 HTTPS 版，点「分享」，再选「添加到主屏幕」。</p><small>学习记录保存在当前设备。朗读使用设备可用的英语合成语音。</small></div>';
 if(page==='时态'||page==='语态'){app.innerHTML=tensePageView(page);tenseBind();}
 if(page==='完形'){app.innerHTML=clozeView();clozeBind();}
+if(page==='错题本'){app.innerHTML=wrongView();wrongBind();}
 if(page==='阅读背词'){badgeify();bindLetterBar();}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -1044,6 +1095,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
 .cz-letters{display:flex;gap:8px;flex-wrap:wrap}
 .cz-letter{min-width:44px;text-align:center}
 .cz-letter.on{border-color:#c0392b;background:rgba(192,57,43,.12)}
+.cz-tip{margin:4px 0 0;font-size:.9rem;opacity:.8;line-height:1.7}
 /* ===== 完形填空 ===== */
 .cz-passage{line-height:2.05;font-size:1.02rem}
 .cz-par{margin:.6em 0}
@@ -1241,7 +1293,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261208-2300";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261209-0000";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
