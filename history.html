@@ -168,7 +168,56 @@ body > header > .note{color:var(--muted)}
  html[data-theme="dark"] :is(.comparison,.geo-definition,.study-figure,.focus-preview,.recall-line,.recall-key){background:#503d23;color:var(--ink)}
 }
 </style><style>.fontsize{display:inline-flex;gap:2px;margin-inline-start:6px}.fontsize button{font-size:12px;padding:2px 6px;min-width:34px}.fontsize button#font-reset{min-width:46px}</style><style>.geo-word.geo-mapped{text-decoration:underline solid;text-underline-offset:.18em;text-decoration-thickness:2px;font-weight:500}.geo-word.geo-mapped::after{content:"▣";font-size:.72em;vertical-align:super;margin-left:1px;opacity:.75}.geo-map-dialog{width:min(1040px,96vw);max-width:min(1040px,96vw);border:1px solid var(--line,#d9c9b5);border-radius:10px;padding:0;background:var(--white,#fffcf6);color:var(--ink,#32271d)}.geo-map-dialog::backdrop{background:rgba(0,0,0,.45)}.geo-map-dialog .dialog-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line,#d9c9b5)}.geo-map-dialog .dialog-bar h2{margin:0;font-size:17px;color:var(--bronze,#80542d)}.geo-map-dialog .study-figure{margin:0;padding:10px;border:0;background:none;color:var(--ink,#32271d)}.geo-map-dialog svg{width:100%;height:auto;display:block;border-radius:6px;background:var(--map-water,#e2eff1)}.geo-map-dialog figcaption{margin-top:8px;font-size:13px;line-height:1.7;color:var(--muted,#695849)}</style><style>.geo-canvas-wrap{position:relative;line-height:0}.geo-main{display:block;width:100%;height:auto;border-radius:6px}.geo-inset{position:absolute;right:10px;bottom:10px;width:30%;max-width:300px;height:auto;border:2px solid #a79b86;border-radius:5px;box-shadow:0 2px 8px #0004;background:#e7f1f5}</style><style>.field-key{border-left:3px solid var(--bronze,#80542d);padding-left:10px;margin:8px 0;background:var(--white,#fffcf6)}.field-key>b{color:var(--bronze,#80542d)}</style><style>.indo-figure{margin:10px 0}.indo-figure svg{width:100%;height:auto;display:block;border-radius:6px;background:#e7f1f5}</style><style>.camp-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}.camp-ccp{background:#f6dcd6;color:#96352c;border:1px solid #d99c92}.camp-kmt{background:#d9e6f2;color:#24537d;border:1px solid #93b4d1}.camp-other{background:#e6e2db;color:#5c5346;border:1px solid #c2b8a6}html[data-theme=dark] .camp-ccp{background:#5a2620;color:#ffc9bd;border-color:#9c5348}html[data-theme=dark] .camp-kmt{background:#1e3550;color:#bfd8f2;border-color:#4a7397}html[data-theme=dark] .camp-other{background:#3b352c;color:#ded3c0;border-color:#6d6353}details[data-camp=ccp]>summary{border-left:4px solid #aa3829;padding-left:8px}details[data-camp=kmt]>summary{border-left:4px solid #2f6fa8;padding-left:8px}details[data-camp=other]>summary{border-left:4px solid #9a8f7d;padding-left:8px}.camp-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 14px;font-size:13px}.camp-chip{padding:2px 9px;border-radius:10px;font-weight:600}</style><style>.battle-chain{background:var(--white,#fffcf6);border:1px solid var(--line,#d9c9b5);border-left:4px solid var(--bronze,#80542d);border-radius:8px;padding:12px 16px;margin:12px 0 18px}.battle-chain h4{margin:0 0 8px;font-size:16px;color:var(--bronze,#80542d)}.battle-chain p{margin:6px 0;line-height:1.75;font-size:15px}.battle-chain b{color:var(--bronze,#80542d)}</style></head>
-<body><header><h1>历史时间线 · 高考背诵</h1><p class="note">先用中外通史年表理清阶段，再打开大事专题复习因果。</p>
+<body>
+<script id="inkMode">
+﻿(function(){
+ try{
+  var A='history';
+  var KEY='inkE:'+A+':'+(location.hash||'')+':'+((document.title||'').substring(0,40));
+  var all=[],on=false,drawing=false,wrap,cv,g,sc=null,rect=null,cur=null;
+  try{all=JSON.parse(localStorage.getItem(KEY))||[];}catch(e){all=[];}
+  function sv(){try{localStorage.setItem(KEY,JSON.stringify(all));}catch(e){}}
+  function mk(tag,cs){var d=document.createElement(tag);d.style.cssText=cs;return d;}
+  var fab=mk('button','position:fixed;left:4px;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:20px;border:0;background:#2f6df6;color:#fff;font-size:18px;z-index:2147481400;opacity:.65;padding:0;-webkit-touch-callout:none');
+  fab.id='inkFab';fab.innerHTML='&#9998;';
+  document.body.appendChild(fab);
+  wrap=mk('div','position:fixed;left:0;top:0;width:100%;height:100%;display:none;z-index:2147481300;pointer-events:none');
+  cv=mk('canvas','position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none');
+  wrap.appendChild(cv);document.body.appendChild(wrap);
+  g=cv.getContext('2d');
+  function fit(){var w=document.documentElement.clientWidth,h=document.documentElement.clientHeight,d=window.devicePixelRatio||1;
+   cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);paint();}
+  function paint(){if(!g)return;g.clearRect(0,0,cv.width,cv.height);
+   for(var i=0;i<all.length;i++){var s=all[i];if(!s.v)continue;var el=anchor(s);if(!el)continue;var r=el.getBoundingClientRect();
+    g.strokeStyle='#e02424';g.lineWidth=3;g.beginPath();var j;
+    for(j=0;j<s.p.length;j++){var x=r.left+s.p[j][0],y=r.top+s.p[j][1];if(j===0)g.moveTo(x,y);else g.lineTo(x,y);}
+    g.stroke();}}
+  function anc(el){var p=[];while(el&&el!==document.body){var q=el.parentNode,i=0,n=q.firstChild;while(n&&n!==el){if(n.nodeType===1)i++;n=n.nextSibling;}p.unshift(i);el=q;}return p;}
+  function anchor(s){var el=document.body,i;for(i=0;i<s.a.length;i++){if(!el)return null;el=el.children[s.a[i]];if(!el)return null;}return el;}
+  function blk(x,y){var e=document.elementFromPoint(x,y);while(e&&e!==document.body){var t=e.tagName;if(t==='P'||t==='LI'||t==='ARTICLE'||t==='TD'||t==='SUMMARY'||/^H[1-4]$/.test(t))return e;e=e.parentNode;}return document.body;}
+  cv.addEventListener('touchstart',function(e){if(!on)return;e.preventDefault();startSt(e.touches[0]);},false);
+  cv.addEventListener('touchmove',function(e){if(!drawing)return;e.preventDefault();moveSt(e.touches[0]);},false);
+  cv.addEventListener('touchend',function(e){endSt();},false);
+  cv.addEventListener('pointerdown',function(e){if(!on||e.pointerType==='touch')return;e.preventDefault();startSt(e);},false);
+  cv.addEventListener('pointermove',function(e){if(!drawing||e.pointerType==='touch')return;e.preventDefault();moveSt(e);},false);
+  cv.addEventListener('pointerup',function(e){if(e.pointerType==='touch')return;endSt();},false);
+  function startSt(p){var b=blk(p.clientX,p.clientY);rect=b.getBoundingClientRect();drawing=true;cur={a:anc(b),v:1,p:[[p.clientX-rect.left,p.clientY-rect.top]]};}
+  function moveSt(p){if(!drawing||!cur)return;cur.p.push([p.clientX-rect.left,p.clientY-rect.top]);
+   var n=cur.p.length;g.strokeStyle='#e02424';g.lineWidth=3;g.beginPath();g.moveTo(rect.left+cur.p[n-2][0],rect.top+cur.p[n-2][1]);g.lineTo(p.clientX,p.clientY);g.stroke();}
+  function endSt(){if(!drawing)return;drawing=false;if(cur){all.push(cur);cur=null;paint();sv();}}
+  function setMode(v){on=v;wrap.style.display=v?'block':'none';cv.style.pointerEvents=v?'auto':'none';if(v){fit();}fab.style.background=v?'#1f9d55':'#2f6df6';}
+  fab.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();setMode(!on);},false);
+  setInterval(function(){if(on)paint();},260);
+  setMode(false);
+ }catch(err){
+  try{var d=document.createElement('div');d.textContent='批注模块错误: '+err.message;
+   d.style.cssText='position:fixed;left:0;bottom:0;z-index:2147483647;background:#800;color:#fff;font:12px monospace;padding:4px';
+   document.body.appendChild(d);}catch(e2){}
+ }
+})();
+
+</script>
+<header><h1>历史时间线 · 高考背诵</h1><p class="note">先用中外通史年表理清阶段，再打开大事专题复习因果。</p>
 <form class="toolbar" id="search"><input id="query" aria-label="搜索时间线" type="search" placeholder="搜索年份、朝代、事件或考点"><button>定位</button></form>
 <div id="event-controls" hidden><div class="toolbar"><select id="period" aria-label="选择朝代或时期"><option value="">全部时期</option></select><button id="mode" type="button" aria-pressed="false">背诵模式</button></div>
 <div class="filters" id="filters" role="group" aria-label="按要素筛选"></div>
@@ -8509,7 +8558,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-4600";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-4700";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -9723,54 +9772,7 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
  ov.addEventListener('click',function(e){if(e.target===ov)close()});
 })();
 </script>
-<script id="inkMode">
-﻿(function(){
- try{
-  var A='history';
-  var KEY='inkE:'+A+':'+(location.hash||'')+':'+((document.title||'').substring(0,40));
-  var all=[],on=false,drawing=false,wrap,cv,g,sc=null,rect=null,cur=null;
-  try{all=JSON.parse(localStorage.getItem(KEY))||[];}catch(e){all=[];}
-  function sv(){try{localStorage.setItem(KEY,JSON.stringify(all));}catch(e){}}
-  function mk(tag,cs){var d=document.createElement(tag);d.style.cssText=cs;return d;}
-  var fab=mk('button','position:fixed;left:4px;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:20px;border:0;background:#2f6df6;color:#fff;font-size:18px;z-index:2147481400;opacity:.65;padding:0;-webkit-touch-callout:none');
-  fab.id='inkFab';fab.innerHTML='&#9998;';
-  document.body.appendChild(fab);
-  wrap=mk('div','position:fixed;left:0;top:0;width:100%;height:100%;display:none;z-index:2147481300;pointer-events:none');
-  cv=mk('canvas','position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none');
-  wrap.appendChild(cv);document.body.appendChild(wrap);
-  g=cv.getContext('2d');
-  function fit(){var w=document.documentElement.clientWidth,h=document.documentElement.clientHeight,d=window.devicePixelRatio||1;
-   cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);paint();}
-  function paint(){if(!g)return;g.clearRect(0,0,cv.width,cv.height);
-   for(var i=0;i<all.length;i++){var s=all[i];if(!s.v)continue;var el=anchor(s);if(!el)continue;var r=el.getBoundingClientRect();
-    g.strokeStyle='#e02424';g.lineWidth=3;g.beginPath();var j;
-    for(j=0;j<s.p.length;j++){var x=r.left+s.p[j][0],y=r.top+s.p[j][1];if(j===0)g.moveTo(x,y);else g.lineTo(x,y);}
-    g.stroke();}}
-  function anc(el){var p=[];while(el&&el!==document.body){var q=el.parentNode,i=0,n=q.firstChild;while(n&&n!==el){if(n.nodeType===1)i++;n=n.nextSibling;}p.unshift(i);el=q;}return p;}
-  function anchor(s){var el=document.body,i;for(i=0;i<s.a.length;i++){if(!el)return null;el=el.children[s.a[i]];if(!el)return null;}return el;}
-  function blk(x,y){var e=document.elementFromPoint(x,y);while(e&&e!==document.body){var t=e.tagName;if(t==='P'||t==='LI'||t==='ARTICLE'||t==='TD'||t==='SUMMARY'||/^H[1-4]$/.test(t))return e;e=e.parentNode;}return document.body;}
-  cv.addEventListener('touchstart',function(e){if(!on)return;e.preventDefault();startSt(e.touches[0]);},false);
-  cv.addEventListener('touchmove',function(e){if(!drawing)return;e.preventDefault();moveSt(e.touches[0]);},false);
-  cv.addEventListener('touchend',function(e){endSt();},false);
-  cv.addEventListener('pointerdown',function(e){if(!on||e.pointerType==='touch')return;e.preventDefault();startSt(e);},false);
-  cv.addEventListener('pointermove',function(e){if(!drawing||e.pointerType==='touch')return;e.preventDefault();moveSt(e);},false);
-  cv.addEventListener('pointerup',function(e){if(e.pointerType==='touch')return;endSt();},false);
-  function startSt(p){var b=blk(p.clientX,p.clientY);rect=b.getBoundingClientRect();drawing=true;cur={a:anc(b),v:1,p:[[p.clientX-rect.left,p.clientY-rect.top]]};}
-  function moveSt(p){if(!drawing||!cur)return;cur.p.push([p.clientX-rect.left,p.clientY-rect.top]);
-   var n=cur.p.length;g.strokeStyle='#e02424';g.lineWidth=3;g.beginPath();g.moveTo(rect.left+cur.p[n-2][0],rect.top+cur.p[n-2][1]);g.lineTo(p.clientX,p.clientY);g.stroke();}
-  function endSt(){if(!drawing)return;drawing=false;if(cur){all.push(cur);cur=null;paint();sv();}}
-  function setMode(v){on=v;wrap.style.display=v?'block':'none';cv.style.pointerEvents=v?'auto':'none';if(v){fit();}fab.style.background=v?'#1f9d55':'#2f6df6';}
-  fab.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();setMode(!on);},false);
-  setInterval(function(){if(on)paint();},260);
-  setMode(false);
- }catch(err){
-  try{var d=document.createElement('div');d.textContent='批注模块错误: '+err.message;
-   d.style.cssText='position:fixed;left:0;bottom:0;z-index:2147483647;background:#800;color:#fff;font:12px monospace;padding:4px';
-   document.body.appendChild(d);}catch(e2){}
- }
-})();
 
-</script>
 
 
 
