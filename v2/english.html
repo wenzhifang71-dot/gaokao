@@ -218,11 +218,12 @@ const clozeData=[
     });
   });
 })();
-let clozeIndex=0;
-const czStore=()=>{data.cloze??={answers:{},done:{},wrong:[]};data.cloze.answers??={};data.cloze.done??={};data.cloze.wrong??=[];};
+let clozeIndex=0,clozeMode='cloze',qxwIndex=0;
+const czStore=()=>{data.cloze??={answers:{},done:{},wrong:[]};data.cloze.answers??={};data.cloze.done??={};data.cloze.wrong??=[];data.qxw??={answers:{},done:{}};data.qxw.answers??={};data.qxw.done??={};};
 const czAns=id=>{czStore();return data.cloze.answers[id]??={};};
 function clozeView(){
   czStore();
+  if(clozeMode==='qxw')return qxwView();
   const p=clozeData[clozeIndex], ans=czAns(p.id), done=data.cloze.done[p.id];
   const passage=p.passage.split('\n').map(par=>'<p class="cz-par">'+par.replace(/__(\d+)__/g,(m,n)=>'<b class="cz-gap" data-gap="'+n+'">'+n+'</b>')+'</p>').join('');
   const items=p.blanks.map(b=>{
@@ -238,6 +239,7 @@ function clozeView(){
   const submitted=!!done;
   return '<h1>完形填空</h1>'
    +'<p class="eyebrow">原创短文 · 高考风格 · 每题四个选项</p>'
+   +czModeBar()
    +'<div class="tools">'+clozeData.map((x,i)=>'<button type="button" data-cloze="'+i+'" class="'+(i===clozeIndex?'on':'')+'">'+esc(x.title)+'</button>').join('')+'</div>'
    +'<article><h2>'+esc(p.title)+'</h2><small>'+esc(p.topic)+' · 约 '+p.words+' 词 · '+total+' 空</small><div class="cz-passage">'+passage+'</div></article>'
    +'<article><h2>逐空作答</h2><p class="eyebrow">选好之后点下面的「提交判分」</p>'+items
@@ -247,6 +249,8 @@ function clozeView(){
    +'<p class="eyebrow">已作答 '+(Object.keys(ans).length)+' / '+total+'</p></article>';
 }
 function clozeBind(){
+  if(clozeMode==='qxw')return qxwBind();
+  app.querySelectorAll('[data-czmode]').forEach(b=>{b.onclick=()=>{clozeMode=b.dataset.czmode;render();window.scrollTo(0,0)};});
   app.querySelectorAll('[data-cloze]').forEach(b=>{b.onclick=()=>{clozeIndex=Number(b.dataset.cloze);render();window.scrollTo(0,0)};});
   app.querySelectorAll('[data-cz]').forEach(b=>{
     b.onclick=()=>{
@@ -289,6 +293,100 @@ function clozeBind(){
     const keep=window.scrollY;
     save();render();
     window.scrollTo(0,keep);
+  };
+}
+
+
+const czModeBar=()=>'<div class="tools"><button type="button" data-czmode="cloze" class="'+(clozeMode==='cloze'?'on':'')+'">完形填空</button>'
+  +'<button type="button" data-czmode="qxw" class="'+(clozeMode==='qxw'?'on':'')+'">七选五</button></div>';
+const qxwData=[
+{id:'qx1',title:'How to Build a Reading Habit',topic:'说明文 · 学习方法',
+ passage:"Many people say they want to read more, yet few manage it. The problem is rarely a lack of interest. __1__\nStart with a book you actually enjoy. Reading is a skill, and skills improve through repetition. __2__ If the first book feels like homework, you will stop within a week.\nChoose a fixed moment. __3__ It might be the twenty minutes before sleep, or the ride home on the bus. When reading has a place in your day, it stops competing with everything else.\nKeep the book visible. A book left in a drawer is a book that will be forgotten. __4__\nFinally, allow yourself to stop. __5__ A habit built on guilt will not last; a habit built on small pleasures will.",
+ options:['Put it on your pillow or beside your plate.','It is usually a lack of a system.','That is why the first choice matters so much.','Attach it to something you already do every day.','Nobody finishes every book, and you do not have to.','Libraries are quiet and free.','Reading aloud can also improve pronunciation.'],
+ answers:{1:1,2:2,3:3,4:0,5:4},
+ why:{1:'后文逐条给出「怎么做」，说明问题出在方法上，选 B。',
+      2:'紧跟「技能靠重复」，与「第一本书的选择很关键」构成因果，选 C。',
+      3:'后面举「睡前二十分钟」「坐公交」都是每天固定会做的事，选 D。',
+      4:'本段主题是「让书可见」，放在枕头或餐盘边正是「可见」，选 A。',
+      5:'「允许自己停下」对应「不必读完每一本」，选 E。'},
+ extraNote:'干扰项 F（图书馆）与 G（朗读）虽与阅读有关，但与本段逻辑无关。'},
+{id:'qx2',title:'Why Cities Are Getting Greener',topic:'说明文 · 城市与环境',
+ passage:"Twenty years ago, a city park was usually a piece of grass with a few benches. Today, planners describe parks as \"green infrastructure\". __1__\nThe change began with flooding. Concrete surfaces send rain straight into drains, and drains overflow. __2__ A park with deep soil and trees holds water instead, releasing it slowly.\nTrees also cool the air. __3__ In a heat wave, the difference between a street with trees and one without can be several degrees, which matters for elderly residents.\n__4__ City governments now count the money that parks save on cooling, health and flood repair. Once those numbers exist, a park stops looking like a luxury.\nNone of this means that every city is succeeding. __5__ But the argument has changed: green space is no longer decoration, and it is no longer optional.",
+ options:['That is why engineers started designing parks to absorb rain.','They shade streets and release water vapour through their leaves.','In some districts, new parks mainly serve wealthier neighbourhoods.','The idea is that green space should work like a road or a pipe.','The same logic has begun to shape budgets.','Some cities have planted trees along every main road.','Grass needs less water than trees do.'],
+ answers:{1:3,2:0,3:1,4:4,5:2},
+ why:{1:'「绿色基础设施」的含义正是「像道路、管道一样发挥功能」，选 D。',
+      2:'前面说水泥地面把雨水直接排走导致溢流，所以要设计能吸水的公园，选 A。',
+      3:'本段讲树木降温，后面解释机理，选 B。',
+      4:'下一句直接讲政府开始把这些效益换算成钱，即预算，选 E。',
+      5:'本段承认并非每个城市都成功，后面接「有些区的新公园主要服务富裕社区」，选 C。'},
+ extraNote:'干扰项 F（种树）与 G（草比树省水）都不能承接上下句的逻辑。'}
+];
+const qxwAns=id=>{czStore();return data.qxw.answers[id]??={};};
+function qxwView(){
+  czStore();
+  const p=qxwData[qxwIndex], ans=qxwAns(p.id), done=data.qxw.done[p.id];
+  const passage=p.passage.split('\n').map(par=>'<p class="cz-par">'+par.replace(/__(\d+)__/g,function(m,n){
+    const cur=ans[n];
+    return '<b class="cz-gap" data-gap="'+n+'">'+(cur!==undefined?String.fromCharCode(65+cur):n)+'</b>';
+  })+'</p>').join('');
+  const used={};Object.keys(ans).forEach(k=>{used[ans[k]]=k;});
+  const optList=p.options.map((o,i)=>{
+    const by=used[i];
+    return '<div class="cz-optline'+(by?' used':'')+'"><b>'+String.fromCharCode(65+i)+'</b> <span lang="en">'+esc(o)+'</span>'
+      +(by?'<small>　已用于第 '+by+' 空</small>':'')+'</div>';
+  }).join('');
+  const rows=p.passage.match(/__(\d+)__/g).map(function(m){
+    const n=m.replace(/[^0-9]/g,'');
+    const cur=ans[n];
+    const btns=p.options.map((o,i)=>'<button type="button" class="cz-letter'+(cur===i?' on':'')+'" data-qxw="'+n+'" data-opt="'+i+'">'+String.fromCharCode(65+i)+'</button>').join('');
+    const fb=(done&&cur!==undefined)?'<p class="cz-fb'+(cur===p.answers[n]?' ok':' bad')+'">'+(cur===p.answers[n]?'✓':'✗ 正确答案：'+String.fromCharCode(65+p.answers[n]))+'　'+esc(p.why[n]||'')+'</p>':'';
+    return '<div class="cz-item"><p class="cz-q"><b>第 '+n+' 空</b></p><div class="cz-letters">'+btns+'</div>'+fb+'</div>';
+  }).join('');
+  const total=Object.keys(p.answers).length;
+  const got=Object.keys(p.answers).filter(n=>ans[n]===p.answers[n]).length;
+  return '<h1>七选五</h1>'
+   +'<p class="eyebrow">从 A–G 七个句子中为 5 个空各选一句，有两句用不上</p>'
+   +czModeBar()
+   +'<div class="tools">'+qxwData.map((x,i)=>'<button type="button" data-qxwidx="'+i+'" class="'+(i===qxwIndex?'on':'')+'">'+esc(x.title)+'</button>').join('')+'</div>'
+   +'<article><h2>'+esc(p.title)+'</h2><small>'+esc(p.topic)+' · 5 空 · 7 选项</small><div class="cz-passage">'+passage+'</div></article>'
+   +'<article><h2>备选句子</h2>'+optList+'<p class="eyebrow">'+esc(p.extraNote)+'</p></article>'
+   +'<article><h2>逐空选句</h2>'+rows
+   +'<div class="tools"><button type="button" class="primary" data-qxw-submit="1">提交判分</button>'
+   +'<button type="button" data-qxw-reset="1">重做本篇</button></div>'
+   +'<p id="czScore" role="status">'+(done?'本次得分：'+got+' / '+total:'尚未提交')+'</p>'
+   +'<p class="eyebrow">已作答 '+Object.keys(ans).length+' / '+total+'</p></article>';
+}
+function qxwBind(){
+  app.querySelectorAll('[data-czmode]').forEach(b=>{b.onclick=()=>{clozeMode=b.dataset.czmode;render();window.scrollTo(0,0)};});
+  app.querySelectorAll('[data-qxwidx]').forEach(b=>{b.onclick=()=>{qxwIndex=Number(b.dataset.qxwidx);render();window.scrollTo(0,0)};});
+  app.querySelectorAll('[data-qxw]').forEach(b=>{
+    b.onclick=()=>{
+      const p=qxwData[qxwIndex], ans=qxwAns(p.id);
+      const gap=b.dataset.qxw, opt=Number(b.dataset.opt);
+      Object.keys(ans).forEach(k=>{if(ans[k]===opt&&k!==gap)delete ans[k];});
+      ans[gap]=opt;
+      const keep=window.scrollY;save();render();window.scrollTo(0,keep);
+    };
+  });
+  const sub=app.querySelector('[data-qxw-submit]');
+  if(sub)sub.onclick=()=>{
+    const p=qxwData[qxwIndex], ans=qxwAns(p.id);
+    const total=Object.keys(p.answers).length;
+    if(Object.keys(ans).length<total){
+      const s0=app.querySelector('#czScore');
+      if(s0)s0.textContent='还有 '+(total-Object.keys(ans).length)+' 个空没选。';
+      return;
+    }
+    const got=Object.keys(p.answers).filter(n=>ans[n]===p.answers[n]).length;
+    data.qxw.done[p.id]={score:got,total,t:Date.now()};
+    const keep=window.scrollY;save();render();window.scrollTo(0,keep);
+    const s=app.querySelector('#czScore');if(s)s.textContent='本次得分：'+got+' / '+total;
+  };
+  const rst=app.querySelector('[data-qxw-reset]');
+  if(rst)rst.onclick=()=>{
+    const p=qxwData[qxwIndex];
+    data.qxw.answers[p.id]={};delete data.qxw.done[p.id];
+    const keep=window.scrollY;save();render();window.scrollTo(0,keep);
   };
 }
 
@@ -941,6 +1039,11 @@ if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWo
 body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
 
 /* ===== 语态页表格 ===== */
+.cz-optline{padding:7px 0;border-top:1px solid rgba(128,128,128,.22);line-height:1.7}
+.cz-optline.used{opacity:.55}
+.cz-letters{display:flex;gap:8px;flex-wrap:wrap}
+.cz-letter{min-width:44px;text-align:center}
+.cz-letter.on{border-color:#c0392b;background:rgba(192,57,43,.12)}
 /* ===== 完形填空 ===== */
 .cz-passage{line-height:2.05;font-size:1.02rem}
 .cz-par{margin:.6em 0}
@@ -1138,7 +1241,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261208-2200";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261208-2300";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
