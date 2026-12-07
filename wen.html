@@ -3388,7 +3388,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-8100";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-8200";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -3841,6 +3841,59 @@ try{
     document.body.appendChild(d);
   }catch(e2){}
 }
+})();
+</script>
+<script id="themeFallback">
+(function(){
+try{
+  var KEY='uiTheme:'+(location.pathname||'app');
+  var mode='', btn=null;
+  try{ mode=localStorage.getItem(KEY)||''; }catch(e){ mode=''; }
+  function button(){ return document.querySelector('[data-theme-toggle]') || null; }
+  function label(){
+    var b=button();
+    if(!b) return;
+    var want=(mode==='dark')?'☀ 浅色模式':'☾ 深色模式';
+    if(b.textContent!==want){ b.textContent=want; }
+    var ap=String(mode==='dark');
+    try{ if(b.getAttribute('aria-pressed')!==ap) b.setAttribute('aria-pressed',ap); }catch(e){}
+  }
+  function apply(){
+    if(!mode) return;
+    var cur=document.documentElement.getAttribute('data-theme')||'';
+    if(cur!==mode){ document.documentElement.setAttribute('data-theme',mode); }
+    label();
+  }
+  function toggle(){
+    var cur=document.documentElement.getAttribute('data-theme')||'light';
+    mode=(cur==='dark')?'light':'dark';
+    try{ localStorage.setItem(KEY,mode); }catch(e){}
+    document.documentElement.setAttribute('data-theme',mode);
+    label();
+  }
+  function onDown(e){
+    var t=e.target;
+    if(!t||!t.closest) return;
+    var b=t.closest('[data-theme-toggle]');
+    if(!b) return;
+    toggle();
+  }
+  document.addEventListener('pointerdown', onDown, true);
+  document.addEventListener('touchstart', onDown, true);
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(!t||!t.closest) return;
+    if(!t.closest('[data-theme-toggle]')) return;
+    setTimeout(apply, 60);
+    setTimeout(apply, 300);
+  }, true);
+  if(window.MutationObserver){
+    new MutationObserver(function(){ label(); }).observe(document.body,{childList:true,subtree:true});
+  }
+  apply();
+  setTimeout(apply,400);
+  setTimeout(apply,1200);
+}catch(e){}
 })();
 </script>
 </body>
