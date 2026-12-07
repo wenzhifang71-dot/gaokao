@@ -8680,7 +8680,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-5500";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-5600";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -8805,7 +8805,69 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var list=pops(); for(var i=0;i<list.length;i++){ if(vis(list[i]))closeOne(list[i]); } } },true);
 })();
 </script>
-</body>
+<script id="toolbarOrg">
+(function(){
+try{
+  var PRI=[
+    ['收藏','夹子','star','fav','save'],
+    ['划线','高亮','highlight','ann','批注'],
+    ['朗读','tts','read','speak','循环'],
+    ['ai','智能'],
+    ['gpt'],
+    ['维基','wiki','百科'],
+    ['百度','baidu'],
+    ['搜索','search','google','bing'],
+    ['复制','copy']
+  ];
+  function rank(text){
+    var s=(text||'').toLowerCase(), i, j;
+    for(i=0;i<PRI.length;i++){
+      for(j=0;j<PRI[i].length;j++){
+        if(s.indexOf(PRI[i][j])>=0) return i;
+      }
+    }
+    return PRI.length;
+  }
+  function organize(box){
+    if(!box) return;
+    var kids=[], i;
+    for(i=0;i<box.children.length;i++){
+      var el=box.children[i];
+      if(el.tagName==='BUTTON'||el.getAttribute('role')==='button') kids.push(el);
+    }
+    if(kids.length<2) return;
+    kids.sort(function(a,b){
+      var ra=rank(a.textContent||a.getAttribute('aria-label')||a.title||'');
+      var rb=rank(b.textContent||b.getAttribute('aria-label')||b.title||'');
+      if(ra!==rb) return ra-rb;
+      return (a.textContent||'').length-(b.textContent||'').length;
+    });
+    for(i=0;i<kids.length;i++) box.appendChild(kids[i]);
+    box.style.display='flex';
+    box.style.flexDirection='column';
+    box.style.alignItems='stretch';
+    box.style.gap='6px';
+  }
+  function scan(){
+    var sels=['#selTool','#toolbar','#collectFloat','#selectToolbar','.sel-tool','[id*="selTool"]','[id*="floatBar"]','[id*="selection"]'];
+    var i,j;
+    for(i=0;i<sels.length;i++){
+      var list=document.querySelectorAll(sels[i]);
+      for(j=0;j<list.length;j++){
+        var el=list[j];
+        if(el.getAttribute('data-organized')==='1') continue;
+        organize(el);
+        el.setAttribute('data-organized','1');
+      }
+    }
+  }
+  setTimeout(scan,1200);
+  setInterval(scan,2500);
+  document.addEventListener('selectionchange',function(){ setTimeout(scan,300); },false);
+}catch(e){}
+})();
+
+</script></body>
 <script>
 /* ===== 历史：教材目录「☆ 收藏本课」 ===== */
 (function () {
