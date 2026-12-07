@@ -86,7 +86,7 @@ let data;try{data=JSON.parse(localStorage.getItem(storeKey))||{}}catch{data={}}
 data.settings??={translation:true,size:26,rate:.9};data.review??={};data.progress??={};
 const app=document.querySelector('#app'),nav=document.querySelector('#nav');
 let page='阅读背词',round=1,articleIndex=0,speechId=0,speaking=false,grammarIndex=0,cardMode={};
-const titles=['阅读背词','语法实训','时态语态','写作背诵','所有文章','所有卡片','3500 词汇查找','收藏夹','设置'];
+const titles=['阅读背词','语法实训','时态','语态','写作背诵','所有文章','所有卡片','3500 词汇查找','收藏夹','设置'];
 const lessons=new Array(7);
 const grammar=[
 {title:'先找主干',summary:'先找带时态的谓语，再问「谁做什么」。介词短语、定语和状语可以暂时搁在一边。',example:'The books on the upper shelf belong to our class.',explain:'主语 The books，谓语 belong，to our class 补充归属关系。on the upper shelf 修饰 books。',prompt:'The volunteers from our school restored the reading room before Friday.',choices:['The volunteers restored the reading room.','Our school restored Friday.','The reading room restored the volunteers.'],answer:0,why:'from our school 修饰 the volunteers，before Friday 是时间状语。主干是主谓宾。',fill:'The students ______ (organize) a book drive last Friday.',accepted:['organized','organised'],fillWhy:'last Friday 指明确的过去时间，谓语用一般过去时。'},
@@ -254,13 +254,13 @@ function bindLetterBar(){
   }
 }
 
-function render(){applyTheme();document.documentElement.style.setProperty('--reading',data.settings.size+'px');const navButton=t=>'<button data-page="'+t+'" class="'+(t===page?'on':'')+'" '+(t===page?'aria-current="page"':'')+'>'+t+'</button>';const daysLeft=Math.floor(Date.UTC(2027,5,7)/86400000)-day();nav.innerHTML='<div class="exam-count" title="暂按 2027 年 6 月 7 日开考计算，以福建官方安排为准">◷ '+(daysLeft>0?'距 2027 高考 '+daysLeft+' 天（暂定）':daysLeft===0?'暂定高考开考日':'暂定高考开考日已过')+'</div><div class="nav-study" aria-label="学习功能">'+titles.slice(0,4).map(navButton).join('')+'</div><div class="nav-library" aria-label="资料库及设置">'+titles.slice(4).map(navButton).join('')+'<button data-theme-toggle aria-pressed="'+(data.settings.theme==='dark')+'">'+(data.settings.theme==='dark'?'☀ 浅色模式':'☾ 深色模式')+'</button></div>';
+function render(){applyTheme();document.documentElement.style.setProperty('--reading',data.settings.size+'px');const navButton=t=>'<button data-page="'+t+'" class="'+(t===page?'on':'')+'" '+(t===page?'aria-current="page"':'')+'>'+t+'</button>';const daysLeft=Math.floor(Date.UTC(2027,5,7)/86400000)-day();nav.innerHTML='<div class="exam-count" title="暂按 2027 年 6 月 7 日开考计算，以福建官方安排为准">◷ '+(daysLeft>0?'距 2027 高考 '+daysLeft+' 天（暂定）':daysLeft===0?'暂定高考开考日':'暂定高考开考日已过')+'</div><div class="nav-study" aria-label="学习功能">'+titles.slice(0,5).map(navButton).join('')+'</div><div class="nav-library" aria-label="资料库及设置">'+titles.slice(5).map(navButton).join('')+'<button data-theme-toggle aria-pressed="'+(data.settings.theme==='dark')+'">'+(data.settings.theme==='dark'?'☀ 浅色模式':'☾ 深色模式')+'</button></div>';
 if(page==='阅读背词'){const pack=readingPack(), l=articleIndex<0?{title:'Today’s Reading',topic:'今日 '+letterFor()+' 组 · '+dictionary.filter(x=>normalize(x.name).startsWith(letterFor().toLowerCase())).length+' 个词表目标 · '+pack.length+' 篇 · '+wordCount(pack.flatMap(k=>lessons[k].p))+' 英文词'}:lessons[articleIndex];app.innerHTML='<div class="layout"><div><p class="eyebrow">'+l.topic+'</p><h1>'+(l.letter?'<span class="lbadge">'+l.letter+' 组</span>':'')+'<span lang="en">'+esc(l.title)+'</span></h1><div class="tools" aria-label="阅读设置"><button data-round="1" aria-pressed="'+(round===1)+'" class="'+(round===1?'on':'')+'">第一遍 · 有词义</button><button data-round="2" aria-pressed="'+(round===2)+'" class="'+(round===2?'on':'')+'">第二遍 · 无词义</button><button data-act="translation" aria-pressed="'+data.settings.translation+'">'+(data.settings.translation?'隐藏段落译文':'显示段落译文')+'</button><button data-act="speak">'+(speaking?'停止朗读':'🔊 朗读英文')+'</button>'+'<div class="letterbar" role="group" aria-label="选择字母组">'+'<button type="button" data-lpick="" class="'+(letterFor()===''?'on':'')+'">自动</button>'+alphabet.split('').map(L=>'<button type="button" data-lpick="'+L+'" class="'+(letterFor()===L?'on':'')+(availableLetters().includes(L)?'':' dim')+'">'+L+'</button>').join('')+'</div></div>'+speechTools()+'<article>'+((articleIndex<0?pack:[articleIndex]).map(k=>(articleIndex<0?'<h2 lang="en">'+esc(lessons[k].title)+' · '+lessons[k].letter+' 组</h2>':'')+lessons[k].p.map(([en,cn])=>readingLines(en,cn)).join('')+targetsHtml(lessons[k])).join(''))+(pack.length||articleIndex>=0?'<button class="primary" data-act="advance">'+(round===1?'读完，开始第二遍':(articleIndex<0?'完成整组':'完成本篇'))+'</button>':'<p>本字母的专用正文尚未编齐。</p>')+'</article></div><aside><details class="card"><summary>文章目录</summary><p><button data-page="所有文章">查看所有文章</button></p><p><button data-article="-1">连读今日整组</button></p>'+pack.map(i=>'<p><button lang="en" data-article="'+i+'">'+esc(lessons[i].title)+' · '+lessons[i].letter+' 组</button></p>').join('')+'<small>原创练习 · 示例文章库</small></details><div class="card"><h3>今天的进度</h3><p>'+Object.keys(data.progress[dateKey()]||{}).length+' 篇已读完</p><small>两遍共用段落译文开关。</small></div></aside></div>'}
 if(page==='语法实训'){const g=grammar[grammarIndex];app.innerHTML='<p class="eyebrow">高中英语语法</p><h1>语法实训</h1><div class="tools">'+grammar.map((x,i)=>'<button data-grammar="'+i+'" class="'+(i===grammarIndex?'on':'')+'">'+x.title+'</button>').join('')+'</div><div class="card"><h2>'+g.title+'</h2><p>'+g.summary+'</p><p class="en" lang="en">'+g.example+'</p><p>'+g.explain+'</p></div><div class="card"><h2>拆句练习</h2><p class="en" lang="en">'+g.prompt+'</p><div class="choices">'+g.choices.map((x,i)=>'<button data-answer="'+i+'">'+x+'</button>').join('')+'</div><p id="feedback" role="status"></p></div><div class="card"><h2>语法填空</h2><small>原创练习</small><p class="en" lang="en">'+g.fill+'</p><form id="fill"><label for="response">填入答案</label> <input id="response" type="text" autocomplete="off" required> <button class="primary">提交</button></form><p id="fillFeedback" role="status"></p><p>教育部教育考试院 · 新课标英语样卷与解读（出处：neea.edu.cn，离线版不设外链）</p></div>'}
 if(page==='写作背诵'&&studyDay()%7===0){const m=weeklyModels[(Math.floor(studyDay()/7)-1)%weeklyModels.length];app.innerHTML='<p class="eyebrow">第 '+studyDay()+' 天 · 每周整篇背诵</p><h1>本周范文</h1><article><small>'+m.type+' · 2022 新高考Ⅰ卷 · 卓越教育高中英语团队参考范文</small><h2>'+m.title+'</h2><p>今天只背这篇完整范文。原文页找到「'+m.section+'」。</p><p><a target="_blank" rel="noopener" href="'+weeklySource+'">打开出处阅读完整范文</a></p><details><summary>看中文情节或段意，自查复述</summary><p>'+m.cn+'</p></details></article>';return}
 if(page==='写作背诵'){const count=data.settings.third?3:2;const today=writingPlan(studyDay(),count);const due=Object.keys(data.review).map(Number).filter(k=>cards[k]&&data.review[k].due<=day()&&!today.includes(k));app.innerHTML='<p class="eyebrow">应用文与读后续写</p><h1>写作背诵</h1><p><span class="syntax">蓝色 · 句型</span>　<span class="advanced">赭色 · 词汇</span></p><p>学习第 '+studyDay()+' 天 · 距整篇范文 '+(7-studyDay()%7)+' 天</p><p>今日必背 '+count+' 段'+(due.length?' · 到期 '+due.length+' 段':'')+'</p>'+(writingIndex=Math.min(writingIndex,today.length+due.length-1),'<div class="tools"><button data-card-page="-1" '+(writingIndex===0?'disabled':'')+'>上一张</button><span>第 '+(writingIndex+1)+' / '+(today.length+due.length)+' 张</span><button data-card-page="1" '+(writingIndex===today.length+due.length-1?'disabled':'')+'>下一张</button></div>')+[...today,...due].slice(writingIndex,writingIndex+1).map(k=>{const c=cards[k],r=data.review[k];return '<article><small>'+c.type+(due.includes(k)?' · 到期复习':' · 今日背诵')+'</small><h2>'+c.title+'</h2>'+(cardMode[k]?'<p class="cn">'+c.cn+'</p>':'<p class="en" lang="en">'+formatWriting(c)+'</p>'+writingExplanation(c)+'<p>'+c.phrase+'</p><p>'+c.use+'</p>')+'<div class="tools"><button data-card="'+k+'">'+(cardMode[k]?'显示英文':'中文自查')+'</button><button class="primary" data-done="'+k+'" '+(r?.last===day()?'disabled':'')+'>'+(r?.last===day()?'今日已背':'标记已背')+'</button></div></article>'}).join('')}
 if(page==='设置')app.innerHTML='<h1>阅读设置</h1><div class="card"><p><label>英文字号 <select id="size">'+[22,26,30,34,38,42].map(x=>'<option '+(x===Number(data.settings.size)?'selected':'')+'>'+x+'</option>').join('')+'</select></label></p><p><label>朗读速度 <select id="rate">'+[.7,.8,.9,1,1.1].map(x=>'<option '+(x===Number(data.settings.rate)?'selected':'')+'>'+x+'</option>').join('')+'</select></label></p><p><label><input type="checkbox" id="third" '+(data.settings.third?'checked':'')+'> 每天增加第 3 段背诵</label></p><p><button data-act="export">导出学习记录</button></p><p><label>恢复学习记录 <input type="file" accept="application/json" id="restore"></label></p></div><div class="card"><h2>在 iPad 主屏幕打开</h2><p>通过 Safari 打开 HTTPS 版，点「分享」，再选「添加到主屏幕」。</p><small>学习记录保存在当前设备。朗读使用设备可用的英语合成语音。</small></div>';
-if(page==='时态语态'){app.innerHTML=tensePageView();tenseBind();}
+if(page==='时态'||page==='语态'){app.innerHTML=tensePageView(page);tenseBind();}
 if(page==='阅读背词'){badgeify();bindLetterBar();}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -405,7 +405,8 @@ function tenseSection(){
 
 
 /* ===== 时态语态独立页 ===== */
-function tensePageView(){
+function tensePageView(mode){
+  var voice=(mode==='语态');
   var timeNames=['现在','过去','将来','过去将来'];
   var aspectNames=['一般','进行','完成','完成进行'];
   var idxOf=function(ti,ai){return ai*4+ti;};
@@ -430,7 +431,41 @@ function tensePageView(){
       +(r[4]&&r[4]!=='—'?'<br><span class="en p" lang="en">'+r[4]+'</span>':'')+'</p>'
       +'<p class="tn-tip">'+r[5]+'</p></article>';
   }).join('');
-  return '<h1>时态 × 语态</h1>'
+  if(voice){
+    var pasRows=tenseData.map(function(r,i){
+      var pas=(r[2].indexOf('不用')>=0||r[2]==='—');
+      return '<tr class="'+(pas?'tn-nopas':'')+'"><td>'+r[0]+'</td>'
+        +'<td class="tn-code">'+r[2]+'</td>'
+        +'<td><span class="en" lang="en">'+(pas?'—':(r[4]&&r[4]!=='—'?r[4]:r[3]))+'</span></td></tr>';
+    }).join('');
+    var pasCards=tenseData.map(function(r,i){
+      var pas=(r[2].indexOf('不用')>=0||r[2]==='—');
+      if(pas) return '';
+      return '<article class="tn-card" data-card="'+i+'" data-pas="1" data-rare="0"><h3>'+r[0]
+        +'<span class="tn-tag">可被动</span></h3>'
+        +'<div class="tn-row"><b>被动</b><span class="tn-code tn-pas">'+r[2]+'</span></div>'
+        +'<p class="tn-ex"><span class="en p" lang="en">'+(r[4]&&r[4]!=='—'?r[4]:r[3])+'</span></p>'
+        +'<p class="tn-tip">'+r[5]+'</p></article>';
+    }).join('');
+    return '<h1>语态</h1>'
+     +'<p class="eyebrow">被动语态 · be + 过去分词，时态变化全落在 be 上</p>'
+     +'<article><h2>一句话记住公式</h2>'
+     +'<p>被动语态的骨架永远是 <b>be + 过去分词</b>。时态、人称的变化都体现在 <b>be</b> 上，过去分词本身不变形。</p>'
+     +'<p class="en" lang="en">The bridge <b>is built</b>. → The bridge <b>was built</b>. → The bridge <b>has been built</b>. → The bridge <b>is being built</b>.</p></article>'
+     +'<article><h2>16 个时态的被动形式</h2><p>灰行表示该时态通常不用被动。</p>'
+     +'<div class="tense-wrap"><table class="tense-table tn-passive-table"><thead><tr><th>时态</th><th>被动结构</th><th>例句</th></tr></thead><tbody>'
+     +pasRows+'</tbody></table></div></article>'
+     +'<article><h2>4 类特殊情况（必看）</h2><ol>'
+     +'<li><b>不能用被动的动词</b>：happen、occur、take place、break out、belong to、consist of、last、appear、arrive。</li>'
+     +'<li><b>主动表被动</b>：The book <i>sells</i> well.／The pen <i>writes</i> smoothly.／This cloth <i>washes</i> easily.</li>'
+     +'<li><b>不定式表被动</b>：I have nothing <i>to worry about</i>.／The house is <i>to let</i>.</li>'
+     +'<li><b>get + 过去分词</b>：He <i>got hurt</i> in the match.／They <i>got married</i> last year.</li>'
+     +'</ol></article>'
+     +'<article><h2>能变被动的时态逐个看</h2>'
+     +'<p>每个时态的被动结构与例句并列给出。</p>'
+     +'<div class="tn-cards">'+pasCards+'</div></article>';
+  }
+  return '<h1>时态</h1>'
    +'<p class="eyebrow">高中全部 16 种时态 · 主动与被动并列</p>'
    +'<article><h2>一图看懂 16 个时态</h2>'
    +'<p>纵轴是<b>时间</b>，横轴是<b>体</b>。虚线框表示高中只需了解。点任一格可筛选下面的卡片。</p>'
@@ -492,7 +527,7 @@ app.innerHTML='<h1>语法实训</h1><p>'+label+' · 第 '+(grammarIndex+1)+' 课
 '<article><h2>先拆句</h2><p>先独立找出主干和本题关键结构，再展开解析。</p>'+exercises.slice(1).map(([,t,,q,,a])=>'<section><p class="en" lang="en">'+q+'</p><details><summary>查看拆解</summary>'+answerDiagram(q)+'</details></section>').join('')+'</article>'+
 '<article><h2>再做语法填空选择题</h2><p>点选一个选项即可作答，也可直接查看答案和解析。</p>'+exercises.map(([,t,,q,a,why],i)=>{
 const ix=course.findIndex(x=>x[1]===t), options=[...distractors[ix]];options.splice((ix+studyDay())%4,0,a);
-return '<section class="section"><p class="en" lang="en">'+q.replace(new RegExp('(?<![A-Za-z])'+a+'(?![A-Za-z])'),'________')+'</p><div class="choices" aria-label="第 '+(i+1)+' 题选项">'+options.map(o=>'<button data-option="'+esc(o)+'" aria-pressed="false">'+esc(o)+'</button>').join('')+'</div><p role="status"></p><details><summary>查看答案和解析</summary><p>本题参考答案 · '+esc(a)+'</p><p>考点 · '+t+'。'+why+'</p></details></section>'}).join('')+'</article>'+'<article><h2>时态 × 语态</h2><p>16 个时态的主动/被动对照，已独立成页。</p><div class="tools"><button data-goto-tense="1">打开「时态语态」</button></div></article>';
+return '<section class="section"><p class="en" lang="en">'+q.replace(new RegExp('(?<![A-Za-z])'+a+'(?![A-Za-z])'),'________')+'</p><div class="choices" aria-label="第 '+(i+1)+' 题选项">'+options.map(o=>'<button data-option="'+esc(o)+'" aria-pressed="false">'+esc(o)+'</button>').join('')+'</div><p role="status"></p><details><summary>查看答案和解析</summary><p>本题参考答案 · '+esc(a)+'</p><p>考点 · '+t+'。'+why+'</p></details></section>'}).join('')+'</article>';
 for(const section of app.querySelectorAll('.section'))for(const button of section.querySelectorAll('[data-option]'))button.onclick=()=>{
 const n=[...app.querySelectorAll('.section')].indexOf(section);const a=exercises[n][4];
 for(const choice of section.querySelectorAll('[data-option]'))choice.setAttribute('aria-pressed',String(choice===button));
@@ -769,6 +804,10 @@ if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWo
 .tense-note li{margin:6px 0;line-height:1.7}
 body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
 
+/* ===== 语态页表格 ===== */
+.tn-passive-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.tn-passive-table th,.tn-passive-table td{padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.3);text-align:left;vertical-align:top}
+.tn-passive-table .tn-nopas{opacity:.5}
 /* ===== 时态语态独立页 ===== */
 .tn-matrix{display:grid;grid-template-columns:52px repeat(4,1fr);gap:6px;margin:12px 0 4px}
 .tn-mh{font-size:12px;opacity:.65;text-align:center;padding:2px 0}
@@ -949,7 +988,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261208-1500";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261208-1600";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
