@@ -202,6 +202,22 @@ const clozeData=[
   {n:10,prompt:'Small actions, repeated ______, produce results',opts:['daily','rarely','seldom','hardly'],ans:0,why:'修饰 repeated 要用肯定意义的频度副词 daily「每天」；其余三个都是否定意义。'}
  ]}
 ];
+// 固定种子打散选项顺序：每次加载结果一致，已作答的记录仍然有效
+(function(){
+  var seed=20261207;
+  function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  clozeData.forEach(function(p){
+    p.blanks.forEach(function(b){
+      var order=b.opts.map(function(_,i){return i;});
+      for(var i=order.length-1;i>0;i--){
+        var j=Math.floor(rnd()*(i+1)),tmp=order[i];order[i]=order[j];order[j]=tmp;
+      }
+      var oldOpts=b.opts.slice(),oldAns=b.ans;
+      b.opts=order.map(function(i){return oldOpts[i];});
+      b.ans=order.indexOf(oldAns);
+    });
+  });
+})();
 let clozeIndex=0;
 const czStore=()=>{data.cloze??={answers:{},done:{},wrong:[]};data.cloze.answers??={};data.cloze.done??={};data.cloze.wrong??=[];};
 const czAns=id=>{czStore();return data.cloze.answers[id]??={};};
@@ -1122,7 +1138,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261208-2100";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261208-2200";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
