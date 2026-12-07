@@ -1371,15 +1371,39 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDe
     }
   }
 
+  function lbSetup(){
+    try{
+      var bar=document.querySelector('#app .letterbar');
+      if(!bar){ var b0=document.getElementById('__lbToggle'); if(b0) b0.style.display='none'; return; }
+      var btn=document.getElementById('__lbToggle');
+      if(!btn){
+        btn=document.createElement('button');
+        btn.id='__lbToggle'; btn.type='button'; btn.textContent='选择字母组 ▾';
+        btn.style.cssText='display:block;margin:8px 0 2px;padding:9px 15px;border-radius:999px;border:1px solid #cfd8cd;background:#fff;color:#2c3a2c;font:inherit;font-size:14px';
+        btn.addEventListener('click', function(ev){
+          ev.preventDefault(); ev.stopPropagation();
+          var open=document.body.classList.toggle('lb-open');
+          btn.textContent=open?'收起字母组 ▴':'选择字母组 ▾';
+        });
+      }
+      btn.style.display='block';
+      var tool=document.querySelector('#app .tools');
+      if(tool && tool.parentNode && btn.parentNode!==tool.parentNode) tool.parentNode.insertBefore(btn, tool.nextSibling);
+      if(!document.body.classList.contains('lb-open')) document.body.classList.remove('lb-open');
+    }catch(e){}
+  }
+  try{ document.addEventListener('click', function(ev){
+    var t0=ev.target; if(t0&&t0.closest&&t0.closest('[data-lpick]')){ setTimeout(function(){ document.body.classList.remove('lb-open'); var b=document.getElementById('__lbToggle'); if(b) b.textContent='选择字母组 ▾'; },60); }
+  }, true); }catch(e){}
   const _render = render;
   render = function () {
     _render.apply(this, arguments);
-    try { decorate(); } catch (e) { console.warn('article-fav decorate failed', e); }
+    try { decorate(); } catch (e) { console.warn('article-fav decorate failed', e); } try { lbSetup(); } catch (e) {}
   };
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-11002";function bar(t){try{if(document.getElementById("__updbar"))return;var d=document.createElement("div");d.id="__updbar";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483000;background:#0a5;color:#fff;font:14px/1.4 sans-serif;padding:10px 14px;border-radius:10px;box-shadow:0 4px 14px #0005;display:flex;justify-content:space-between;align-items:center;gap:10px";d.innerHTML="<span>有新版本可用（不会打断你阅读）</span>";var b=document.createElement("button");b.type="button";b.textContent="立即刷新";b.style.cssText="border:0;border-radius:8px;padding:8px 14px;font:inherit;background:#fff;color:#0a5;font-weight:700";b.onclick=function(){try{location.replace(location.pathname+"?v="+encodeURIComponent(t));}catch(e){location.replace(location.pathname);}};d.appendChild(b);document.body.appendChild(d);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)bar(t);}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-11003";function bar(t){try{if(document.getElementById("__updbar"))return;var d=document.createElement("div");d.id="__updbar";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483000;background:#0a5;color:#fff;font:14px/1.4 sans-serif;padding:10px 14px;border-radius:10px;box-shadow:0 4px 14px #0005;display:flex;justify-content:space-between;align-items:center;gap:10px";d.innerHTML="<span>有新版本可用（不会打断你阅读）</span>";var b=document.createElement("button");b.type="button";b.textContent="立即刷新";b.style.cssText="border:0;border-radius:8px;padding:8px 14px;font:inherit;background:#fff;color:#0a5;font-weight:700";b.onclick=function(){try{location.replace(location.pathname+"?v="+encodeURIComponent(t));}catch(e){location.replace(location.pathname);}};d.appendChild(b);document.body.appendChild(d);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)bar(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
@@ -2753,73 +2777,8 @@ try{
 
 
 
-<script id="letterbarGuard">
-(function(){
-try{
-  if(typeof window.placeBar!=='function'){
-    window.placeBar=function(){
-      try{
-        var bar=document.getElementById('selTool');
-        if(!bar||bar.style.display==='none') return;
-        var w=window.innerWidth, h=window.innerHeight;
-        bar.style.left=Math.max(8,(w-260)/2)+'px';
-        bar.style.top=(h-140)+'px';
-      }catch(e){}
-    };
-  }
-  try{
-    if(!localStorage.getItem('en-reset-11000')){
-      if(typeof window.__applyLetter==='function') window.__applyLetter('');
-      localStorage.setItem('en-reset-11000','1');
-    }
-  }catch(e){}
 
-  var lastScroll=0, open=false;
-  window.addEventListener('scroll', function(){ lastScroll=Date.now(); }, {passive:true});
-
-  document.addEventListener('click', function(e){
-    var t=e.target;
-    if(!t||!t.closest) return;
-    var b=t.closest('[data-lpick]');
-    if(!b) return;
-    if(Date.now()-lastScroll < 600){ e.stopPropagation(); e.preventDefault(); return; }
-    setTimeout(function(){ open=false; }, 60);
-  }, true);
-
-  function ensureToggle(){
-    var btn=document.getElementById('__lbToggle');
-    if(btn) return btn;
-    btn=document.createElement('button');
-    btn.id='__lbToggle'; btn.type='button'; btn.textContent='选择字母组 ▾';
-    btn.style.cssText='display:block;margin:8px 0 2px;padding:9px 15px;border-radius:999px;'+
-      'border:1px solid #cfd8cd;background:#fff;color:#2c3a2c;font:inherit;font-size:14px';
-    btn.addEventListener('click', function(ev){
-      ev.preventDefault(); ev.stopPropagation();
-      open=!open;
-      var bar=document.querySelector('.letterbar');
-      if(bar) bar.style.display=open?'flex':'none';
-      btn.textContent=open?'收起字母组 ▴':'选择字母组 ▾';
-    });
-    var tool=document.querySelector('#app .tools')||document.querySelector('#app');
-    if(tool && tool.parentNode) tool.parentNode.insertBefore(btn, tool.nextSibling);
-    else return null;
-    return btn;
-  }
-
-  function setup(){
-    var bar=document.querySelector('.letterbar');
-    var btn=document.getElementById('__lbToggle');
-    if(!bar){ if(btn) btn.style.display='none'; open=false; return; }
-    if(btn) btn.style.display='block';
-    if(!open) bar.style.display='none';
-  }
-  setInterval(setup, 700);
-  setTimeout(function(){ ensureToggle(); setup(); }, 250);
-  setTimeout(function(){ ensureToggle(); setup(); }, 1200);
-}catch(e){}
-})();
-</script>
-</html>
+<style id="hideLetterbar">#app .letterbar{display:none !important}body.lb-open #app .letterbar{display:flex !important}</style></html>
 <script id="themeFallback">
 (function(){
 try{
