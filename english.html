@@ -1378,7 +1378,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-3200";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-3300";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
@@ -2619,12 +2619,12 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
   // 圆钮 / 工具条
   var fab=document.createElement('button');
   fab.type='button'; fab.id='inkFab'; fab.textContent='✎'; fab.title='手写批注';
-  fab.style.cssText='position:fixed;right:10px;top:12px;z-index:2147481400;width:40px;height:40px;border-radius:50%;border:0;opacity:.62;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;'
+  fab.style.cssText='position:fixed;right:6px;top:50%;transform:translateY(-50%);z-index:2147481400;width:40px;height:40px;border-radius:50%;border:0;opacity:.62;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;'
    +'background:linear-gradient(145deg,#2f6df6,#1b46b8);color:#fff;font-size:18px;line-height:1;box-shadow:0 4px 12px rgba(20,40,90,.35);font-family:inherit;padding:0;touch-action:manipulation';
   document.body.appendChild(fab);
 
   var bar=document.createElement('div');
-  bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:12px;display:none;gap:6px;background:rgba(20,22,30,.94);padding:6px 8px;border-radius:14px;box-shadow:0 6px 20px #0006;z-index:2147481200';
+  bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:none;gap:6px;background:rgba(20,22,30,.94);padding:6px 8px;border-radius:14px;box-shadow:0 6px 20px #0006;z-index:2147481200';
   function mk(t,a){ var b=document.createElement('button'); b.type='button'; b.textContent=t; b.setAttribute('data-ink',a);
     b.style.cssText='border:0;border-radius:12px;padding:11px 15px;font-size:15px;font-weight:700;font-family:inherit;background:rgba(255,255,255,.16);color:#fff'; return b; }
   var bPen=mk('笔','pen'), bEra=mk('橡皮','eraser'), bUndo=mk('撤销','undo'), bRedo=mk('重做','redo'), bClear=mk('清空','clear');
