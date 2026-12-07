@@ -532,7 +532,8 @@ function mark(s){
  for(const m of plain.matchAll(rx)){
   out+=esc(plain.slice(cursor,m.index));
   const phrase=m[1]===undefined;const [w,g]=phrase?[m[0],readingPhrases[m[0].toLowerCase()]]:reserved[Number(m[1])];
-  out+='<span class="word '+(phrase?'reading-phrase':coreWord(w)&&!previousWords.has(coreWord(w))?'new-word':'review-word')+'">'+esc(w)+'</span>'+(round===1?'<span class="gloss">（'+esc(g)+'）</span>':'');
+  const _wq=(function(txt,word){var parts=txt.split(/(?<=[.!?])\s+/);for(var i=0;i<parts.length;i++){if(parts[i].toLowerCase().indexOf(String(word).toLowerCase())>=0)return parts[i]}return ''})(plain,w);
+  out+='<span class="word '+(phrase?'reading-phrase':coreWord(w)&&!previousWords.has(coreWord(w))?'new-word':'review-word')+'" data-w="'+esc(w)+'" data-g="'+esc(g||'')+'" data-ex="'+esc(_wq)+'">'+esc(w)+'</span>'+(round===1?'<span class="gloss">（'+esc(g)+'）</span>':'');
   cursor=m.index+m[0].length;
  }
  return out+esc(plain.slice(cursor));
@@ -1375,7 +1376,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261209-2300";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261207-1400";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
@@ -1841,6 +1842,57 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
  }
  scan();
  setTimeout(scan,500);setTimeout(scan,1500);
+})();
+</script>
+<style id="wordpop-style">
+#wordPop{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:2147483000;display:none;
+ width:min(92vw,520px);background:rgba(26,26,30,.97);color:#fff;border-radius:14px;padding:14px 16px;
+ box-shadow:0 12px 34px rgba(0,0,0,.5);font-family:inherit;font-size:14px;line-height:1.7}
+#wordPop .wp-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+#wordPop .wp-w{font-size:1.15rem;font-weight:700;letter-spacing:.01em}
+#wordPop .wp-pos{font-size:12px;font-weight:700;padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.18)}
+#wordPop .wp-g{opacity:.95}
+#wordPop .wp-ex{margin:8px 0 0;padding:8px 10px;border-left:3px solid #ffd15c;background:rgba(255,209,92,.1);
+ border-radius:0 8px 8px 0;font-size:13px;line-height:1.75}
+#wordPop .wp-ex b{display:block;font-size:11px;opacity:.7;margin-bottom:3px;font-weight:600}
+#wordPop .wp-close{position:absolute;right:12px;top:10px;background:transparent;border:0;color:#fff;font-size:16px;opacity:.7}
+</style>
+<div id="wordPop" role="dialog" aria-label="词条">
+ <button type="button" class="wp-close" aria-label="关闭">×</button>
+ <p class="wp-h"><span class="wp-w" id="wpW"></span><span class="wp-pos" id="wpPos"></span></p>
+ <p class="wp-g" id="wpG"></p>
+ <div class="wp-ex" id="wpEx"><b>本句例句</b><span id="wpExText"></span></div>
+</div>
+<script>
+(function(){
+ var pop=document.getElementById('wordPop');
+ function posOf(word){
+   var t='';
+   try{ if(typeof wordMap!=='undefined'){ t=wordMap.get(String(word).toLowerCase())||wordMap.get(normalize?normalize(word):word)||''; } }catch(e){}
+   var m=t.match(/^\s*(n|v|a|ad|adj|adv|prep|conj|pron|num|int|vt|vi|aux)\./i);
+   if(!m)return '';
+   var k=m[1].toLowerCase();
+   var map={n:'n.',v:'v.',a:'adj.',ad:'adv.',adj:'adj.',adv:'adv.',prep:'prep.',conj:'conj.',pron:'pron.',num:'num.',int:'int.',vt:'vt.',vi:'vi.',aux:'aux.'};
+   return map[k]||k+'.';
+ }
+ function show(el){
+   var w=el.getAttribute('data-w')||el.textContent;
+   var g=el.getAttribute('data-g')||'';
+   var ex=el.getAttribute('data-ex')||'';
+   document.getElementById('wpW').textContent=w;
+   document.getElementById('wpPos').textContent=posOf(w)||'词性未标';
+   document.getElementById('wpG').textContent=g?('释义：'+g):'释义：—';
+   document.getElementById('wpExText').textContent=ex||'（本句未取到，可看正文上下文）';
+   pop.style.display='block';
+ }
+ document.addEventListener('click',function(e){
+   var t=e.target;
+   if(t.closest&&t.closest('#wordPop .wp-close')){pop.style.display='none';return}
+   if(t.closest&&t.closest('#wordPop'))return;
+   var w=t.closest?t.closest('.word[data-w]'):null;
+   if(w){e.preventDefault();show(w);return}
+   if(pop.style.display==='block'&&!(t.closest&&t.closest('#wordPop')))pop.style.display='none';
+ },false);
 })();
 </script>
 </html>
