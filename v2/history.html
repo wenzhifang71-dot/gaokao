@@ -8506,7 +8506,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261209-1900";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261209-2000";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -8943,6 +8943,78 @@ html[data-theme="dark"] mark.ann-mark.has-note{background:rgba(220,170,50,.62)}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyAll);
  else applyAll();
  setTimeout(applyAll,600);
+})();
+</script>
+<style id="annlist-style">
+#annListBtn{position:fixed;left:12px;bottom:16px;z-index:2147482500;border:0;border-radius:20px;
+ padding:9px 14px;font:inherit;font-size:13px;font-weight:600;color:#fff;background:rgba(28,28,32,.92);
+ box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+#annListBtn b{color:#ffd15c}
+#annList{position:fixed;left:10px;right:10px;top:8vh;max-height:78vh;z-index:2147483200;display:none;
+ overflow:auto;background:rgba(24,24,28,.98);color:#fff;border-radius:16px;padding:14px;
+ box-shadow:0 16px 44px rgba(0,0,0,.5);font-family:inherit}
+#annList h3{margin:0 0 10px;font-size:1rem}
+#annList .al-item{padding:10px 0;border-top:1px solid rgba(255,255,255,.14)}
+#annList .al-q{font-size:13px;line-height:1.6;margin:0 0 5px;color:#ffd15c}
+#annList .al-n{font-size:13px;line-height:1.7;margin:0 0 7px;opacity:.92;white-space:pre-wrap}
+#annList .al-row{display:flex;gap:8px;flex-wrap:wrap}
+#annList button{appearance:none;border:0;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;
+ background:rgba(255,255,255,.16);color:#fff}
+#annList button.go{background:#1e8449}
+#annList button.del{background:#8e2f22}
+#annList .al-empty{opacity:.7;font-size:13px;line-height:1.8}
+#annList .al-close{position:absolute;right:14px;top:12px}
+mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
+</style>
+<button type="button" id="annListBtn">批注 <b id="annCount">0</b></button>
+<div id="annList" role="dialog" aria-label="批注列表">
+ <button type="button" class="al-close" data-al="close">关闭</button>
+ <h3>我的划线批注</h3>
+ <div id="annItems"></div>
+</div>
+<script>
+(function(){
+ var KEY='ann:v1:'+(document.title||location.pathname).slice(0,40);
+ var btn=document.getElementById('annListBtn'),box=document.getElementById('annList'),items=document.getElementById('annItems');
+ function read(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
+ function write(list){try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}}
+ function refresh(){
+   var list=read();
+   document.getElementById('annCount').textContent=list.length;
+   if(!list.length){items.innerHTML='<p class="al-empty">还没有划线。长按选中文字后点工具条的「划线」。</p>';return}
+   list.sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+   items.innerHTML=list.map(function(r,i){
+     return '<div class="al-item"><p class="al-q">「'+esc(r.text.slice(0,110))+(r.text.length>110?'…':'')+'」</p>'
+       +'<p class="al-n">'+(r.note?esc(r.note):'（未写批注）')+'</p>'
+       +'<div class="al-row"><button type="button" class="go" data-al="go" data-id="'+r.id+'">跳到原文</button>'
+       +'<button type="button" class="del" data-al="del" data-id="'+r.id+'">删除</button></div></div>';
+   }).join('');
+ }
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+ btn.onclick=function(){refresh();box.style.display='block'};
+ box.addEventListener('click',function(e){
+   var b=e.target.closest?e.target.closest('[data-al]'):null;if(!b)return;
+   var act=b.getAttribute('data-al'),id=b.getAttribute('data-id');
+   if(act==='close'){box.style.display='none';return}
+   if(act==='del'){write(read().filter(function(r){return r.id!==id}));
+     var m=document.querySelector('mark.ann-mark[data-ann="'+id+'"]');
+     if(m){var p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize()}
+     refresh();return}
+   if(act==='go'){
+     var el=document.querySelector('mark.ann-mark[data-ann="'+id+'"]');
+     if(el){box.style.display='none';el.scrollIntoView({block:'center'});
+       el.classList.add('ann-flash');setTimeout(function(){el.classList.remove('ann-flash')},2200);}
+     else{alert('这条批注在当前页面找不到位置（可能页面已变化），但记录还在。')}
+   }
+ },true);
+ // 页面切换后自动更新计数
+ if(window.MutationObserver){
+   var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){
+     if(box.style.display==='block')return;
+     document.getElementById('annCount').textContent=read().length;
+   },800)}).observe(document.body,{childList:true,subtree:true});
+ }
+ refresh();
 })();
 </script>
 </html>
