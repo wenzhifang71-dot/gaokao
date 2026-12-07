@@ -914,7 +914,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261207-1600";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261207-1700";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -1036,8 +1036,24 @@ html[data-theme="dark"] mark.ann-mark.has-note{background:rgba(220,170,50,.62)}
 </div>
 <script>
 (function(){
- var KEY='ann:v1:'+(document.title||location.pathname).slice(0,40);
+ var APPID=((location.pathname.split('/').pop()||'app').replace(/\.[a-z]+$/i,''))||'app';
+ var KEY='ann:v2:'+APPID;
  var recs=[];try{recs=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){recs=[]}
+ if(!recs.length){
+   try{
+     var best=null,bestN=-1,body=document.body?document.body.textContent:'';
+     for(var i=0;i<localStorage.length;i++){
+       var k=localStorage.key(i);
+       if(!k||k.indexOf('ann:v1:')!==0)continue;
+       var arr=[];try{arr=JSON.parse(localStorage.getItem(k))||[]}catch(e){continue}
+       if(!arr.length)continue;
+       var hit=0;
+       for(var j=0;j<arr.length;j++){if(arr[j]&&arr[j].text&&body.indexOf(String(arr[j].text).slice(0,12))>=0)hit++}
+       if(hit>bestN){bestN=hit;best=arr}
+     }
+     if(best&&best.length){recs=best;try{localStorage.setItem(KEY,JSON.stringify(recs))}catch(e){}}
+   }catch(e){}
+ }
  var panel=document.getElementById('annPanel');
  var ta=document.getElementById('anNote');
  var quote=document.getElementById('anQuote');
@@ -1287,7 +1303,7 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
 </style>
 <script>
 (function(){
- var KEY='dsfloatpos:'+(document.title||location.pathname).slice(0,36);
+ var KEY='dsfloatpos2:'+(((location.pathname.split('/').pop()||'app').replace(/\.[a-z]+$/i,''))||'app');
  var pos={};try{pos=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){pos={}}
  var targets=['#readFloat','#annListBtn','#selTool'];
  var bound=[];
@@ -1351,4 +1367,113 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
  setTimeout(scan,500);setTimeout(scan,1500);
 })();
 </script>
-<style id="sel-tool-ios-style">#selTool{left:50%!important;right:auto!important;bottom:14px!important;top:auto!important;transform:translateX(-50%)!important;max-width:96vw;flex-wrap:wrap;justify-content:center;-webkit-touch-callout:none}#annPanel{-webkit-touch-callout:none}#selTool button{-webkit-tap-highlight-color:transparent}</style></html>
+<style id="sel-tool-ios-style">#selTool{left:50%!important;right:auto!important;bottom:14px!important;top:auto!important;transform:translateX(-50%)!important;max-width:96vw;flex-wrap:wrap;justify-content:center;-webkit-touch-callout:none}#annPanel{-webkit-touch-callout:none}#selTool button{-webkit-tap-highlight-color:transparent}</style><style id="backup-style">
+#bkBtn{position:fixed;left:12px;bottom:58px;z-index:2147482500;border:0;border-radius:20px;
+ padding:9px 14px;font:inherit;font-size:13px;font-weight:600;color:#fff;background:rgba(28,28,32,.92);
+ box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;touch-action:none}
+#bkPanel{position:fixed;left:10px;right:10px;top:6vh;max-height:84vh;z-index:2147483300;display:none;
+ overflow:auto;background:rgba(24,24,28,.99);color:#fff;border-radius:16px;padding:16px;
+ box-shadow:0 16px 44px rgba(0,0,0,.55);font-family:inherit;font-size:14px;line-height:1.7}
+#bkPanel h3{margin:0 0 8px;font-size:1rem}
+#bkPanel p{margin:6px 0}
+#bkPanel textarea{width:100%;min-height:110px;box-sizing:border-box;border-radius:9px;border:0;padding:9px;
+ font:inherit;font-size:12px;line-height:1.5;background:rgba(255,255,255,.12);color:#fff;resize:vertical}
+#bkPanel .bk-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#bkPanel button{appearance:none;border:0;border-radius:9px;padding:9px 14px;font:inherit;font-weight:600;
+ background:rgba(255,255,255,.16);color:#fff}
+#bkPanel button.primary{background:#1e8449}
+#bkPanel button.danger{background:#8e2f22}
+#bkPanel .bk-stat{font-size:13px;opacity:.85}
+</style>
+<button type="button" id="bkBtn">备份</button>
+<div id="bkPanel" role="dialog" aria-label="数据备份">
+ <h3>数据备份与恢复</h3>
+ <p class="bk-stat" id="bkStat"></p>
+ <p>更新软件<b>不会</b>删除这些数据（更新只换文件，不动浏览器存储）。真正会丢的情况是：在浏览器里清除网站数据、用无痕模式、或换网址。</p>
+ <p>所以建议：<b>隔一段时间导出一份存到「文件」App</b>，真出问题时用下面的恢复功能贴回去。</p>
+ <textarea id="bkBox" placeholder="点「导出」后这里显示全部数据；或把之前备份的内容粘贴到这里再点「导入恢复」"></textarea>
+ <div class="bk-row">
+  <button type="button" class="primary" data-bk="export">导出（生成备份）</button>
+  <button type="button" data-bk="copy">复制到剪贴板</button>
+  <button type="button" data-bk="download">存成文件</button>
+  <button type="button" data-bk="import">导入恢复</button>
+  <button type="button" data-bk="close">关闭</button>
+ </div>
+</div>
+<script>
+(function(){
+ var btn=document.getElementById('bkBtn'),panel=document.getElementById('bkPanel'),box=document.getElementById('bkBox'),stat=document.getElementById('bkStat');
+ function allKeys(){var out=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k)out.push(k)}return out.sort()}
+ function counts(){
+   var ks=allKeys(),ann=0,fav=0,other=0;
+   for(var i=0;i<ks.length;i++){
+     var k=ks[i];
+     if(k.indexOf('ann:')===0){try{ann+=(JSON.parse(localStorage.getItem(k))||[]).length}catch(e){}}
+     else if(/fav|favorite|收藏/i.test(k)){fav++}
+     else other++;
+   }
+   return {total:ks.length,ann:ann,fav:fav,other:other};
+ }
+ function refresh(){
+   var c=counts();
+   stat.textContent='本机数据：'+c.total+' 项存储 · 划线批注 '+c.ann+' 条 · 收藏类 '+c.fav+' 项';
+ }
+ function dump(){
+   var o={};
+   var ks=allKeys();
+   for(var i=0;i<ks.length;i++)o[ks[i]]=localStorage.getItem(ks[i]);
+   return JSON.stringify({app:'gaokao-apps',version:1,exportedAt:new Date().toISOString(),data:o});
+ }
+ btn.onclick=function(){refresh();panel.style.display='block'};
+ panel.addEventListener('click',function(e){
+   var b=e.target.closest?e.target.closest('[data-bk]'):null;if(!b)return;
+   var act=b.getAttribute('data-bk');
+   if(act==='close'){panel.style.display='none';return}
+   if(act==='export'){box.value=dump();refresh();return}
+   if(act==='copy'){
+     if(!box.value)box.value=dump();
+     try{navigator.clipboard.writeText(box.value);b.textContent='已复制'}catch(err){box.select();document.execCommand('copy');b.textContent='已复制'}
+     setTimeout(function(){b.textContent='复制到剪贴板'},1200);return;
+   }
+   if(act==='download'){
+     if(!box.value)box.value=dump();
+     try{
+       var blob=new Blob([box.value],{type:'application/json'});
+       var a=document.createElement('a');
+       a.href=URL.createObjectURL(blob);
+       a.download='学习数据备份-'+new Date().toISOString().slice(0,10)+'.json';
+       document.body.appendChild(a);a.click();document.body.removeChild(a);
+       setTimeout(function(){URL.revokeObjectURL(a.href)},3000);
+     }catch(err){alert('这个浏览器不支持直接存文件，请用「复制」再存到备忘录')}
+     return;
+   }
+   if(act==='import'){
+     var raw=box.value.trim();
+     if(!raw){alert('先把备份内容粘贴到上面的框里');return}
+     var obj=null;
+     try{obj=JSON.parse(raw)}catch(err){alert('内容不是有效的备份文件');return}
+     var data=obj&&obj.data?obj.data:obj;
+     if(!data||typeof data!=='object'){alert('备份格式不对');return}
+     var n=0;
+     for(var k in data){if(Object.prototype.hasOwnProperty.call(data,k)){try{localStorage.setItem(k,String(data[k]));n++}catch(e){}}}
+     refresh();
+     alert('已恢复 '+n+' 项数据，正在重新载入');
+     location.reload();
+   }
+ },true);
+ // 每天自动留一份快照（只留最近 3 份）
+ try{
+   var d=new Date().toISOString().slice(0,10);
+   var sk='autobak:'+d;
+   if(!localStorage.getItem(sk)){
+     localStorage.setItem(sk,dump());
+     var olds=[];
+     for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('autobak:')===0)olds.push(k)}
+     olds.sort();
+     while(olds.length>3){try{localStorage.removeItem(olds.shift())}catch(e){break}}
+   }
+ }catch(e){}
+ refresh();
+})();
+</script>
+</html>
