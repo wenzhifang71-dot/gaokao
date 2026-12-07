@@ -1122,7 +1122,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261208-2000";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261208-2100";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
@@ -1186,7 +1186,24 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
 (function(){
   var bar=document.getElementById('selTool');if(!bar)return;
   var last='';
-  var wiki=function(q){return 'https://zh.m.wikipedia.org/w/index.php?search='+encodeURIComponent(q)+'&fulltext=0';};
+  // 按选中内容类型选不同维基站点：字/词走维基词典，专名/概念走维基百科，英文单独处理
+  var wikiKind=function(q){
+    var t=String(q||'').trim();
+    if(!t)return 'zh-wiki';
+    if(/^[A-Za-z][A-Za-z'’\-\u2019 ]*$/.test(t)) return t.indexOf(' ')>=0?'en-wiki':'en-dict';
+    var han=(t.match(/[\u4e00-\u9fff]/g)||[]).length;
+    if(han>0&&t.length<=2) return 'zh-dict';
+    return 'zh-wiki';
+  };
+  var wiki=function(q){
+    var t=String(q||'').trim().replace(/\s+/g,' ');
+    var kind=wikiKind(t);
+    var enc=encodeURIComponent(kind.indexOf('en-')===0?t.replace(/ /g,'_'):t);
+    if(kind==='en-dict') return 'https://en.m.wiktionary.org/w/index.php?search='+enc+'&fulltext=0';
+    if(kind==='en-wiki') return 'https://en.m.wikipedia.org/w/index.php?search='+enc+'&fulltext=0';
+    if(kind==='zh-dict') return 'https://zh.m.wiktionary.org/w/index.php?search='+enc+'&fulltext=0';
+    return 'https://zh.m.wikipedia.org/w/index.php?search='+enc+'&fulltext=0';
+  };
   var baidu=function(q){return 'https://baike.baidu.com/item/'+encodeURIComponent(q);};
   var search=function(q){return 'https://www.bing.com/search?q='+encodeURIComponent(q);};
   function hide(){bar.style.display='none';}
