@@ -3385,7 +3385,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-1600";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-1700";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -4433,68 +4433,67 @@ body.annot-off article .box{
 </style><script id="inkMode">
 (function(){
   var APPID='wen';
-  function ctxKey(){
-    var h=location.hash||'';
-    return 'ink:v1:'+APPID+':'+h;
-  }
-  var all=[];                     // 当前上下文的笔画
-  function load(){
-    try{all=JSON.parse(localStorage.getItem(ctxKey()))||[]}catch(e){all=[]}
-    if(!Array.isArray(all))all=[];
-  }
-  function save(){
-    try{localStorage.setItem(ctxKey(),JSON.stringify(all));return true}catch(e){return false}
-  }
+  function ctxKey(){ return 'ink:v1:'+APPID+':'+(location.hash||''); }
+  var all=[];
+  function load(){ try{all=JSON.parse(localStorage.getItem(ctxKey()))||[]}catch(e){all=[]} if(!Array.isArray(all))all=[]; }
+  function save(){ try{localStorage.setItem(ctxKey(),JSON.stringify(all));return true}catch(e){return false} }
 
-  // ---------- 大圆按钮 ----------
+  // ---------- 大圆按钮（层级高于画布，保证能点到） ----------
   var fab=document.createElement('button');
-  fab.type='button';fab.id='inkFab';fab.title='手写批注';
-  fab.textContent='✎';
-  fab.style.cssText='position:fixed;right:16px;bottom:132px;z-index:2147481500;width:72px;height:72px;border-radius:50%;border:0;'
+  fab.type='button';fab.id='inkFab';fab.title='手写批注';fab.textContent='✎';
+  fab.style.cssText='position:fixed;right:16px;bottom:132px;z-index:2147481900;width:72px;height:72px;border-radius:50%;border:0;'
     +'background:linear-gradient(145deg,#2f6df6,#1b46b8);color:#fff;font-size:30px;line-height:1;'
     +'box-shadow:0 8px 22px rgba(20,40,90,.45);font-family:inherit;padding:0;touch-action:manipulation';
   document.body.appendChild(fab);
 
-  // ---------- 画布 ----------
+  // ---------- 找到真正滚动的容器 ----------
+  function findScroller(){
+    var de=document.scrollingElement||document.documentElement;
+    var best=de,bestDiff=(de.scrollHeight-de.clientHeight)||0;
+    var allEl=document.querySelectorAll('main,section,div,article');
+    for(var i=0;i<allEl.length;i++){
+      var e=allEl[i];
+      var st=null;try{st=getComputedStyle(e)}catch(err){continue}
+      if(!st)continue;
+      if(!/auto|scroll/.test(st.overflowY))continue;
+      var diff=e.scrollHeight-e.clientHeight;
+      if(diff>300&&diff>bestDiff){best=e;bestDiff=diff}
+    }
+    return best;
+  }
+
   var wrap=document.createElement('div');
-  wrap.style.cssText='position:absolute;left:0;top:0;width:100%;z-index:2147481600;display:none';
+  wrap.style.cssText='position:absolute;left:0;top:0;width:100%;display:none;z-index:2147481600;pointer-events:none';
   var cv=document.createElement('canvas');
-  cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;background:transparent';
+  cv.style.cssText='position:absolute;left:0;top:0;touch-action:none;cursor:crosshair;background:transparent;pointer-events:auto';
   wrap.appendChild(cv);
 
   var bar=document.createElement('div');
   bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:8px;'
-    +'background:rgba(20,22,30,.92);padding:8px 10px;border-radius:16px;box-shadow:0 6px 20px #0006;z-index:2';
-  function mkBtn(txt,act,on){
-    var b=document.createElement('button');
-    b.type='button';b.textContent=txt;
-    b.style.cssText='border:0;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;font-family:inherit;'
-      +'background:'+(on?'#2f6df6':'rgba(255,255,255,.16)')+';color:#fff';
-    b.setAttribute('data-ink',act);
-    return b;
-  }
-  var btnPen=mkBtn('笔','pen',true), btnEra=mkBtn('橡皮','eraser',false),
-      btnUndo=mkBtn('撤销','undo',false), btnRedo=mkBtn('重做','redo',false),
-      btnClear=mkBtn('清空','clear',false);
+    +'background:rgba(20,22,30,.92);padding:8px 10px;border-radius:16px;box-shadow:0 6px 20px #0006;z-index:2147482000';
+  function mkBtn(txt,act){var b=document.createElement('button');b.type='button';b.textContent=txt;b.setAttribute('data-ink',act);
+    b.style.cssText='border:0;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;font-family:inherit;background:rgba(255,255,255,.16);color:#fff';
+    return b;}
+  var btnPen=mkBtn('笔','pen'),btnEra=mkBtn('橡皮','eraser'),btnUndo=mkBtn('撤销','undo'),btnRedo=mkBtn('重做','redo'),btnClear=mkBtn('清空','clear');
   [btnPen,btnEra,btnUndo,btnRedo,btnClear].forEach(function(b){bar.appendChild(b)});
-  wrap.appendChild(bar);
-  document.body.appendChild(wrap);
+  document.body.appendChild(bar); bar.style.display='none';
 
   var ctx=cv.getContext('2d');
-  var drawing=false, cur=null, tool='pen', undoStack=[], redoStack=[];
+  var scroller=null, drawing=false, cur=null, tool='pen', redoStack=[];
 
   function dpr(){return window.devicePixelRatio||1}
-  function docH(){return Math.max(document.body.scrollHeight, document.documentElement.scrollHeight, window.innerHeight)}
-  function resize(){
-    var r=dpr(), w=document.documentElement.clientWidth||window.innerWidth, h=docH();
+
+  function size(){
+    var r=dpr();
+    var w=scroller===document.documentElement?document.documentElement.clientWidth:scroller.clientWidth;
+    var h=scroller.scrollHeight;
     wrap.style.height=h+'px';
-    cv.width=Math.floor(w*r); cv.height=Math.floor(h*r);
+    cv.width=Math.max(1,Math.floor(w*r)); cv.height=Math.max(1,Math.floor(h*r));
     cv.style.width=w+'px'; cv.style.height=h+'px';
     ctx.setTransform(r,0,0,r,0,0);
     redraw();
   }
 
-  // 判断某笔画是否属于「已收起的展开框」
   function ownerOpen(owner){
     if(!owner)return true;
     var ds=document.querySelectorAll('details');
@@ -4507,23 +4506,16 @@ body.annot-off article .box{
   }
 
   function paintStroke(st){
-    if(!st||!st.p||st.p.length<1)return;
+    if(!st||!st.p||!st.p.length)return;
     if(!ownerOpen(st.owner))return;
-    ctx.save();
-    ctx.lineCap='round';ctx.lineJoin='round';
-    ctx.lineWidth=st.w||3;
-    ctx.strokeStyle=st.c||'#e02424';
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.lineWidth=st.w||3;ctx.strokeStyle=st.c||'#e02424';
     ctx.beginPath();
-    var p0=st.p[0];
-    ctx.moveTo(p0[0], p0[1]);
-    for(var i=1;i<st.p.length;i++){
-      var p=st.p[i];
-      ctx.lineTo(p[0], p[1]);
-    }
-    if(st.p.length===1){ctx.lineTo(p0[0]+0.1, p0[1]+0.1);}
+    var p0=st.p[0];ctx.moveTo(p0[0],p0[1]);
+    for(var i=1;i<st.p.length;i++)ctx.lineTo(st.p[i][0],st.p[i][1]);
+    if(st.p.length===1)ctx.lineTo(p0[0]+0.1,p0[1]+0.1);
     ctx.stroke();ctx.restore();
   }
-
   function redraw(){
     ctx.clearRect(0,0,cv.width,cv.height);
     for(var i=0;i<all.length;i++)paintStroke(all[i]);
@@ -4540,46 +4532,46 @@ body.annot-off article .box{
     }catch(e){return ''}
   }
 
+  function pos(e){
+    var r=cv.getBoundingClientRect();
+    return [e.clientX-r.left, e.clientY-r.top];
+  }
+
   var erasing=false;
   function eraseAt(x,y){
-    var docX=x+window.scrollX, docY=y+window.scrollY, before=all.length;
+    var before=all.length;
     all=all.filter(function(st){
       if(!st.p||!st.p.length)return false;
       for(var i=0;i<st.p.length;i++){
-        var dx=st.p[i][0]-docX, dy=st.p[i][1]-docY;
-        if(dx*dx+dy*dy<=18*18)return false;
+        var dx=st.p[i][0]-x,dy=st.p[i][1]-y;
+        if(dx*dx+dy*dy<=810)return false;
       }
       return true;
     });
     if(all.length!==before)redraw();
   }
 
-  function pos(e){
-    var r=cv.getBoundingClientRect();
-    return [e.clientX-r.left+window.scrollX, e.clientY-r.top+window.scrollY];
-  }
-
   cv.addEventListener('pointerdown',function(e){
+    if(!cv.isConnected)return;
     e.preventDefault();
     try{cv.setPointerCapture(e.pointerId)}catch(err){}
-    if(tool==='eraser'){erasing=true;var q=pos(e);eraseAt(q[0]-window.scrollX,q[1]-window.scrollY);return}
-    drawing=true;
     var p=pos(e);
-    cur={p:[p],w:(e.pressure&&e.pressure>0.6?4.2:3),c:'#e02424',owner:findOwner(e.clientX,e.clientY)};
+    if(tool==='eraser'){erasing=true;eraseAt(p[0],p[1]);return}
+    drawing=true;
+    cur={p:[p],w:3,c:'#e02424',owner:findOwner(e.clientX,e.clientY)};
     redraw();
   });
   cv.addEventListener('pointermove',function(e){
-    if(tool==='eraser'&&erasing){var q=pos(e);eraseAt(q[0]-window.scrollX,q[1]-window.scrollY);return}
+    if(tool==='eraser'&&erasing){var q=pos(e);eraseAt(q[0],q[1]);return}
     if(!drawing||!cur)return;
     e.preventDefault();
-    cur.p.push(pos(e));
-    redraw();
+    cur.p.push(pos(e));redraw();
   });
   function endStroke(){
     if(tool==='eraser'){erasing=false;return}
     if(!drawing)return;drawing=false;
-    if(cur&&cur.p.length){all.push(cur);undoStack.push(cur);redoStack=[];}
-    cur=null;redraw();
+    if(cur&&cur.p.length){all.push(cur);redoStack=[];}
+    cur=null;redraw();syncUndo();
   }
   cv.addEventListener('pointerup',endStroke);
   cv.addEventListener('pointercancel',endStroke);
@@ -4589,6 +4581,10 @@ body.annot-off article .box{
     tool=t;
     btnPen.style.background=(t==='pen')?'#2f6df6':'rgba(255,255,255,.16)';
     btnEra.style.background=(t==='eraser')?'#2f6df6':'rgba(255,255,255,.16)';
+  }
+  function syncUndo(){
+    btnUndo.style.opacity=all.length?1:.35;
+    btnRedo.style.opacity=redoStack.length?1:.35;
   }
 
   bar.addEventListener('click',function(e){
@@ -4600,54 +4596,55 @@ body.annot-off article .box{
     else if(a==='eraser')setTool('eraser');
     else if(a==='undo'){var last=all.pop();if(last){redoStack.push(last);redraw();}syncUndo();}
     else if(a==='redo'){var re=redoStack.pop();if(re){all.push(re);redraw();}syncUndo();}
-    else if(a==='clear'){if(confirm('清空本页全部手写批注？')){all=[];redoStack=[];redraw();}}
-    else if(a==='done'){close();}
+    else if(a==='clear'){if(confirm('清空本页全部手写批注？')){all=[];redoStack=[];redraw();syncUndo();}}
   },true);
 
   var open=false;
-  function syncUndo(){
-    btnUndo.style.opacity=all.length?1:.35;
-    btnRedo.style.opacity=redoStack.length?1:.35;
+  function mount(){
+    scroller=findScroller();
+    if(scroller===document.documentElement||scroller===document.body){
+      document.body.appendChild(wrap);
+      wrap.style.position='absolute';
+    }else{
+      if(getComputedStyle(scroller).position==='static')scroller.style.position='relative';
+      scroller.appendChild(wrap);
+      wrap.style.position='absolute';
+    }
+    size();
   }
   function openMode(){
-    load();
-    undoStack=[];redoStack=[];
+    load();redoStack=[];
+    mount();
     wrap.style.display='block';
+    bar.style.display='flex';
     fab.textContent='✓';fab.style.background='linear-gradient(145deg,#1f9d55,#137a3e)';
-    open=true;setTool('pen');
-    resize();
-    redraw();
-    syncUndo();
+    open=true;setTool('pen');redraw();syncUndo();
   }
   function close(){
-    wrap.style.display='none';
+    wrap.style.display='none';bar.style.display='none';
     fab.textContent='✎';fab.style.background='linear-gradient(145deg,#2f6df6,#1b46b8)';
     open=false;drawing=false;cur=null;
-    var ok=save();
-    if(!ok)alert('保存失败：浏览器禁止本地存储');
+    if(!save())alert('保存失败：浏览器禁止本地存储');
   }
 
-  fab.addEventListener('click',function(e){e.preventDefault();
+  fab.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
     if(open)close();else openMode();
-  });
+  },true);
 
-  window.addEventListener('resize',function(){if(open)resize()});
-  window.addEventListener('scroll',function(){},{passive:true});
-  // 页面内容变化（切篇/展开收起）时重绘，收起框里的批注自然消失
+  var rt=null;
+  window.addEventListener('resize',function(){if(!open)return;clearTimeout(rt);rt=setTimeout(size,200);});
+  document.addEventListener('scroll',function(){if(open)redraw();},true);
   if(window.MutationObserver){
     var tm=null;
     new MutationObserver(function(){
       if(!open)return;
       if(tm)clearTimeout(tm);
-      tm=setTimeout(redraw,180);
-    }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','style','class']});
-  }
-  // 非批注状态下，把已有笔画淡淡地显示出来（只读提示）
-  function passiveRedraw(){
-    if(open)return;
-    if(!cv.isConnected)return;
+      tm=setTimeout(function(){redraw();},180);
+    }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','style','class','hidden']});
   }
   load();
 })();
 </script>
+
 </html>
