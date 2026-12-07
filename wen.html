@@ -3383,7 +3383,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261209-0200";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261209-0300";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -4012,6 +4012,113 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
  },true);
  el.addEventListener('pointerup',endDrag);
  el.addEventListener('pointercancel',function(){dragging=false});
+})();
+</script>
+<script id="ttsLoop">
+(function(){
+ var bar=document.getElementById('selTool');
+ if(!bar)return;
+ // 1) 插入按钮
+ if(!bar.querySelector('[data-sel="tts"]')){
+   var b=document.createElement('button');
+   b.type='button';b.setAttribute('data-sel','tts');b.textContent='朗读';
+   var copyBtn=bar.querySelector('[data-sel="copy"]');
+   if(copyBtn)bar.insertBefore(b,copyBtn);else bar.appendChild(b);
+ }
+ var btn=bar.querySelector('[data-sel="tts"]');
+
+ // 2) 记住最近一次选择（iOS 常把选择清掉）
+ var last='';
+ function snap(){
+   try{var s=window.getSelection();if(s&&!s.isCollapsed){var t=String(s).replace(/\s+/g,' ').trim();if(t)last=t;}}catch(e){}
+ }
+ document.addEventListener('selectionchange',snap);
+ document.addEventListener('touchend',snap,true);
+ document.addEventListener('mouseup',snap,true);
+ document.addEventListener('pointerup',snap,true);
+ document.addEventListener('keyup',snap,true);
+
+ // 3) 选音色：中文优先婷婷/晓晓等，英文优先自然音色
+ var voices=[];
+ function loadVoices(){
+   try{voices=window.speechSynthesis.getVoices()||[];}catch(e){voices=[];}
+ }
+ loadVoices();
+ try{window.speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}
+
+ function pick(lang){
+   if(!voices.length)loadVoices();
+   var cand=voices.filter(function(v){return lang==='zh'?/^zh/i.test(v.lang):/^en/i.test(v.lang);});
+   if(!cand.length)return null;
+   var pref=lang==='zh'
+     ? [/Tingting|Ting-Ting|婷婷/i,/Xiaoxiao|晓晓/i,/Xiaoyi|晓伊|慧慧|Huihui/i,/Meijia|美佳|Sinji/i,/Google 普通话|Google.*Mandarin/i,/Natural/i]
+     : [/Samantha/i,/Aria/i,/Jenny/i,/Google US English/i,/Natural/i,/Zira/i];
+   for(var i=0;i<pref.length;i++){
+     for(var j=0;j<cand.length;j++){if(pref[i].test(cand[j].name))return cand[j];}
+   }
+   for(var k=0;k<cand.length;k++){if(cand[k].localService)return cand[k];}
+   return cand[0];
+ }
+
+ // 4) 切句，避免长文本被系统截断
+ function chunks(text){
+   var out=[],buf='';
+   var parts=text.split(/(?<=[。！？；!?;\.])\s*/);
+   for(var i=0;i<parts.length;i++){
+     var p=parts[i];
+     if(!p)continue;
+     if((buf+p).length>90){if(buf)out.push(buf);buf=p;}
+     else buf+=p;
+   }
+   if(buf)out.push(buf);
+   return out.length?out:text.slice(0,90);
+ }
+
+ var speaking=false,idx=0,list=[],voiceObj=null,langNow='zh';
+ function setLabel(){btn.textContent=speaking?'停止':'朗读';}
+ function stop(){
+   speaking=false;
+   try{window.speechSynthesis.cancel();}catch(e){}
+   setLabel();
+ }
+ function next(){
+   if(!speaking)return;
+   if(idx>=list.length){idx=0;setTimeout(next,600);return;}   // 循环
+   var u=new SpeechSynthesisUtterance(list[idx++]);
+   u.lang=langNow==='zh'?'zh-CN':'en-US';
+   if(voiceObj)u.voice=voiceObj;
+   u.rate=langNow==='zh'?0.95:0.92;
+   u.pitch=1.02;
+   u.onend=function(){if(speaking)setTimeout(next,120);};
+   u.onerror=function(){stop();};
+   try{window.speechSynthesis.speak(u);}catch(e){stop();}
+ }
+ function start(text){
+   var hasHan=/[\u4e00-\u9fa5]/.test(text);
+   langNow=hasHan?'zh':'en';
+   voiceObj=pick(langNow);
+   list=chunks(text);
+   idx=0;speaking=true;setLabel();
+   try{window.speechSynthesis.cancel();}catch(e){}
+   setTimeout(next,60);
+ }
+
+ // 5) 事件
+ bar.addEventListener('click',function(e){
+   var t=e.target&&e.target.closest?e.target.closest('[data-sel="tts"]'):null;
+   if(!t)return;
+   e.preventDefault();e.stopPropagation();
+   if(speaking){stop();return;}
+   var text=last;
+   if(!text){
+     try{var s=window.getSelection();if(s&&!s.isCollapsed)text=String(s).trim();}catch(err){}
+   }
+   if(!text){t.textContent='未选中';setTimeout(function(){t.textContent=speaking?'停止':'朗读';},900);return;}
+   start(text);
+ },true);
+
+ // 页面隐藏时停掉，避免后台一直读
+ document.addEventListener('visibilitychange',function(){if(document.hidden&&speaking)stop();});
 })();
 </script>
 </html>
