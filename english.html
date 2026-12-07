@@ -1378,7 +1378,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261209-0500";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261209-0600";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
@@ -2231,7 +2231,18 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
    u.onerror=function(){stop();};
    try{window.speechSynthesis.speak(u);}catch(e){stop();}
  }
+ // 英语专用：自动剥掉中文（词义括注、整段译文），只念英文
+ function stripChinese(src){
+   var t=String(src);
+   t=t.replace(/[（(][^（）()]*[\u4e00-\u9fa5][^（）()]*[）)]/g,' ');       // 括号里的中文注释
+   t=t.replace(/[\u4e00-\u9fa5\u3000-\u303f\uff01-\uff65]+/g,' ');      // 连续中文与全角标点
+   return t.replace(/\s+/g,' ').trim();
+ }
  function start(text){
+   var enOnly=stripChinese(text);
+   if((enOnly.match(/[A-Za-z]/g)||[]).length>=6 && enOnly.split(/\s+/).length>=3){
+     text=enOnly;
+   }
    var hasHan=/[\u4e00-\u9fa5]/.test(text);
    langNow=hasHan?'zh':'en';
    voiceObj=pick(langNow);
