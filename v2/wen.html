@@ -3556,7 +3556,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-5700";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-5800";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -3780,7 +3780,87 @@ try{
 }catch(e){}
 })();
 </script>
-</body>
+<script id="delHighlight">
+(function(){
+try{
+  var SK='classical-chinese-study-v1';
+  var chip=document.createElement('button');
+  chip.textContent='删除划线';
+  chip.style.cssText='position:fixed;display:none;z-index:2147483000;padding:10px 14px;border:0;border-radius:10px;'+
+    'background:#c0392b;color:#fff;font:600 15px sans-serif;box-shadow:0 4px 14px #0006;touch-action:manipulation';
+  document.body.appendChild(chip);
+
+  function load(){ try{ return JSON.parse(localStorage.getItem(SK))||{}; }catch(e){ return {}; } }
+  function store(s){ try{ localStorage.setItem(SK, JSON.stringify(s)); }catch(e){} }
+  function sel(){ return window.getSelection ? window.getSelection() : null; }
+  function pieceText(m){
+    var txt='', j, el;
+    if(!m.pieces) return null;
+    for(j=0;j<m.pieces.length;j++){
+      el=document.querySelector('[data-segment="'+m.pieces[j].segment+'"]');
+      if(!el) return null;
+      txt+=el.textContent.slice(m.pieces[j].start, m.pieces[j].end);
+    }
+    return txt;
+  }
+  function findMark(txt){
+    var s=load(), hs=s.highlights||[], i, t;
+    for(i=0;i<hs.length;i++){
+      t=pieceText(hs[i]);
+      if(t!==null && t===txt) return i;
+    }
+    return -1;
+  }
+  function dropFromCSS(txt){
+    if(!window.CSS || !CSS.highlights) return;
+    var hl=CSS.highlights.get('saved');
+    if(!hl) return;
+    var keep=[], r=null;
+    hl.forEach(function(range){ if(String(range).indexOf(txt)<0) keep.push(range); });
+    CSS.highlights.set('saved', new Highlight.apply(null, keep));
+  }
+  function hide(){ chip.style.display='none'; }
+  function show(rect){
+    chip.style.left=Math.max(6, Math.min(window.innerWidth-120, rect.left))+'px';
+    chip.style.top=Math.max(6, rect.top-46)+'px';
+    chip.style.display='block';
+  }
+  function refresh(){
+    var s=sel(), txt='', r;
+    if(!s || s.isCollapsed) { hide(); return; }
+    txt=String(s);
+    if(!txt) { hide(); return; }
+    if(findMark(txt)<0) { hide(); return; }
+    try{ r=s.getRangeAt(0).getBoundingClientRect(); }catch(e){ hide(); return; }
+    if(!r || !r.width) { hide(); return; }
+    show(r);
+  }
+  document.addEventListener('selectionchange', function(){ setTimeout(refresh, 120); }, false);
+  document.addEventListener('touchend', function(){ setTimeout(refresh, 160); }, false);
+  document.addEventListener('click', function(e){
+    if(chip.style.display!=='none' && !chip.contains(e.target)) hide();
+  }, true);
+  chip.addEventListener('click', function(e){
+    e.preventDefault(); e.stopPropagation();
+    var txt=String(sel()||'');
+    if(!txt) { hide(); return; }
+    var idx=findMark(txt);
+    if(idx<0) { hide(); return; }
+    var s=load();
+    s.highlights.splice(idx,1);
+    store(s);
+    dropFromCSS(txt);
+    hide();
+    try{ sel().removeAllRanges(); }catch(err){}
+  }, false);
+}catch(e){
+  try{ var d=document.createElement('div'); d.textContent='删除划线模块错误: '+e.message;
+    d.style.cssText='position:fixed;left:0;bottom:0;z-index:2147483647;background:#800;color:#fff;font:12px monospace;padding:4px';
+    document.body.appendChild(d); }catch(e2){}
+}
+})();
+
+</script></body>
 <style id="ann-style">
 #annPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:2147483100;display:none;
  width:min(92vw,560px);background:rgba(28,28,32,.97);color:#fff;border-radius:14px;padding:12px;
