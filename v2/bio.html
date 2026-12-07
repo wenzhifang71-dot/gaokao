@@ -914,7 +914,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261209-1800";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261209-1900";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -923,6 +923,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
 <button type="button" data-sel="wiki">维基</button>
 <button type="button" data-sel="baidu">百度</button>
 <button type="button" data-sel="search">搜索</button>
+<button type="button" data-sel="ann">划线</button>
 <button type="button" data-sel="ai">AI</button>
 <button type="button" data-sel="copy">复制</button>
 </div>
@@ -987,6 +988,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
     if(k==='wiki'){window.open(wiki(last),'_blank');hide();}
     else if(k==='baidu'){window.open(baidu(last),'_blank');hide();}
     else if(k==='search'){window.open(search(last),'_blank');hide();}
+    else if(k==='ann'){ if(window.__annAdd)window.__annAdd(); hide(); }
     else if(k==='ai'){
       var okAi=false;
       try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(last);okAi=true;} }catch(err){}
@@ -1005,4 +1007,188 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
   });
 })();
 </script>
-</body></html>
+</body><style id="ann-style">
+#annPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:2147483100;display:none;
+ width:min(92vw,560px);background:rgba(28,28,32,.97);color:#fff;border-radius:14px;padding:12px;
+ box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:inherit;font-size:14px}
+#annPanel .an-q{font-size:12px;opacity:.75;margin:0 0 8px;line-height:1.5;max-height:3.2em;overflow:hidden}
+#annPanel textarea{width:100%;min-height:76px;box-sizing:border-box;border-radius:9px;border:0;padding:9px;
+ font:inherit;font-size:14px;line-height:1.6;resize:vertical;background:rgba(255,255,255,.12);color:#fff}
+#annPanel .an-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+#annPanel button{appearance:none;border:0;border-radius:9px;padding:9px 14px;font:inherit;font-weight:600;
+ background:rgba(255,255,255,.16);color:#fff}
+#annPanel button.primary{background:#1e8449}
+#annPanel button.danger{background:#8e2f22}
+mark.ann-mark{background:rgba(255,214,84,.55);color:inherit;border-radius:3px;padding:0 1px;cursor:pointer;
+ box-shadow:inset 0 -2px 0 rgba(200,140,0,.55)}
+mark.ann-mark.has-note{background:rgba(255,190,60,.75);box-shadow:inset 0 -2px 0 rgba(180,110,0,.9)}
+html[data-theme="dark"] mark.ann-mark{background:rgba(200,160,40,.42)}
+html[data-theme="dark"] mark.ann-mark.has-note{background:rgba(220,170,50,.62)}
+</style>
+<div id="annPanel" role="dialog" aria-label="批注">
+ <p class="an-q" id="anQuote"></p>
+ <textarea id="anNote" placeholder="写你的批注（可留空，只划线）"></textarea>
+ <div class="an-row">
+  <button type="button" class="primary" data-an="save">保存</button>
+  <button type="button" data-an="delete">删除划线</button>
+  <button type="button" data-an="close">关闭</button>
+ </div>
+</div>
+<script>
+(function(){
+ var KEY='ann:v1:'+(document.title||location.pathname).slice(0,40);
+ var recs=[];try{recs=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){recs=[]}
+ var panel=document.getElementById('annPanel');
+ var ta=document.getElementById('anNote');
+ var quote=document.getElementById('anQuote');
+ var curId=null, applying=false;
+
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(recs))}catch(e){}}
+
+ function textNodes(root){
+   var out=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+     var p=n.parentNode;
+     if(!p)return NodeFilter.FILTER_REJECT;
+     var tag=p.nodeName;
+     if(tag==='SCRIPT'||tag==='STYLE'||tag==='TEXTAREA')return NodeFilter.FILTER_REJECT;
+     if(p.closest&&p.closest('mark.ann-mark'))return NodeFilter.FILTER_REJECT;
+     if(!n.nodeValue)return NodeFilter.FILTER_REJECT;
+     return NodeFilter.FILTER_ACCEPT;
+   }});
+   var n;while(n=w.nextNode())out.push(n);
+   return out;
+ }
+
+ function fullText(nodes){var s='';for(var i=0;i<nodes.length;i++)s+=nodes[i].nodeValue;return s}
+
+ function offsetOf(nodes,node,off){
+   var acc=0;
+   for(var i=0;i<nodes.length;i++){if(nodes[i]===node)return acc+off;acc+=nodes[i].nodeValue.length}
+   return -1;
+ }
+
+ function wrapRange(nodes,start,end,id){
+   // 收集与区间相交的文本节点
+   var acc=0,seg=[];
+   for(var i=0;i<nodes.length;i++){
+     var len=nodes[i].nodeValue.length,s=acc,e=acc+len;
+     if(e>start&&s<end)seg.push({n:nodes[i],a:Math.max(0,start-s),b:Math.min(len,end-s)});
+     acc=e;
+   }
+   for(var k=seg.length-1;k>=0;k--){
+     var it=seg[k],n=it.n,a=it.a,b=it.b;
+     if(b<n.nodeValue.length)n.splitText(b);
+     var mid=(a>0)?n.splitText(a):n;
+     var m=document.createElement('mark');
+     m.className='ann-mark';m.setAttribute('data-ann',id);
+     mid.parentNode.insertBefore(m,mid);
+     m.appendChild(mid);
+   }
+ }
+
+ function applyAll(){
+   if(applying)return;applying=true;
+   try{
+     var nodes=textNodes(document.body),full=fullText(nodes);
+     for(var i=0;i<recs.length;i++){
+       var r=recs[i];
+       if(!r.text)continue;
+       if(document.querySelector('mark.ann-mark[data-ann="'+r.id+'"]')){
+         var ex=document.querySelector('mark.ann-mark[data-ann="'+r.id+'"]');
+         if(r.note)ex.classList.add('has-note');
+         continue;
+       }
+       var best=-1,bestScore=-1,from=0,idx;
+       while((idx=full.indexOf(r.text,from))>=0){
+         var pre=full.slice(Math.max(0,idx-(r.prefix||'').length),idx);
+         var post=full.slice(idx+r.text.length,idx+r.text.length+(r.suffix||'').length);
+         var sc=0;
+         if(r.prefix&&pre.slice(-r.prefix.length)===r.prefix)sc+=2;
+         if(r.suffix&&post.slice(0,r.suffix.length)===r.suffix)sc+=2;
+         if(sc>bestScore){bestScore=sc;best=idx;}
+         from=idx+r.text.length;
+       }
+       if(best<0)continue;
+       nodes=textNodes(document.body);full=fullText(nodes);
+       wrapRange(nodes,best,best+r.text.length,r.id);
+       var el=document.querySelector('mark.ann-mark[data-ann="'+r.id+'"]');
+       if(el&&r.note)el.classList.add('has-note');
+     }
+   }catch(e){}finally{applying=false}
+ }
+
+ function selectionInfo(){
+   var s=window.getSelection();
+   if(!s||s.isCollapsed||!s.rangeCount)return null;
+   var t=String(s).replace(/\s+/g,' ').trim();
+   if(!t||t.length>600)return null;
+   var r=s.getRangeAt(0);
+   var host=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentNode;
+   var block=host.closest?host.closest('p,li,td,blockquote,article,section,div'):null;
+   var root=block||document.body;
+   var nodes=textNodes(root),full=fullText(nodes);
+   var st=offsetOf(nodes,r.startContainer,r.startOffset);
+   var en=offsetOf(nodes,r.endContainer,r.endOffset);
+   var prefix='',suffix='';
+   if(st>=0&&en>=0){prefix=full.slice(Math.max(0,st-28),st);suffix=full.slice(en,en+28)}
+   return {text:t,prefix:prefix,suffix:suffix};
+ }
+
+ function openPanel(id){
+   var r=null;for(var i=0;i<recs.length;i++)if(recs[i].id===id)r=recs[i];
+   curId=id;
+   quote.textContent=r?('「'+r.text.slice(0,80)+'」'):'';
+   ta.value=r&&r.note?r.note:'';
+   panel.style.display='block';
+   setTimeout(function(){try{ta.focus()}catch(e){}},50);
+ }
+
+ function closePanel(){panel.style.display='none';curId=null}
+
+ window.__annAdd=function(){
+   var info=selectionInfo();
+   if(!info){alert('先选中一段文字');return}
+   var ex=recs.some(function(r){return r.text===info.text&&r.prefix===info.prefix});
+   if(ex){alert('这段已经划过线了');return}
+   var id='a'+Date.now().toString(36);
+   recs.push({id:id,text:info.text,prefix:info.prefix,suffix:info.suffix,note:'',ts:Date.now()});
+   save();applyAll();openPanel(id);
+   try{window.getSelection().removeAllRanges()}catch(e){}
+ };
+
+ document.addEventListener('click',function(e){
+   var m=e.target.closest?e.target.closest('mark.ann-mark'):null;
+   if(m){e.preventDefault();e.stopPropagation();openPanel(m.getAttribute('data-ann'));return}
+   var b=e.target.closest?e.target.closest('#annPanel [data-an]'):null;
+   if(!b)return;
+   var act=b.getAttribute('data-an');
+   if(act==='save'){
+     for(var i=0;i<recs.length;i++)if(recs[i].id===curId)recs[i].note=ta.value.trim();
+     save();
+     var el=document.querySelector('mark.ann-mark[data-ann="'+curId+'"]');
+     if(el){if(ta.value.trim())el.classList.add('has-note');else el.classList.remove('has-note')}
+     closePanel();
+   }else if(act==='delete'){
+     recs=recs.filter(function(r){return r.id!==curId});
+     var el2=document.querySelector('mark.ann-mark[data-ann="'+curId+'"]');
+     if(el2){var parent=el2.parentNode;while(el2.firstChild)parent.insertBefore(el2.firstChild,el2);parent.removeChild(el2);parent.normalize()}
+     save();closePanel();
+   }else{closePanel()}
+ },true);
+
+ // SPA 重绘后重新标注
+ var pending=null;
+ if(window.MutationObserver){
+   var mo=new MutationObserver(function(){
+     if(applying)return;
+     clearTimeout(pending);
+     pending=setTimeout(function(){applyAll()},260);
+   });
+   mo.observe(document.body,{childList:true,subtree:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyAll);
+ else applyAll();
+ setTimeout(applyAll,600);
+})();
+</script>
+</html>
