@@ -1378,7 +1378,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-0100";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-0200";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
@@ -1436,7 +1436,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
 <button type="button" data-sel="wiki">维基</button>
 <button type="button" data-sel="baidu">百度</button>
 <button type="button" data-sel="search">搜索</button>
-<button type="button" data-sel="ann">划线</button>
+<button type="button" data-sel="ann" onclick="try{var t=(window.__annLast&amp;&amp;window.__annLast())||'';if(!t){var s=window.getSelection();if(s&amp;&amp;!s.isCollapsed)t=String(s).trim();}if(t&amp;&amp;window.__annAdd)window.__annAdd(t);}catch(e){}">划线</button>
 <button type="button" data-sel="ai">AI</button>
 <button type="button" data-sel="gpt">GPT</button>
 <button type="button" data-sel="copy">复制</button>
@@ -2324,4 +2324,11 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
  bar.addEventListener('click',doAnn,true);
 })();
 </script>
-</html>
+<style id="selToolFix">
+#selTool{position:fixed!important;top:14px!important;right:10px!important;left:auto!important;bottom:auto!important;
+  transform:none!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  gap:8px!important;padding:8px!important;max-width:none!important;z-index:2147483600!important}
+
+#selTool button{pointer-events:auto!important;display:block!important;width:100%!important;
+  min-width:74px!important;box-sizing:border-box!important}
+</style></html>
