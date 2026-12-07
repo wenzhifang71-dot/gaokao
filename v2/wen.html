@@ -143,7 +143,7 @@ body.wb-dark .wb-chip.mastered{background:rgba(230,120,110,.16)}
 (function(){
 try{
 var A='wen';
-var KEY='inkG:'+A+':'+((location.hash||'')+':'+((document.title||'').substring(0,40)));
+function makeKey(){var h=(location.hash||'')+'',t='',i,es;try{es=document.querySelectorAll('main h1,main h2,main h3');for(i=0;i<es.length;i++){var e=es[i];if(e.offsetParent===null)continue;var r=e.getBoundingClientRect();if(r.height<=0)continue;var s=(e.textContent||'').replace(/\s+/g,' ').trim();if(s){t=s.substring(0,24);break;}}}catch(x){}return 'inkH:'+A+':'+h+':'+(t||document.title||'');}var KEY=makeKey();
 var all=[],redo=[],on=false,drawing=false,erasing=false,tool='pen';
 var wrap,fab,bar,cv,g,rect=null,cur=null,raf=0,lastSig='';
 var dpr=window.devicePixelRatio||1;
@@ -238,7 +238,7 @@ draggable(bar,'inkbar:'+A,null);
 
 var supp=false;fab.addEventListener('touchend',function(){supp=true;setTimeout(function(){supp=false;},500);},false);fab.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(supp)return;toggle();},false);bar.addEventListener('click',function(e){var b=e.target;if(b&&b.getAttribute&&b.getAttribute('data-act')){e.stopPropagation();}},false);
 /* ---------- 模式切换 ---------- */
-function toggle(){
+function toggle(){ try{if(!on){save();} KEY=makeKey(); load();}catch(e){} 
   if(on){ on=false; drawing=false; bar.style.display='none'; cv.style.pointerEvents='none';
     fab.style.background='#2f6df6'; fab.innerHTML='&#9998;'; }
   else { on=true; bar.style.display='flex'; cv.style.pointerEvents='auto'; cv.style.touchAction='none';
@@ -298,7 +298,8 @@ function tick(){ var sig='',i,el,r;
   for(i=0;i<all.length&&i<120;i++){ el=anchor(all[i]); if(el){ r=el.getBoundingClientRect(); sig+=((r.left)|0)+','+((r.top)|0)+';'; } }
   if(sig!==lastSig){ lastSig=sig; paint(); }
   raf=requestAnimationFrame(tick); }
-function safePaint(){try{paint();}catch(e){}}setInterval(safePaint,200);document.addEventListener('scroll',safePaint,true);window.addEventListener('scroll',safePaint,false);function scrollCatch(){safePaint();setTimeout(safePaint,16);setTimeout(safePaint,50);}document.addEventListener('scroll',scrollCatch,true);window.addEventListener('scroll',scrollCatch,false);/*scrollCatch*/document.addEventListener('touchmove',safePaint,{passive:true});window.addEventListener('resize',safePaint,false);
+function safePaint(){try{paint();}catch(e){}}setInterval(safePaint,200);document.addEventListener('scroll',safePaint,true);window.addEventListener('scroll',safePaint,false);function scrollCatch(){safePaint();setTimeout(safePaint,16);setTimeout(safePaint,50);}document.addEventListener('scroll',scrollCatch,true);window.addEventListener('scroll',scrollCatch,false);/*scrollCatch*/document.addEventListener('touchmove',safePaint,{passive:true});function watchScroll(){var es=document.querySelectorAll('main,article,section,div'),i;for(i=0;i<es.length;i++){var e=es[i];if(e.getAttribute&&e.getAttribute('data-scwatch')==='1')continue;if(e.scrollHeight-e.clientHeight>80&&/auto|scroll/.test(getComputedStyle(e).overflowY)){e.addEventListener('scroll',safePaint,{passive:true});e.setAttribute('data-scwatch','1');}}}watchScroll();setInterval(watchScroll,2500);
+window.addEventListener('resize',safePaint,false);
 var hpc=0,hud=document.createElement('div');hud.style.cssText='position:fixed;left:4px;bottom:4px;z-index:2147482000;background:#000a;color:#0f0;font:11px monospace;padding:3px 6px;border-radius:6px;pointer-events:none;display:none';document.body.appendChild(hud);var _paint0=paint;paint=function(){hpc++;try{wrap.style.transform='translate3d(0,'+(hpc%2)+'px,0)';_paint0();}catch(e){}var y='-';try{if(all.length){var e0=anchor(all[0]);if(e0)y=((e0.getBoundingClientRect().top)|0);}}catch(e2){}hud.textContent='笔迹 '+all.length+' 笔 · 重绘 '+hpc+' 次 · 锚点Y '+y;hud.style.display=all.length?'block':'none';};
 fit(); tick();
 window.addEventListener('resize',function(){ fit(); });
@@ -3557,7 +3558,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-6000";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-6100";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
