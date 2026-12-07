@@ -621,8 +621,7 @@ function bindLetterBar(){
 }
 
 function render(){try{localStorage.setItem('en-pos',JSON.stringify({page:page,ai:(typeof articleIndex==='number'?articleIndex:-1),round:(typeof round==='number'?round:1)}));}catch(e2){}applyTheme();document.documentElement.style.setProperty('--reading',data.settings.size+'px');const navButton=t=>'<button data-page="'+t+'" class="'+(t===page?'on':'')+'" '+(t===page?'aria-current="page"':'')+'>'+t+'</button>';const daysLeft=Math.floor(Date.UTC(2027,5,7)/86400000)-day();nav.innerHTML='<div class="exam-count" title="暂按 2027 年 6 月 7 日开考计算，以福建官方安排为准">◷ '+(daysLeft>0?'距 2027 高考 '+daysLeft+' 天（暂定）':daysLeft===0?'暂定高考开考日':'暂定高考开考日已过')+'</div><div class="nav-study" aria-label="学习功能">'+titles.slice(0,7).map(navButton).join('')+'</div><div class="nav-library" aria-label="资料库及设置">'+titles.slice(7).map(navButton).join('')+'<button data-theme-toggle aria-pressed="'+(data.settings.theme==='dark')+'">'+(data.settings.theme==='dark'?'☀ 浅色模式':'☾ 深色模式')+'</button></div>';
-if(page==='阅读背词'){const pack=readingPack(), l=articleIndex<0?{title:'Today’s Reading',topic:'今日 '+letterFor()+' 组 · '+dictionary.filter(x=>normalize(x.name).startsWith(letterFor().toLowerCase())).length+' 个词表目标 · '+pack.length+' 篇 · '+wordCount(pack.flatMap(k=>lessons[k].p))+' 英文词'}:lessons[articleIndex];app.innerHTML='<div class="layout"><div><p class="eyebrow">'+l.topic+'</p><h1>'+(l.letter?'<span class="lbadge">'+l.letter+' 组</span>':'')+'<span lang="en">'+esc(l.title)+'</span></h1><div class="tools" aria-label="阅读设置"><button data-round="1" aria-pressed="'+(round===1)+'" class="'+(round===1?'on':'')+'">第一遍 · 有词义</button><button data-round="2" aria-pressed="'+(round===2)+'" class="'+(round===2?'on':'')+'">第二遍 · 无词义</button><button data-act="translation" aria-pressed="'+data.settings.translation+'">'+(data.settings.translation?'隐藏段落译文':'显示段落译文')+'</button><button data-act="speak">'+(speaking?'停止朗读':'🔊 朗读英文')+'</button>'+'<details class="lb-det"><summary>选择字母组</summary>'+
-'<div class="letterbar" role="group" aria-label="选择字母组">'+'<button type="button" data-lpick="" class="'+(letterFor()===''?'on':'')+'">自动</button>'+alphabet.split('').map(L=>'<button type="button" data-lpick="'+L+'" class="'+(letterFor()===L?'on':'')+(availableLetters().includes(L)?'':' dim')+'">'+L+'</button>').join('')+'</div></details></div>'+speechTools()+'<article>'+((articleIndex<0?pack:[articleIndex]).map(k=>(articleIndex<0?'<h2 lang="en">'+esc(lessons[k].title)+' · '+lessons[k].letter+' 组</h2>':'')+lessons[k].p.map(([en,cn])=>readingLines(en,cn)).join('')+targetsHtml(lessons[k])).join(''))+(pack.length||articleIndex>=0?'<button class="primary" data-act="advance">'+(round===1?'读完，开始第二遍':(articleIndex<0?'完成整组':'完成本篇'))+'</button>':'<p>本字母的专用正文尚未编齐。</p>')+'</article></div><aside><details class="card"><summary>文章目录</summary><p><button data-page="所有文章">查看所有文章</button></p><p><button data-article="-1">连读今日整组</button></p>'+pack.map(i=>'<p><button lang="en" data-article="'+i+'">'+esc(lessons[i].title)+' · '+lessons[i].letter+' 组</button></p>').join('')+'<small>原创练习 · 示例文章库</small></details><div class="card"><h3>今天的进度</h3><p>'+Object.keys(data.progress[dateKey()]||{}).length+' 篇已读完</p><small>两遍共用段落译文开关。</small></div></aside></div>'}
+if(page==='阅读背词'){const pack=readingPack(), l=articleIndex<0?{title:'Today’s Reading',topic:'今日 '+letterFor()+' 组 · '+dictionary.filter(x=>normalize(x.name).startsWith(letterFor().toLowerCase())).length+' 个词表目标 · '+pack.length+' 篇 · '+wordCount(pack.flatMap(k=>lessons[k].p))+' 英文词'}:lessons[articleIndex];app.innerHTML='<div class="layout"><div><p class="eyebrow">'+l.topic+'</p><h1>'+(l.letter?'<span class="lbadge">'+l.letter+' 组</span>':'')+'<span lang="en">'+esc(l.title)+'</span></h1><div class="tools" aria-label="阅读设置"><button data-round="1" aria-pressed="'+(round===1)+'" class="'+(round===1?'on':'')+'">第一遍 · 有词义</button><button data-round="2" aria-pressed="'+(round===2)+'" class="'+(round===2?'on':'')+'">第二遍 · 无词义</button><button data-act="translation" aria-pressed="'+data.settings.translation+'">'+(data.settings.translation?'隐藏段落译文':'显示段落译文')+'</button><button data-act="speak">'+(speaking?'停止朗读':'🔊 朗读英文')+'</button>'+'<div class="letterbar" role="group" aria-label="选择字母组">'+'<button type="button" data-lpick="" class="'+(letterFor()===''?'on':'')+'">自动</button>'+alphabet.split('').map(L=>'<button type="button" data-lpick="'+L+'" class="'+(letterFor()===L?'on':'')+(availableLetters().includes(L)?'':' dim')+'">'+L+'</button>').join('')+'</div></div>'+speechTools()+'<article>'+((articleIndex<0?pack:[articleIndex]).map(k=>(articleIndex<0?'<h2 lang="en">'+esc(lessons[k].title)+' · '+lessons[k].letter+' 组</h2>':'')+lessons[k].p.map(([en,cn])=>readingLines(en,cn)).join('')+targetsHtml(lessons[k])).join(''))+(pack.length||articleIndex>=0?'<button class="primary" data-act="advance">'+(round===1?'读完，开始第二遍':(articleIndex<0?'完成整组':'完成本篇'))+'</button>':'<p>本字母的专用正文尚未编齐。</p>')+'</article></div><aside><details class="card"><summary>文章目录</summary><p><button data-page="所有文章">查看所有文章</button></p><p><button data-article="-1">连读今日整组</button></p>'+pack.map(i=>'<p><button lang="en" data-article="'+i+'">'+esc(lessons[i].title)+' · '+lessons[i].letter+' 组</button></p>').join('')+'<small>原创练习 · 示例文章库</small></details><div class="card"><h3>今天的进度</h3><p>'+Object.keys(data.progress[dateKey()]||{}).length+' 篇已读完</p><small>两遍共用段落译文开关。</small></div></aside></div>'}
 if(page==='语法实训'){const g=grammar[grammarIndex];app.innerHTML='<p class="eyebrow">高中英语语法</p><h1>语法实训</h1><div class="tools">'+grammar.map((x,i)=>'<button data-grammar="'+i+'" class="'+(i===grammarIndex?'on':'')+'">'+x.title+'</button>').join('')+'</div><div class="card"><h2>'+g.title+'</h2><p>'+g.summary+'</p><p class="en" lang="en">'+g.example+'</p><p>'+g.explain+'</p></div><div class="card"><h2>拆句练习</h2><p class="en" lang="en">'+g.prompt+'</p><div class="choices">'+g.choices.map((x,i)=>'<button data-answer="'+i+'">'+x+'</button>').join('')+'</div><p id="feedback" role="status"></p></div><div class="card"><h2>语法填空</h2><small>原创练习</small><p class="en" lang="en">'+g.fill+'</p><form id="fill"><label for="response">填入答案</label> <input id="response" type="text" autocomplete="off" required> <button class="primary">提交</button></form><p id="fillFeedback" role="status"></p><p>教育部教育考试院 · 新课标英语样卷与解读（出处：neea.edu.cn，离线版不设外链）</p></div>'}
 if(page==='写作背诵'&&studyDay()%7===0){const m=weeklyModels[(Math.floor(studyDay()/7)-1)%weeklyModels.length];app.innerHTML='<p class="eyebrow">第 '+studyDay()+' 天 · 每周整篇背诵</p><h1>本周范文</h1><article><small>'+m.type+' · 2022 新高考Ⅰ卷 · 卓越教育高中英语团队参考范文</small><h2>'+m.title+'</h2><p>今天只背这篇完整范文。原文页找到「'+m.section+'」。</p><p><a target="_blank" rel="noopener" href="'+weeklySource+'">打开出处阅读完整范文</a></p><details><summary>看中文情节或段意，自查复述</summary><p>'+m.cn+'</p></details></article>';return}
 if(page==='写作背诵'){const count=data.settings.third?3:2;const today=writingPlan(studyDay(),count);const due=Object.keys(data.review).map(Number).filter(k=>cards[k]&&data.review[k].due<=day()&&!today.includes(k));app.innerHTML='<p class="eyebrow">应用文与读后续写</p><h1>写作背诵</h1><p><span class="syntax">蓝色 · 句型</span>　<span class="advanced">赭色 · 词汇</span></p><p>学习第 '+studyDay()+' 天 · 距整篇范文 '+(7-studyDay()%7)+' 天</p><p>今日必背 '+count+' 段'+(due.length?' · 到期 '+due.length+' 段':'')+'</p>'+(writingIndex=Math.min(writingIndex,today.length+due.length-1),'<div class="tools"><button data-card-page="-1" '+(writingIndex===0?'disabled':'')+'>上一张</button><span>第 '+(writingIndex+1)+' / '+(today.length+due.length)+' 张</span><button data-card-page="1" '+(writingIndex===today.length+due.length-1?'disabled':'')+'>下一张</button></div>')+[...today,...due].slice(writingIndex,writingIndex+1).map(k=>{const c=cards[k],r=data.review[k];return '<article><small>'+c.type+(due.includes(k)?' · 到期复习':' · 今日背诵')+'</small><h2>'+c.title+'</h2>'+(cardMode[k]?'<p class="cn">'+c.cn+'</p>':'<p class="en" lang="en">'+formatWriting(c)+'</p>'+writingExplanation(c)+'<p>'+c.phrase+'</p><p>'+c.use+'</p>')+'<div class="tools"><button data-card="'+k+'">'+(cardMode[k]?'显示英文':'中文自查')+'</button><button class="primary" data-done="'+k+'" '+(r?.last===day()?'disabled':'')+'>'+(r?.last===day()?'今日已背':'标记已背')+'</button></div></article>'}).join('')}
@@ -1373,22 +1372,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDe
   }
 
   function lbSetup(){
-    try{
-      var bar=document.querySelector('#app .letterbar');
-      if(!bar) return;
-      var det=document.getElementById('__lbDetails');
-      if(!det){
-        det=document.createElement('details');
-        det.id='__lbDetails';
-        var sm=document.createElement('summary');
-        sm.textContent='选择字母组';
-        det.appendChild(sm);
-        var tool=document.querySelector('#app .tools');
-        if(tool&&tool.parentNode) tool.parentNode.insertBefore(det, tool.nextSibling);
-        else { var a=document.getElementById('app'); if(a) a.insertBefore(det, a.firstChild); }
-      }
-      if(!det.contains(bar)) det.appendChild(bar);
-    }catch(e){}
+    try{ if(window.__lbApplyDone) window.__lbApplyDone(); }catch(e){}
   }
   try{ document.addEventListener('click', function(ev){
     var t0=ev.target; if(t0&&t0.closest&&t0.closest('[data-lpick]')){ setTimeout(function(){ document.body.classList.remove('lb-open'); var b=document.getElementById('__lbToggle'); if(b) b.textContent='选择字母组 ▾'; },60); }
@@ -1400,8 +1384,58 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDe
   };
   try { decorate(); } catch (e) {}
 })();
+</script><script id="letterDone">
+(function(){
+try{
+  var KEY='en-done-letters';
+  function read(){ try{ var a=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+  function write(a){ try{ localStorage.setItem(KEY,JSON.stringify(a)); }catch(e){} }
+  function apply(){
+    var arr=read();
+    var bs=document.querySelectorAll('#app .letterbar [data-lpick]');
+    for(var i=0;i<bs.length;i++){
+      var v=bs[i].getAttribute('data-lpick');
+      if(v && arr.indexOf(v)>=0){ bs[i].classList.add('done'); bs[i].title='已背完（长按取消）'; }
+      else { bs[i].classList.remove('done'); bs[i].title='长按标记已背完'; }
+    }
+  }
+  window.__lbApplyDone=apply;
+  var timer=null, longFired=false, sx=0, sy=0, moved=false, tgt=null;
+  function clearTimer(){ if(timer){ clearTimeout(timer); timer=null; } }
+  document.addEventListener('touchstart', function(e){
+    var b=e.target.closest && e.target.closest('#app .letterbar [data-lpick]');
+    longFired=false; moved=false; clearTimer();
+    if(!b) return;
+    tgt=b; sx=e.touches[0].clientX; sy=e.touches[0].clientY;
+    timer=setTimeout(function(){
+      longFired=true;
+      var v=b.getAttribute('data-lpick');
+      var arr=read(), i=arr.indexOf(v);
+      if(i>=0) arr.splice(i,1); else arr.push(v);
+      write(arr); apply();
+      try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e){}
+    }, 600);
+  }, {passive:true});
+  document.addEventListener('touchmove', function(e){
+    if(!tgt) return;
+    var p=e.touches[0];
+    if(Math.abs(p.clientX-sx)>10 || Math.abs(p.clientY-sy)>10){ moved=true; clearTimer(); }
+  }, {passive:true});
+  document.addEventListener('touchend', function(){ clearTimer(); tgt=null; }, true);
+  window.addEventListener('scroll', function(){ window.__lastLbScroll=Date.now(); }, {passive:true});
+  document.addEventListener('click', function(e){
+    var b=e.target.closest && e.target.closest('#app .letterbar [data-lpick]');
+    if(!b) return;
+    if(longFired){ e.stopPropagation(); e.preventDefault(); longFired=false; return; }
+    if(Date.now()-(window.__lastLbScroll||0) < 700){ e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  setInterval(apply, 900);
+  setTimeout(apply, 300);
+}catch(e){}
+})();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-11005";function bar(t){try{if(document.getElementById("__updbar"))return;var d=document.createElement("div");d.id="__updbar";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483000;background:#0a5;color:#fff;font:14px/1.4 sans-serif;padding:10px 14px;border-radius:10px;box-shadow:0 4px 14px #0005;display:flex;justify-content:space-between;align-items:center;gap:10px";d.innerHTML="<span>有新版本可用（不会打断你阅读）</span>";var b=document.createElement("button");b.type="button";b.textContent="立即刷新";b.style.cssText="border:0;border-radius:8px;padding:8px 14px;font:inherit;background:#fff;color:#0a5;font-weight:700";b.onclick=function(){try{location.replace(location.pathname+"?v="+encodeURIComponent(t));}catch(e){location.replace(location.pathname);}};d.appendChild(b);document.body.appendChild(d);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)bar(t);}).catch(function(){});}catch(e){}})();</script>
+
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-11100";function bar(t){try{if(document.getElementById("__updbar"))return;var d=document.createElement("div");d.id="__updbar";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483000;background:#0a5;color:#fff;font:14px/1.4 sans-serif;padding:10px 14px;border-radius:10px;box-shadow:0 4px 14px #0005;display:flex;justify-content:space-between;align-items:center;gap:10px";d.innerHTML="<span>有新版本可用（不会打断你阅读）</span>";var b=document.createElement("button");b.type="button";b.textContent="立即刷新";b.style.cssText="border:0;border-radius:8px;padding:8px 14px;font:inherit;background:#fff;color:#0a5;font-weight:700";b.onclick=function(){try{location.replace(location.pathname+"?v="+encodeURIComponent(t));}catch(e){location.replace(location.pathname);}};d.appendChild(b);document.body.appendChild(d);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)bar(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
@@ -2776,7 +2810,7 @@ try{
 
 
 
-<style id="hideLetterbar">#app details.lb-det{margin:8px 0;font-size:14px}#app details.lb-det summary{cursor:pointer;color:#2c3a2c;display:inline-block;padding:8px 14px;border:1px solid #cfd8cd;border-radius:999px;background:#fff}#app details.lb-det .letterbar{margin-top:8px}</style></html>
+<style id="hideLetterbar">#app .letterbar{display:flex !important;flex-wrap:wrap;gap:4px}#app .letterbar button{min-width:32px}#app .letterbar button.done{background:#c0392b !important;color:#fff !important;border-color:#c0392b !important}#app .letterbar-hint{font-size:12px;opacity:.7;margin:2px 0 0}</style></html>
 <script id="themeFallback">
 (function(){
 try{
