@@ -914,7 +914,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-3600";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-3700";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -1964,7 +1964,7 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
 
  var fab=document.createElement('button');
  fab.type='button'; fab.id='inkFab'; fab.textContent='✎'; fab.title='手写批注';
- fab.style.cssText='position:fixed;right:6px;top:50%;transform:translateY(-50%);z-index:2147481400;width:38px;height:38px;border-radius:50%;border:0;opacity:.6;-webkit-touch-callout:none;user-select:none;background:linear-gradient(145deg,#2f6df6,#1b46b8);color:#fff;font-size:17px;box-shadow:0 3px 10px rgba(20,40,90,.35);font-family:inherit;padding:0;touch-action:manipulation';
+ fab.style.cssText='position:fixed;left:4px;top:50%;transform:translateY(-50%);z-index:2147481400;width:38px;height:38px;border-radius:50%;border:0;opacity:.6;-webkit-touch-callout:none;user-select:none;background:linear-gradient(145deg,#2f6df6,#1b46b8);color:#fff;font-size:17px;box-shadow:0 3px 10px rgba(20,40,90,.35);font-family:inherit;padding:0;touch-action:manipulation';
  document.body.appendChild(fab);
 
  var wrap=document.createElement('div');
@@ -1978,7 +1978,7 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
    gb=cb.getContext('2d'); gl=cl.getContext('2d'); gb.setTransform(dpr,0,0,dpr,0,0); gl.setTransform(dpr,0,0,dpr,0,0); }
 
  var bar=document.createElement('div');
- bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:none;gap:6px;background:rgba(20,22,30,.94);padding:6px 8px;border-radius:14px;box-shadow:0 6px 20px #0006;z-index:2147481200';
+ bar.style.cssText='position:fixed;left:4px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:5px;background:rgba(20,22,30,.94);padding:5px 6px;border-radius:12px;box-shadow:0 6px 20px #0006;z-index:2147481200';
  function mk(t,a){ var b=document.createElement('button'); b.type='button'; b.textContent=t; b.setAttribute('data-ink',a);
    b.style.cssText='border:0;border-radius:10px;padding:10px 13px;font-size:14px;font-weight:700;font-family:inherit;background:rgba(255,255,255,.16);color:#fff'; return b; }
  var bP=mk('笔','pen'), bE=mk('橡皮','eraser'), bU=mk('撤销','undo'), bR=mk('重做','redo'), bC=mk('清空','clear');
