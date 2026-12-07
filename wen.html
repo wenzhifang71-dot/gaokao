@@ -3388,7 +3388,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-7500";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-7700";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -3764,6 +3764,83 @@ try{
 </script>
 
 
+<script id="highlightFallback">
+(function(){
+try{
+  var force=/[?&]hlfb=1/.test(location.search);
+  var native = !!(window.Highlight && window.CSS && window.CSS.highlights);
+  if(native && !force){ return; }
+  var STORE={}, layer=null;
+  function ensureLayer(){
+    if(layer) return layer;
+    layer=document.createElement('div');
+    layer.id='hlfbLayer';
+    layer.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147480000;mix-blend-mode:multiply;';
+    document.body.appendChild(layer);
+    return layer;
+  }
+  function render(){
+    var L=ensureLayer();
+    while(L.firstChild) L.removeChild(L.firstChild);
+    var names=Object.keys(STORE);
+    for(var i=0;i<names.length;i++){
+      var hl=STORE[names[i]];
+      if(!hl||!hl.ranges) continue;
+      for(var j=0;j<hl.ranges.length;j++){
+        var rg=hl.ranges[j], rects=null;
+        try{ rects=rg.getClientRects(); }catch(e){ continue; }
+        if(!rects) continue;
+        for(var k=0;k<rects.length;k++){
+          var q=rects[k];
+          if(q.width<1||q.height<2) continue;
+          var bar=document.createElement('div');
+          bar.style.cssText='position:absolute;left:'+q.left+'px;top:'+(q.top-1)+'px;width:'+q.width+'px;height:'+(q.height+2)+'px;'
+            +'background:#f7d681;opacity:.55;border-radius:2px;';
+          L.appendChild(bar);
+        }
+      }
+    }
+  }
+  function HL(){
+    this.ranges=[];
+    for(var i=0;i<arguments.length;i++){ if(arguments[i]) this.ranges.push(arguments[i]); }
+  }
+  HL.prototype.forEach=function(fn){ for(var i=0;i<this.ranges.length;i++) fn(this.ranges[i]); };
+  HL.prototype.add=function(r){ this.ranges.push(r); };
+  HL.prototype['delete']=function(r){ var i=this.ranges.indexOf(r); if(i>=0) this.ranges.splice(i,1); };
+  HL.prototype.has=function(r){ return this.ranges.indexOf(r)>=0; };
+  window.Highlight=HL;
+  window.CSS=window.CSS||{};
+  CSS.highlights={
+    set:function(name,hl){ STORE[name]=hl; render(); },
+    get:function(name){ return STORE[name]||null; },
+    'delete':function(name){ delete STORE[name]; render(); },
+    has:function(name){ return !!STORE[name]; },
+    clear:function(){ STORE={}; render(); }
+  };
+  window.addEventListener('scroll', function(){ render(); }, true);
+  window.addEventListener('resize', function(){ render(); }, false);
+  document.addEventListener('selectionchange', function(){ setTimeout(render,80); }, false);
+  render();
+  // 触发一次应用重绘，让 app 的 paintHighlights 把已有高亮交给本兜底渲染
+  setTimeout(function(){
+    try{
+      var b=document.querySelector('[data-theme-toggle]');
+      if(!b) return;
+      b.click();
+      setTimeout(function(){ b.click(); render(); }, 120);
+    }catch(e){}
+  }, 500);
+}catch(e){
+  try{
+    var d=document.createElement('div');
+    d.textContent='高亮兜底脚本错误: '+e.message;
+    d.style.cssText='position:fixed;left:0;bottom:0;z-index:2147483600;background:#800;color:#fff;font:12px monospace;padding:4px';
+    document.body.appendChild(d);
+  }catch(e2){}
+}
+})();
+</script>
 </body>
 <style id="ann-style">
 #annPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:2147483100;display:none;
