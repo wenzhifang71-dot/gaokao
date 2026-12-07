@@ -1384,12 +1384,17 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDe
   };
   try { decorate(); } catch (e) {}
 })();
-</script>﻿<script id="letterDone">
+</script>﻿﻿<script id="letterDone">
 (function(){
 try{
   var KEY='en-done-letters';
   function read(){ try{ var a=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
   function write(a){ try{ localStorage.setItem(KEY,JSON.stringify(a)); }catch(e){} }
+  var pending=null, pendingAt=0;
+  function hint(txt){
+    var h=document.getElementById('__lbHint'); if(!h) return;
+    h.textContent=txt||'先点一下选中，再点一次切换字母组；长按字母标红＝已背完';
+  }
   function apply(){
     var arr=read();
     var bs=document.querySelectorAll('#app .letterbar [data-lpick]');
@@ -1397,22 +1402,22 @@ try{
       var v=bs[i].getAttribute('data-lpick');
       if(v && arr.indexOf(v)>=0){ bs[i].classList.add('done'); bs[i].title='已背完（长按取消）'; }
       else { bs[i].classList.remove('done'); bs[i].title='长按 = 标记已背完'; }
+      if(pending!==null && bs[i].getAttribute('data-lpick')===pending) bs[i].classList.add('pending');
+      else bs[i].classList.remove('pending');
     }
     var bar=document.querySelector('#app .letterbar');
     if(bar && !document.getElementById('__lbHint')){
-      var h=document.createElement('div'); h.id='__lbHint'; h.className='letterbar-hint';
-      h.textContent='长按字母可以标红（标记为已背完）';
+      var h=document.createElement('div'); h.id='__lbHint'; h.className='letterbar-hint'; h.textContent='先点一下选中，再点一次切换字母组；长按字母标红＝已背完';
       if(bar.parentNode) bar.parentNode.insertBefore(h, bar.nextSibling);
     }
   }
   window.__lbApplyDone=apply;
-  var timer=null, longFired=false, sx=0, sy=0, moved=false, tgt=null, touchStart=0, touchOnLetter=false;
+  var timer=null, longFired=false, sx=0, sy=0, moved=false, tgt=null;
   function clearTimer(){ if(timer){ clearTimeout(timer); timer=null; } }
   document.addEventListener('touchstart', function(e){
     var b=e.target.closest && e.target.closest('#app .letterbar [data-lpick]');
-    longFired=false; moved=false; touchOnLetter=false; clearTimer();
+    longFired=false; moved=false; clearTimer();
     if(!b) return;
-    touchOnLetter=true; touchStart=Date.now();
     tgt=b; sx=e.touches[0].clientX; sy=e.touches[0].clientY;
     timer=setTimeout(function(){
       longFired=true;
@@ -1433,14 +1438,24 @@ try{
   document.addEventListener('click', function(e){
     var b=e.target.closest && e.target.closest('#app .letterbar [data-lpick]');
     if(!b) return;
-    if(longFired){ e.stopPropagation(); e.preventDefault(); longFired=false; touchOnLetter=false; return; }
-    if(touchOnLetter){
-      var dur=Date.now()-touchStart; touchOnLetter=false;
-      // 手指只是"擦到"字母（<140ms）不切换，防止滑动起手误触
-      if(dur<140){ e.stopPropagation(); e.preventDefault(); return; }
-    }
+    if(longFired){ e.stopPropagation(); e.preventDefault(); longFired=false; return; }
     if(moved){ moved=false; e.stopPropagation(); e.preventDefault(); return; }
-    if(Date.now()-(window.__lastLbScroll||0) < 700){ e.stopPropagation(); e.preventDefault(); }
+    if(Date.now()-(window.__lastLbScroll||0) < 700){ e.stopPropagation(); e.preventDefault(); return; }
+    var v=b.getAttribute('data-lpick')||'';
+    if(pending!==null && pending===v && Date.now()-pendingAt<3000){
+      pending=null; pendingAt=0; hint();
+      setTimeout(apply, 30);
+      return; // 放行，app 切换
+    }
+    e.stopPropagation(); e.preventDefault();
+    pending=v; pendingAt=Date.now();
+    hint('再点一次「'+(v||'自动')+'」切换到该组');
+    apply();
+  }, true);
+  document.addEventListener('click', function(e){
+    if(pending===null) return;
+    if(e.target.closest && e.target.closest('#app .letterbar')) return;
+    pending=null; pendingAt=0; hint(); apply();
   }, true);
   setInterval(apply, 900);
   setTimeout(apply, 300);
@@ -1449,7 +1464,8 @@ try{
 </script>
 
 
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-11101";function bar(t){try{if(document.getElementById("__updbar"))return;var d=document.createElement("div");d.id="__updbar";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483000;background:#0a5;color:#fff;font:14px/1.4 sans-serif;padding:10px 14px;border-radius:10px;box-shadow:0 4px 14px #0005;display:flex;justify-content:space-between;align-items:center;gap:10px";d.innerHTML="<span>有新版本可用（不会打断你阅读）</span>";var b=document.createElement("button");b.type="button";b.textContent="立即刷新";b.style.cssText="border:0;border-radius:8px;padding:8px 14px;font:inherit;background:#fff;color:#0a5;font-weight:700";b.onclick=function(){try{location.replace(location.pathname+"?v="+encodeURIComponent(t));}catch(e){location.replace(location.pathname);}};d.appendChild(b);document.body.appendChild(d);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)bar(t);}).catch(function(){});}catch(e){}})();</script>
+
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-11200";function bar(t){try{if(document.getElementById("__updbar"))return;var d=document.createElement("div");d.id="__updbar";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483000;background:#0a5;color:#fff;font:14px/1.4 sans-serif;padding:10px 14px;border-radius:10px;box-shadow:0 4px 14px #0005;display:flex;justify-content:space-between;align-items:center;gap:10px";d.innerHTML="<span>有新版本可用（不会打断你阅读）</span>";var b=document.createElement("button");b.type="button";b.textContent="立即刷新";b.style.cssText="border:0;border-radius:8px;padding:8px 14px;font:inherit;background:#fff;color:#0a5;font-weight:700";b.onclick=function(){try{location.replace(location.pathname+"?v="+encodeURIComponent(t));}catch(e){location.replace(location.pathname);}};d.appendChild(b);document.body.appendChild(d);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)bar(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
@@ -2824,7 +2840,7 @@ try{
 
 
 
-<style id="hideLetterbar">#app .letterbar{display:flex !important;flex-wrap:wrap;gap:4px}#app .letterbar button{min-width:32px}#app .letterbar button.done{background:#c0392b !important;color:#fff !important;border-color:#c0392b !important}#app .letterbar-hint{font-size:12px;opacity:.7;margin:2px 0 0}</style></html>
+<style id="hideLetterbar">#app .letterbar{display:flex !important;flex-wrap:wrap;gap:4px}#app .letterbar button{min-width:32px}#app .letterbar button.done{background:#c0392b !important;color:#fff !important;border-color:#c0392b !important}#app .letterbar button.pending{outline:3px solid #e67e22;outline-offset:1px}#app .letterbar-hint{font-size:12px;opacity:.75;margin:2px 0 0}</style></html>
 <script id="themeFallback">
 (function(){
 try{
