@@ -904,13 +904,13 @@ section.querySelector('[role=status]').textContent=button.dataset.option===a?'�
 
 }
 function partOfSpeech(meaning){
-const keys=[['名词',/\b(?:n|noun)\./i],['动词',/\b(?:v|vt|vi|verb)\./i],['形容词',/\badj\./i],['副词',/\badv\./i],['代词',/\bpron\./i],['介词',/\bprep\./i],['连词',/\bconj\./i],['冠词',/\bart\./i]];
+const keys=[['n.',/\b(?:n|noun)\./i],['v.',/\b(?:v|vt|vi|verb)\./i],['adj.',/\b(?:adj|a)\./i],['adv.',/\b(?:adv|ad)\./i],['pron.',/\bpron\./i],['prep.',/\bprep\./i],['conj.',/\bconj\./i],['art.',/\bart\./i]];
 return keys.filter(([,test])=>test.test(meaning)).map(([k])=>k);
 }
 function favoriteView(){
 const indexed=data.favorites.map((x,i)=>({...x,i}));const words=indexed.filter(x=>x.kind==='word'||(!x.kind&&x.meaning));
 const sentences=indexed.filter(x=>!words.some(w=>w.i===x.i));
-const groups=new Map();for(const x of words){const pos=Array.isArray(x.pos)&&x.pos.length?x.pos:partOfSpeech(wordMap.get(normalize(x.text))||x.meaning);for(const key of pos.length?pos:['词组或待分类']){if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)}}
+const groups=new Map();for(const x of words){const pos=Array.isArray(x.pos)&&x.pos.length?x.pos:partOfSpeech(wordMap.get(normalize(x.text))||x.meaning);for(const key of pos.length?pos:['phrase']){if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)}}
 const item=x=>'<p><strong>'+esc(x.text)+'</strong> '+esc(x.meaning)+' <button data-remove="'+x.i+'">移除</button></p>';
 app.innerHTML='<h1>收藏夹</h1><article><h2>词语</h2>'+(words.length?[...groups].map(([k,v])=>'<h3>'+k+'</h3>'+v.map(item).join('')).join(''):'<p>在正文里点一个词，再点「收藏词汇」。</p>')+'</article><article><h2>句子</h2><label>粘贴要收藏的表达 <textarea id="favorite-text" rows="3"></textarea></label><p><button data-add-paste>收藏这段</button></p>'+sentences.map(item).join('')+'</article><article><h2>打卡记录</h2>'+Object.entries(data.hearts).sort().reverse().map(([d,r])=>'<p>'+esc(d)+' · '+moduleNames.filter(x=>r[x]).length+'/3 '+esc(r.time||'')+'</p>').join('')+'</article>';
 }
@@ -1376,7 +1376,7 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
   try { decorate(); } catch (e) {}
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261207-1800";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261207-1900";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script>
 <script>
 /* ===== 数据抢救 + 空内容自救 ===== */
 (function(){
@@ -1914,7 +1914,7 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
    var g=el.getAttribute('data-g')||'';
    var ex=el.getAttribute('data-ex')||'';
    document.getElementById('wpW').textContent=w;
-   document.getElementById('wpPos').textContent=posOf(w)||'词性未标';
+   document.getElementById('wpPos').textContent=posOf(w)||'—';
    document.getElementById('wpG').textContent=g?('释义：'+g):'释义：—';
    document.getElementById('wpExText').textContent=ex||'（本句未取到，可看正文上下文）';
    pop.style.display='block';
@@ -2036,6 +2036,50 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
    }
  }catch(e){}
  refresh();
+})();
+</script>
+<script>
+(function(){
+ function normPos(s){
+   var t=String(s);
+   t=t.replace(/\bad\./g,'adv.');
+   t=t.replace(/(^|[\s（(、，；;&|])a\./g,'$1adj.');
+   t=t.replace(/(^|[\s（(、，；;&|])n\./g,'$1n.');
+   return t;
+ }
+ function fixOnce(){
+   var n=0;
+   try{
+     if(typeof dictionary!=='undefined'&&Array.isArray(dictionary)){
+       dictionary.forEach(function(x){
+         if(Array.isArray(x.trans)){x.trans=x.trans.map(function(t){var v=normPos(t);if(v!==t)n++;return v})}
+       });
+     }
+     if(typeof lessons!=='undefined'&&Array.isArray(lessons)){
+       lessons.forEach(function(l){
+         if(!Array.isArray(l.p))return;
+         for(var i=0;i<l.p.length;i++){
+           var en=l.p[i][0];
+           if(typeof en==='string'&&en.indexOf('[[')>=0){
+             var next=en.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g,function(m,w,g){
+               var v=normPos(g);if(v!==g)n++;return '[['+w+'|'+v+']]';
+             });
+             l.p[i][0]=next;
+           }
+         }
+       });
+     }
+   }catch(e){}
+   return n;
+ }
+ function boot(){
+   var n=fixOnce();
+   try{ if(typeof render==='function')render(); }catch(e){}
+   if(window.console&&console.log)console.log('[pos] 统一为英文词性缩写，共改',n,'处');
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+ else setTimeout(boot,60);
+ setTimeout(boot,900);
 })();
 </script>
 </html>
