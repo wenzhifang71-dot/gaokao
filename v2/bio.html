@@ -914,7 +914,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261209-0700";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261209-0800";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -1176,6 +1176,31 @@ html[data-theme="dark"] mark.ann-mark.has-note{background:rgba(220,170,50,.62)}
 
  function closePanel(){panel.style.display='none';curId=null}
 
+ // 按当前真实选中范围直接打标（比"全文找文字"可靠得多）
+ function wrapLiveSelection(id){
+   var s=window.getSelection();
+   if(!s||s.isCollapsed||!s.rangeCount)return false;
+   var r=s.getRangeAt(0);
+   var nodes=textNodes(document.body),seg=[];
+   for(var i=0;i<nodes.length;i++){
+     var n=nodes[i];
+     try{ if(!r.intersectsNode(n))continue; }catch(e){ continue; }
+     var a=(n===r.startContainer)?r.startOffset:0;
+     var b=(n===r.endContainer)?r.endOffset:n.nodeValue.length;
+     if(b>a)seg.push({n:n,a:a,b:b});
+   }
+   if(!seg.length)return false;
+   for(var k=seg.length-1;k>=0;k--){
+     var it=seg[k],node=it.n,x=it.a,y=it.b;
+     if(y<node.nodeValue.length)node.splitText(y);
+     var mid=(x>0)?node.splitText(x):node;
+     var m=document.createElement('mark');
+     m.className='ann-mark';m.setAttribute('data-ann',id);
+     mid.parentNode.insertBefore(m,mid);m.appendChild(mid);
+   }
+   return true;
+ }
+
  window.__annAdd=function(textArg){
    var info=selectionInfo();
    if(!info && textArg){
@@ -1193,7 +1218,14 @@ html[data-theme="dark"] mark.ann-mark.has-note{background:rgba(220,170,50,.62)}
    if(ex){alert('这段已经划过线了');return}
    var id='a'+Date.now().toString(36);
    recs.push({id:id,text:info.text,prefix:info.prefix,suffix:info.suffix,note:'',ts:Date.now()});
-   save();applyAll();openPanel(id);
+   save();
+   var ok=false;
+   try{ok=wrapLiveSelection(id);}catch(err5){ok=false;}
+   if(!ok)applyAll();
+   if(!document.querySelector('mark.ann-mark[data-ann="'+id+'"]')){
+     alert('已记录这条划线，但这一刻没能在页面上标出来。批注列表（左下角）里仍然能找到它。');
+   }
+   openPanel(id);
    try{window.getSelection().removeAllRanges()}catch(e){}
  };
 
@@ -1345,12 +1377,12 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
      var r=el.getBoundingClientRect();
      sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;drag=true;moved=false;
      el.classList.add('ds-dragging');
-     try{el.setPointerCapture(e.pointerId)}catch(err){}
+   /* 不用 setPointerCapture：它会把 click 的 target 改成容器，导致按钮全部失灵 */
    });
    el.addEventListener('pointermove',function(e){
      if(!drag)return;
      var dx=e.clientX-sx,dy=e.clientY-sy;
-     if(Math.abs(dx)>4||Math.abs(dy)>4)moved=true;
+     if(Math.abs(dx)>10||Math.abs(dy)>10)moved=true;
      if(!moved)return;
      e.preventDefault();
      var l=Math.min(Math.max(0,ox+dx),window.innerWidth-60);
@@ -1515,12 +1547,12 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
    // 任何位置都能开始拖（按钮上也行）
    var r=el.getBoundingClientRect();
    sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;dragging=true;moved=false;
-   try{el.setPointerCapture(e.pointerId)}catch(err){}
+   /* 不用 setPointerCapture：它会把 click 的 target 改成容器，导致按钮全部失灵 */
  });
  el.addEventListener('pointermove',function(e){
    if(!dragging)return;
    var dx=e.clientX-sx,dy=e.clientY-sy;
-   if(Math.abs(dx)>4||Math.abs(dy)>4)moved=true;
+   if(Math.abs(dx)>10||Math.abs(dy)>10)moved=true;
    if(!moved)return;
    e.preventDefault();
    var l=Math.min(Math.max(0,ox+dx),Math.max(0,window.innerWidth-el.offsetWidth));
@@ -1649,6 +1681,25 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
 
  // 页面隐藏时停掉，避免后台一直读
  document.addEventListener('visibilitychange',function(){if(document.hidden&&speaking)stop();});
+})();
+</script>
+<script id="annDirectBind">
+(function(){
+ var bar=document.getElementById('selTool');
+ if(!bar)return;
+ bar.addEventListener('click',function(e){
+   var b=e.target&&e.target.closest?e.target.closest('[data-sel="ann"]'):null;
+   if(!b)return;
+   e.preventDefault();e.stopPropagation();
+   var t='';
+   try{ if(window.__annLast)t=window.__annLast()||''; }catch(err){}
+   if(!t){
+     try{var s=window.getSelection();if(s&&!s.isCollapsed)t=String(s).trim();}catch(err2){}
+   }
+   if(!t){alert('先选中一段文字');return;}
+   if(window.__annAdd){window.__annAdd(t);}
+   bar.style.display='none';
+ },true);
 })();
 </script>
 </html>
