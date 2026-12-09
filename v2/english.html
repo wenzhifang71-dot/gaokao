@@ -2892,7 +2892,7 @@ try{
     styleOnce();
     btn=document.createElement('button');
     btn.id='posBtn';btn.type='button';
-    btn.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:232px;z-index:2147483600;border:2px solid #fff;border-radius:14px;padding:11px 15px;font:700 15px/1.25 -apple-system,"PingFang SC",sans-serif;background:#0b6b52;color:#fff;box-shadow:0 6px 20px #0007;touch-action:none;user-select:none;-webkit-user-select:none';
+    btn.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:308px;z-index:2147483600;border:2px solid #fff;border-radius:14px;padding:11px 15px;font:700 15px/1.25 -apple-system,"PingFang SC",sans-serif;background:#0b6b52;color:#fff;box-shadow:0 6px 20px #0007;touch-action:none;user-select:none;-webkit-user-select:none';
     btn.textContent='句子成分：'+(on?'开':'关');
     document.body.appendChild(btn);
     if(!window.__posBtnGuard){window.__posBtnGuard=setInterval(function(){try{if(!document.getElementById('posBtn')){btn=null;ensureUI();}else if(!btn){btn=document.getElementById('posBtn');}}catch(e){}},1500);}
@@ -3034,7 +3034,7 @@ try{
     var ps=[].slice.call(document.querySelectorAll('#app article p.en, #app .reading-line p.en, #app p.en'));
     var total=0,lines=0;
     ps.forEach(function(p){var n=applyParagraph(p);if(n){lines++;total+=n;}});
-    if(total>0){ if(btn)btn.textContent='成分：开（'+total+'）'; if(stat)stat.textContent='已标注 '+lines+' 句 / '+total+' 词'; }
+    if(total>0){ if(btn)btn.textContent='句子成分：开（'+total+'）'; if(stat)stat.textContent='已标注 '+lines+' 句 / '+total+' 词'; }
     lastApply=Date.now();
     return total;
   }
