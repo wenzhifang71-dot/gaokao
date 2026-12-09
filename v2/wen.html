@@ -3394,7 +3394,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-196200";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-196300";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -4926,7 +4926,7 @@ try{
   snap();
 }catch(e){}
 })();
-</script>﻿<script id="wenClipFix">
+</script>﻿﻿<script id="wenClipFix">
 (function(){
   try{
     window.__lastSelText='';
@@ -4966,6 +4966,39 @@ try{
         return true;
       }catch(e){ toast('收藏失败：'+String(e&&e.message||e)); return false; }
     };
+    // iOS 系统菜单会吞掉第一次点击：在 touchstart 阶段直接执行
+    function actFromBar(e){
+      try{
+        var t=e.target&&e.target.closest?e.target.closest('#selTool [data-sel]'):null;
+        if(!t) return false;
+        var k=t.getAttribute('data-sel');
+        if(k!=='collect'&&k!=='clip'&&k!=='ann') return false;
+        e.preventDefault(); e.stopPropagation();
+        if(k==='ann'){ if(window.__annAdd&&window.__lastSelText) window.__annAdd(window.__lastSelText); }
+        else { window.__collectSelection(); }
+        try{ var bar=document.getElementById('selTool'); if(bar) bar.style.display='none'; }catch(er){}
+        return true;
+      }catch(err){ return false; }
+    }
+    document.addEventListener('touchstart',actFromBar,{passive:false,capture:true});
+    document.addEventListener('pointerdown',actFromBar,{passive:false,capture:true});
+    // 常驻浮钮：不依赖长按工具条，选中后随时可点
+    var fb=null;
+    function ensureFb(){
+      try{
+        if(fb&&document.body.contains(fb)){ return; }
+        fb=document.getElementById('wenCollectBtn');
+        if(fb) return;
+        fb=document.createElement('button');
+        fb.id='wenCollectBtn'; fb.type='button'; fb.textContent='收藏选中';
+        fb.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(150px + env(safe-area-inset-bottom));z-index:2147483600;border:2px solid #fff;border-radius:14px;padding:11px 14px;font:700 15px/1.25 -apple-system,"PingFang SC",sans-serif;background:#a15c13;color:#fff;box-shadow:0 6px 20px #0007;touch-action:none;user-select:none;-webkit-user-select:none';
+        fb.addEventListener('touchstart',function(e){ e.preventDefault(); e.stopPropagation(); window.__collectSelection(); },{passive:false});
+        fb.addEventListener('pointerdown',function(e){ e.preventDefault(); window.__collectSelection(); });
+        fb.addEventListener('click',function(e){ e.preventDefault(); });
+        document.body.appendChild(fb);
+      }catch(e){}
+    }
+    ensureFb(); setInterval(ensureFb,1500);
   }catch(e){}
 })();
 </script>
