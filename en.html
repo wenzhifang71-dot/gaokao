@@ -2892,9 +2892,10 @@ try{
     styleOnce();
     btn=document.createElement('button');
     btn.id='posBtn';btn.type='button';
-    btn.style.cssText='position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:168px;z-index:2147483200;border:0;border-radius:12px;padding:10px 14px;font:600 14px/1.2 -apple-system,"PingFang SC",sans-serif;background:rgba(28,28,32,.94);color:#fff;box-shadow:0 4px 14px #0005;touch-action:none;user-select:none;-webkit-user-select:none';
-    btn.textContent='成分：'+(on?'开':'关');
+    btn.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:232px;z-index:2147483600;border:2px solid #fff;border-radius:14px;padding:11px 15px;font:700 15px/1.25 -apple-system,"PingFang SC",sans-serif;background:#0b6b52;color:#fff;box-shadow:0 6px 20px #0007;touch-action:none;user-select:none;-webkit-user-select:none';
+    btn.textContent='句子成分：'+(on?'开':'关');
     document.body.appendChild(btn);
+    if(!window.__posBtnGuard){window.__posBtnGuard=setInterval(function(){try{if(!document.getElementById('posBtn')){btn=null;ensureUI();}else if(!btn){btn=document.getElementById('posBtn');}}catch(e){}},1500);}
     var drag=false,dx=0,dy=0,sx=0,sy=0;
     btn.addEventListener('pointerdown',function(e){
       drag=false;var p=e.touches&&e.touches[0]?e.touches[0]:e;sx=p.clientX;sy=p.clientY;
@@ -3039,16 +3040,16 @@ try{
   }
   function clearAll(){
     [].slice.call(document.querySelectorAll('[data-posdone="1"]')).forEach(function(p){try{p.innerHTML=p.dataset.posorig||p.innerHTML;delete p.dataset.posdone;}catch(e){}});
-    if(btn)btn.textContent='成分：关';
+    if(btn)btn.textContent='句子成分：关';
     if(stat)stat.textContent='已关闭';
     if(legend)legend.style.display='none';
   }
   window.__enPosToggle=function(){
     ensureUI();
     on=!on;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}
-    if(on){ if(legend)legend.style.display='block'; apply(); if(btn)btn.textContent='成分：开'; }
+    if(on){ if(legend)legend.style.display='block'; apply(); if(btn)btn.textContent='句子成分：开'; }
     else clearAll();
-    if(btn)btn.textContent='成分：'+(on?'开':'关');
+    if(btn)btn.textContent='句子成分：'+(on?'开':'关');
   };
   window.__enPosApply=apply;
   // 保留原 HTML 以便关闭时恢复：每次 apply 前记录
