@@ -2785,59 +2785,7 @@ try{
 
 
 <style id="hideLetterbar">#app .letterbar{display:flex !important;flex-wrap:wrap;gap:4px}#app .letterbar button{min-width:32px}#app .letterbar button.done{background:#c0392b !important;color:#fff !important;border-color:#c0392b !important}#app .letterbar button.pending{outline:3px solid #e67e22;outline-offset:1px}#app .letterbar-hint{font-size:12px;opacity:.75;margin:2px 0 0}</style>
-<script id="themeFallback">
-(function(){
-try{
-  var KEY='uiTheme:'+(location.pathname||'app');
-  var mode='', btn=null;
-  try{ mode=localStorage.getItem(KEY)||''; }catch(e){ mode=''; }
-  function button(){ return document.querySelector('[data-theme-toggle]') || null; }
-  function label(){
-    var b=button();
-    if(!b) return;
-    var want=(mode==='dark')?'☀ 浅色模式':'☾ 深色模式';
-    if(b.textContent!==want){ b.textContent=want; }
-    var ap=String(mode==='dark');
-    try{ if(b.getAttribute('aria-pressed')!==ap) b.setAttribute('aria-pressed',ap); }catch(e){}
-  }
-  function apply(){
-    if(!mode) return;
-    var cur=document.documentElement.getAttribute('data-theme')||'';
-    if(cur!==mode){ document.documentElement.setAttribute('data-theme',mode); }
-    label();
-  }
-  function toggle(){
-    var cur=document.documentElement.getAttribute('data-theme')||'light';
-    mode=(cur==='dark')?'light':'dark';
-    try{ localStorage.setItem(KEY,mode); }catch(e){}
-    document.documentElement.setAttribute('data-theme',mode);
-    label();
-  }
-  function onDown(e){
-    var t=e.target;
-    if(!t||!t.closest) return;
-    var b=t.closest('[data-theme-toggle]');
-    if(!b) return;
-    toggle();
-  }
-  document.addEventListener('pointerdown', onDown, true);
-  document.addEventListener('touchstart', onDown, true);
-  document.addEventListener('click', function(e){
-    var t=e.target;
-    if(!t||!t.closest) return;
-    if(!t.closest('[data-theme-toggle]')) return;
-    setTimeout(apply, 60);
-    setTimeout(apply, 300);
-  }, true);
-  if(window.MutationObserver){
-    new MutationObserver(function(){ label(); }).observe(document.body,{childList:true,subtree:true});
-  }
-  apply();
-  setTimeout(apply,400);
-  setTimeout(apply,1200);
-}catch(e){}
-})();
-</script>
+<!-- themeFallback removed: app 自带深色模式，重复绑定会互相抵消 -->
 <script id="enDebugHud">
 (function(){
 try{
@@ -2892,4 +2840,7 @@ try{
 
 
 
-</html>
+<style id="selToolRight">
+#selTool{position:fixed!important;left:auto!important;right:calc(6px + env(safe-area-inset-right))!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:7px!important;padding:7px!important;max-width:none!important;max-height:86vh!important;overflow:auto!important;z-index:2147483647!important}
+#selTool button{display:block!important;width:100%!important;min-width:76px!important;box-sizing:border-box!important;pointer-events:auto!important}
+</style></html>
