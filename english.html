@@ -3372,10 +3372,15 @@ try{
     document.addEventListener('click',function(e){
       if(e.target && e.target.id==='wcOpen'){ e.preventDefault(); state.i=0; state.reveal=false; renderCard(); panel.style.display='flex'; }
     },true);
-    var oldRender=window.render;
-    if(typeof oldRender==='function'){
-      window.render=function(){ oldRender.apply(this,arguments); try{ if(typeof page!=='undefined' && page==='3500 词汇查找'){ var app=document.querySelector('#app'); if(app && !document.getElementById('wcOpen')) app.insertAdjacentHTML('afterbegin','<p><button id="wcOpen" class="primary">记忆卡片（点开背单词）</button></p>'); } }catch(e){} };
-    }
+    var __wcTimer=setInterval(function(){
+      try{
+        var on=[].slice.call(document.querySelectorAll('nav button[data-page]')).filter(function(b){return String(b.className||'').indexOf('on')>=0;})[0];
+        var app=document.querySelector('#app');
+        if(on && app && (on.textContent||'').trim()==='3500 词汇查找' && !document.getElementById('wcOpen')){
+          app.insertAdjacentHTML('afterbegin','<p><button id="wcOpen" class="primary">记忆卡片（点开背单词）</button></p>');
+        }
+      }catch(e){}
+    },800);
   }catch(e){}
 })();
 </script>
