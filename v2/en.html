@@ -2843,4 +2843,163 @@ try{
 <style id="selToolRight">
 #selTool{position:fixed!important;left:auto!important;right:calc(6px + env(safe-area-inset-right))!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:7px!important;padding:7px!important;max-width:none!important;max-height:86vh!important;overflow:auto!important;z-index:2147483647!important}
 #selTool button{display:block!important;width:100%!important;min-width:76px!important;box-sizing:border-box!important;pointer-events:auto!important}
-</style></html>
+</style><script id="enPosTag">
+(function(){
+try{
+  var KEY='en-pos-on', BK='en-pos-btn';
+  var CS={s:'#2563eb',v:'#dc2626',o:'#059669',p:'#7c3aed',adv:'#d97706',attr:'#64748b'};
+  var NM={s:'主语',v:'谓语',o:'宾语',p:'表语',adv:'状语',attr:'定语/从句'};
+  var verbs={},advSet={};
+  try{ if(typeof dictionary!=='undefined'&&Array.isArray(dictionary)){ dictionary.forEach(function(d){
+    var tr=Array.isArray(d.trans)?d.trans.join(' '):String(d.trans||'');
+    var nm=String(d.name||'').toLowerCase();
+    if(!nm||/\s/.test(nm))return;
+    if(/^(vt|vi|v)\./.test(tr))verbs[nm]=1;
+    if(/^(ad|adv)\./.test(tr))advSet[nm]=1;
+  }); } }catch(e){}
+  var BE='is am are was were be been being'.split(' ');
+  var AUX='have has had do does did will would shall should can could may might must'.split(' ');
+  var PREP='in on at to for with by of from about under over into through after before between among during without within along across behind beside beyond near off out up down around against as'.split(' ');
+  var REL='who which that whose whom where when'.split(' ');
+  function low(w){return String(w||'').toLowerCase()}
+  function isWord(w){return /^[A-Za-z][A-Za-z'’\-]*$/.test(w)}
+  function isBe(w){return BE.indexOf(low(w))>=0}
+  function isAux(w){return AUX.indexOf(low(w))>=0||isBe(w)}
+  function isVerb(w){var l=low(w);return !!verbs[l]||isAux(l)||(/ing$/.test(l)&&l.length>4)}
+  function isPrep(w){return PREP.indexOf(low(w))>=0}
+  function isRel(w){return REL.indexOf(low(w))>=0}
+  var on=false; try{on=localStorage.getItem(KEY)==='1'}catch(e){}
+  var btn=null,legend=null,stat=null,lastApply=0;
+  function styleOnce(){
+    if(document.getElementById('posStyle'))return;
+    var st=document.createElement('style');st.id='posStyle';
+    st.textContent='.pos-s{background:rgba(37,99,235,.16);box-shadow:inset 0 -2px 0 '+CS.s+'}.pos-v{background:rgba(220,38,38,.14);box-shadow:inset 0 -2px 0 '+CS.v+'}.pos-o{background:rgba(5,150,105,.16);box-shadow:inset 0 -2px 0 '+CS.o+'}.pos-p{background:rgba(124,58,237,.14);box-shadow:inset 0 -2px 0 '+CS.p+'}.pos-adv{background:rgba(217,119,6,.14);box-shadow:inset 0 -2px 0 '+CS.adv+'}.pos-attr{background:rgba(100,116,139,.16);box-shadow:inset 0 -2px 0 '+CS.attr+'}';
+    document.head.appendChild(st);
+  }
+  function ensureUI(){
+    if(btn)return;
+    styleOnce();
+    btn=document.createElement('button');
+    btn.id='posBtn';btn.type='button';
+    btn.style.cssText='position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:168px;z-index:2147483200;border:0;border-radius:12px;padding:10px 14px;font:600 14px/1.2 -apple-system,"PingFang SC",sans-serif;background:rgba(28,28,32,.94);color:#fff;box-shadow:0 4px 14px #0005;touch-action:none;user-select:none;-webkit-user-select:none';
+    btn.textContent='成分：'+(on?'开':'关');
+    document.body.appendChild(btn);
+    var drag=false,dx=0,dy=0,sx=0,sy=0;
+    btn.addEventListener('pointerdown',function(e){
+      drag=false;var p=e.touches&&e.touches[0]?e.touches[0]:e;sx=p.clientX;sy=p.clientY;
+      var r=btn.getBoundingClientRect();dx=p.clientX-r.left;dy=p.clientY-r.top;
+      try{btn.setPointerCapture&&btn.setPointerCapture(e.pointerId);}catch(err){}
+      function mv(ev){var q=ev.touches&&ev.touches[0]?ev.touches[0]:ev;if(Math.abs(q.clientX-sx)>6||Math.abs(q.clientY-sy)>6)drag=true;
+        if(drag){btn.style.left=Math.max(4,Math.min(window.innerWidth-60,q.clientX-dx))+'px';btn.style.top=Math.max(4,Math.min(window.innerHeight-40,q.clientY-dy))+'px';btn.style.right='auto';btn.style.bottom='auto';}
+        if(ev.cancelable)ev.preventDefault();
+      }
+      function up(){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);try{localStorage.setItem(BK,JSON.stringify({l:btn.style.left,t:btn.style.top}));}catch(err){}} 
+      document.addEventListener('pointermove',mv,{passive:false});document.addEventListener('pointerup',up);
+    });
+    try{var s=JSON.parse(localStorage.getItem(BK)||'null');if(s&&s.l){btn.style.left=s.l;btn.style.top=s.t;btn.style.right='auto';btn.style.bottom='auto';}}catch(e){}
+    btn.addEventListener('click',function(){ if(drag){drag=false;return;} window.__enPosToggle(); });
+    legend=document.createElement('div');legend.id='posLegend';
+    legend.style.cssText='position:fixed;left:8px;bottom:222px;z-index:2147483100;background:rgba(28,28,32,.9);color:#fff;font:12px/1.7 -apple-system,"PingFang SC",sans-serif;padding:7px 10px;border-radius:10px;display:'+(on?'block':'none')+';max-width:62vw';
+    legend.innerHTML='<span style="color:#60a5fa">■ 主语</span> <span style="color:#f87171">■ 谓语</span> <span style="color:#34d399">■ 宾语</span> <span style="color:#a78bfa">■ 表语</span> <span style="color:#fbbf24">■ 状语</span> <span style="color:#94a3b8">■ 定语/从句</span><br><span id="posStat" style="opacity:.75">等待标注…</span>';
+    document.body.appendChild(legend);
+    stat=document.getElementById('posStat');
+  }
+  function tokenize(p){
+    var toks=[];
+    (function walk(node){
+      for(var i=0;i<node.childNodes.length;i++){
+        var ch=node.childNodes[i];
+        if(ch.nodeType===3){
+          var txt=ch.nodeValue,re=/[A-Za-z][A-Za-z'’\-]*|[.!?;:,]+/g,m,idx=0;
+          while((m=re.exec(txt))){ if(m.index>idx)toks.push({gap:true,text:txt.slice(idx,m.index)}); toks.push({text:m[0],node:ch,start:m.index,end:re.lastIndex}); idx=re.lastIndex; }
+          if(idx<txt.length)toks.push({gap:true,text:txt.slice(idx)});
+        }else if(ch.nodeType===1){
+          var cls=String(ch.className||'');
+          if(/\bword\b/.test(cls)){ toks.push({text:(ch.getAttribute('data-w')||ch.textContent||'').trim(),el:ch}); var nx=ch.nextSibling; if(nx&&nx.nodeType===1&&/gloss/.test(String(nx.className||'')))i++; }
+          else if(/gloss/.test(cls)){/*skip*/}
+          else walk(ch);
+        }
+      }
+    })(p);
+    return toks;
+  }
+  function tagSentence(ws){
+    var tags=new Array(ws.length).fill(null),i=0;
+    if(!ws.length)return tags;
+    while(i<ws.length&&(isPrep(ws[i].text)||advSet[low(ws[i].text)])){tags[i]='adv';i++;}
+    var v=-1;for(var k=i;k<ws.length;k++){if(isVerb(ws[k].text)){v=k;break;}}
+    if(v<0)return tags;
+    for(var k=i;k<v;k++)tags[k]='s';
+    var vs=v;while(vs-1>=i&&isAux(ws[vs-1].text))vs--;
+    for(var k=vs;k<=v;k++)tags[k]='v';
+    var beCore=isBe(ws[v].text);
+    var j=v+1;
+    if(beCore){while(j<ws.length&&!isPrep(ws[j].text)&&!isRel(ws[j].text)){tags[j]='p';j++;}}
+    else{while(j<ws.length&&!isPrep(ws[j].text)&&!isRel(ws[j].text)){tags[j]='o';j++;}}
+    while(j<ws.length){
+      if(isRel(ws[j].text)){for(var k2=j;k2<ws.length;k2++)tags[k2]='attr';break;}
+      if(isPrep(ws[j].text)){tags[j]='adv';j++;while(j<ws.length&&!isPrep(ws[j].text)&&!isRel(ws[j].text)){tags[j]='adv';j++;}continue;}
+      tags[j]='adv';j++;
+    }
+    return tags;
+  }
+  function applyParagraph(p){
+    if(!p||p.dataset.posdone==='1')return 0;
+    var toks=tokenize(p),count=0,sents=[],cur=[],pid=0;
+    for(var i=0;i<toks.length;i++){var t=toks[i];if(t.gap)continue;
+      if(isWord(t.text))cur.push(t);
+      else if(/[.!?]/.test(t.text)&&cur.length){sents.push(cur);cur=[];}
+    }
+    if(cur.length)sents.push(cur);
+    sents.forEach(function(ws){
+      var tags=tagSentence(ws);
+      var byNode={};
+      ws.forEach(function(t,i){var g=tags[i];if(!g)return;
+        if(t.el){t.el.classList.add('pos-'+g);count++;}
+        else if(t.node){var nk=t.node.pid||(t.node.pid='n'+(++pid));if(!byNode[nk])byNode[nk]=[];byNode[nk].push([t,g]);}
+      });
+      Object.keys(byNode).forEach(function(k){
+        var list=byNode[k];list.sort(function(a,b){return b[0].start-a[0].start;});
+        list.forEach(function(pair){var t=pair[0],g=pair[1];
+          try{var r=document.createRange();r.setStart(t.node,t.start);r.setEnd(t.node,t.end);
+            var sp=document.createElement('span');sp.className='pos-'+g;r.surroundContents(sp);count++;}catch(e){}
+        });
+      });
+    });
+    p.dataset.posdone='1';
+    return count;
+  }
+  function apply(){
+    if(!on)return 0;
+    var ps=[].slice.call(document.querySelectorAll('#app article p.en, #app .reading-line p.en, #app p.en'));
+    var total=0,lines=0;
+    ps.forEach(function(p){var n=applyParagraph(p);if(n){lines++;total+=n;}});
+    if(total>0){ if(btn)btn.textContent='成分：开（'+total+'）'; if(stat)stat.textContent='已标注 '+lines+' 句 / '+total+' 词'; }
+    lastApply=Date.now();
+    return total;
+  }
+  function clearAll(){
+    [].slice.call(document.querySelectorAll('[data-posdone="1"]')).forEach(function(p){try{p.innerHTML=p.dataset.posorig||p.innerHTML;delete p.dataset.posdone;}catch(e){}});
+    if(btn)btn.textContent='成分：关';
+    if(stat)stat.textContent='已关闭';
+    if(legend)legend.style.display='none';
+  }
+  window.__enPosToggle=function(){
+    ensureUI();
+    on=!on;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}
+    if(on){ if(legend)legend.style.display='block'; apply(); if(btn)btn.textContent='成分：开'; }
+    else clearAll();
+    if(btn)btn.textContent='成分：'+(on?'开':'关');
+  };
+  window.__enPosApply=apply;
+  // 保留原 HTML 以便关闭时恢复：每次 apply 前记录
+  function snapshot(){var ps=[].slice.call(document.querySelectorAll('#app article p.en,#app p.en'));ps.forEach(function(p){if(!p.dataset.posdone)p.dataset.posorig=p.innerHTML;});}
+  var origApply=apply; apply=function(){snapshot();return origApply();}; window.__enPosApply=apply;
+  ensureUI();
+  if(on){setTimeout(function(){apply();},600);}
+  var deb=null;
+  try{new MutationObserver(function(){ if(!on)return; if(Date.now()-lastApply<900)return; clearTimeout(deb); deb=setTimeout(function(){apply();},450); }).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  setInterval(function(){if(on&&Date.now()-lastApply>2500)apply();},3000);
+}catch(e){}
+})();
+</script></html>
