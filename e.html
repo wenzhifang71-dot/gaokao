@@ -2858,6 +2858,16 @@ try{
     if(/^(ad|adv)\./.test(tr))advSet[nm]=1;
   }); } }catch(e){}
   var BE='is am are was were be been being'.split(' ');
+  var AUXSETJS=('is am are was were be been being have has had do does did will would can could may might must shall should').split(' ');
+  var CONJSET={and:1,but:1,or:1,while:1,because:1,although:1,though:1,so:1,yet:1,if:1,when:1};
+  var nounsSetJS={},adjsSetJS={};
+  try{ if(typeof dictionary!=='undefined'&&Array.isArray(dictionary)){ dictionary.forEach(function(dd){
+    var nm2=String(dd.name||'').toLowerCase();
+    if(!nm2||/\s/.test(nm2))return;
+    var tr2=(dd.trans||[]).join(' ');
+    if(/\bn\./.test(tr2)) nounsSetJS[nm2]=1;
+    if(/\b(a|adj)\./.test(tr2)) adjsSetJS[nm2]=1;
+  }); } }catch(e){}
   var AUX='have has had do does did will would shall should can could may might must'.split(' ');
   var PREP='in on at to for with by of from about under over into through after before between among during without within along across behind beside beyond near off out up down around against as'.split(' ');
   var REL='who which that whose whom where when'.split(' ');
@@ -2900,7 +2910,7 @@ try{
     btn.addEventListener('click',function(){ if(drag){drag=false;return;} window.__enPosToggle(); });
     legend=document.createElement('div');legend.id='posLegend';
     legend.style.cssText='position:fixed;left:8px;bottom:222px;z-index:2147483100;background:rgba(28,28,32,.9);color:#fff;font:12px/1.7 -apple-system,"PingFang SC",sans-serif;padding:7px 10px;border-radius:10px;display:'+(on?'block':'none')+';max-width:62vw';
-    legend.innerHTML='<span style="color:#60a5fa">■ 主语</span> <span style="color:#f87171">■ 谓语</span> <span style="color:#34d399">■ 宾语</span> <span style="color:#a78bfa">■ 表语</span> <span style="color:#fbbf24">■ 状语</span> <span style="color:#94a3b8">■ 定语/从句</span><br><span id="posStat" style="opacity:.75">等待标注…</span>';
+    legend.innerHTML='<span style="color:#60a5fa">■ 主语</span> <span style="color:#f87171">■ 谓语</span> <span style="color:#34d399">■ 宾语</span> <span style="color:#a78bfa">■ 表语</span> <span style="color:#fbbf24">■ 状语</span> <span style="color:#94a3b8">■ 定语/从句</span><br><span style="opacity:.75">只标主干；复杂句可能只标出部分成分</span><br><span id="posStat" style="opacity:.75">等待标注…</span>';
     document.body.appendChild(legend);
     stat=document.getElementById('posStat');
   }
@@ -2923,24 +2933,71 @@ try{
     })(p);
     return toks;
   }
-  function tagSentence(ws){
-    var tags=new Array(ws.length).fill(null),i=0;
-    if(!ws.length)return tags;
-    while(i<ws.length&&(isPrep(ws[i].text)||advSet[low(ws[i].text)])){tags[i]='adv';i++;}
-    var v=-1;for(var k=i;k<ws.length;k++){if(isVerb(ws[k].text)){v=k;break;}}
-    if(v<0)return tags;
-    for(var k=i;k<v;k++)tags[k]='s';
-    var vs=v;while(vs-1>=i&&isAux(ws[vs-1].text))vs--;
-    for(var k=vs;k<=v;k++)tags[k]='v';
-    var beCore=isBe(ws[v].text);
-    var j=v+1;
-    if(beCore){while(j<ws.length&&!isPrep(ws[j].text)&&!isRel(ws[j].text)){tags[j]='p';j++;}}
-    else{while(j<ws.length&&!isPrep(ws[j].text)&&!isRel(ws[j].text)){tags[j]='o';j++;}}
-    while(j<ws.length){
-      if(isRel(ws[j].text)){for(var k2=j;k2<ws.length;k2++)tags[k2]='attr';break;}
-      if(isPrep(ws[j].text)){tags[j]='adv';j++;while(j<ws.length&&!isPrep(ws[j].text)&&!isRel(ws[j].text)){tags[j]='adv';j++;}continue;}
-      tags[j]='adv';j++;
+  var DETSET={a:1,an:1,the:1,this:1,that:1,these:1,those:1,my:1,your:1,his:1,her:1,its:1,our:1,their:1,some:1,any:1,no:1,every:1,each:1,another:1,all:1,both:1,one:1,two:1,three:1,four:1,five:1,six:1,seven:1,eight:1,nine:1,ten:1,hundred:1,thousand:1,many:1,much:1,more:1,most:1,few:1,little:1,several:1,such:1,other:1,same:1};
+  var PRONSET={i:1,you:1,he:1,she:1,it:1,we:1,they:1,me:1,him:1,her:1,us:1,them:1,who:1,what:1,which:1,someone:1,anyone:1,everyone:1,nobody:1,somebody:1,anybody:1,everybody:1,nothing:1,something:1,anything:1,everything:1};
+  var RELSET={who:1,which:1,that:1,whose:1,whom:1,where:1,when:1};
+  var ADVSET={however:1,then:1,later:1,afterwards:1,finally:1,suddenly:1,soon:1,meanwhile:1,therefore:1,instead:1,besides:1,today:1,yesterday:1,tomorrow:1,sometimes:1,often:1,usually:1,once:1,now:1,still:1,also:1,even:1,perhaps:1,maybe:1,luckily:1,unfortunately:1,surprisingly:1,honestly:1,actually:1,recently:1,first:1,next:1,second:1,already:1,never:1,not:1,hardly:1,really:1,always:1,just:1,only:1,very:1,too:1,quite:1,almost:1,around:1,away:1,back:1,here:1,there:1,home:1,up:1,down:1,out:1,in:1,on:1,off:1,over:1,under:1,again:1,ever:1,once:1,twice:1};
+  function isVerbWordJS(w){
+    var l=String(w||'').toLowerCase();
+    if(AUXSETJS.indexOf(l)>=0) return true;
+    if(verbs[l]) return true;
+    if(l.length>3){
+      var cands=[];
+      if(l.slice(-3)==='ies') cands.push(l.slice(0,-3)+'y');
+      else if(l.slice(-3)==='ied') cands.push(l.slice(0,-3)+'y');
+      else if(l.slice(-2)==='ed'){ cands.push(l.slice(0,-2)); cands.push(l.slice(0,-1)); var st=l.slice(0,-2); if(st?st[st.length-1]===st[st.length-2]:false)cands.push(st.slice(0,-1)); }
+      else if(l.slice(-3)==='ing'){ cands.push(l.slice(0,-3)); cands.push(l.slice(0,-3)+'e'); var st2=l.slice(0,-3); if(st2.length>1&&st2[st2.length-1]===st2[st2.length-2])cands.push(st2.slice(0,-1)); }
+      else if(l.slice(-1)==='s'){ cands.push(l.slice(0,-1)); cands.push(l.slice(0,-2)); }
+      for(var ci=0;ci<cands.length;ci++){ if(verbs[cands[ci]]) return true; }
     }
+    return false;
+  }
+  function tagSentence(ws){
+    var tags=new Array(ws.length); for(var z=0;z<tags.length;z++) tags[z]=null;
+    var words=ws.map(function(x){return String(x.text||'')});
+    var n=words.length;
+    if(n<3||n>16) return tags;                       // 只处理短简单句
+    var low=words.map(function(w){return w.toLowerCase()});
+    for(var c=0;c<n;c++){ if(CONJSET[low[c]]||RELSET[low[c]]) return tags; }  // 含并列/从句：不标，避免标错
+    var pred=-1;
+    for(var i=0;i<n;i++){
+      if(AUXSETJS.indexOf(low[i])>=0 && !(i>0&&low[i-1]==='to')){ pred=i; break; }
+    }
+    if(pred<0){
+      for(var i2=1;i2<n-1;i2++){
+        if(!isVerbWordJS(low[i2])) continue;
+        if(low[i2-1]==='to'||DETSET[low[i2-1]]) continue;
+        if(/ed$|ing$|s$/.test(low[i2])||verbs[low[i2]]){ pred=i2; break; }
+      }
+    }
+    if(pred<=0) return tags;
+    var ve=pred;
+    while(ve+1<n && AUXSETJS.indexOf(low[ve+1])>=0) ve++;
+    if(ve+1<n && isVerbWordJS(low[ve+1]) && !DETSET[low[ve+1]]) ve++;
+    var vs=pred;
+    while(vs-1>=0 && AUXSETJS.indexOf(low[vs-1])>=0) vs--;
+    for(var i4=vs;i4<=ve;i4++) tags[i4]='v';
+    var be=/^(is|am|are|was|were|be|been|being)$/.test(low[pred]);
+    // 主语：pred 前必须是纯 NP（可带一个句首副词）
+    var st=0;
+    if(ADVSET[low[0]]||advSet[low[0]]){ tags[0]='adv'; st=1; }
+    for(var i5=st;i5<vs;i5++){
+      var w=low[i5];
+      if(DETSET[w]||PRONSET[w]||nounsSetJS[w]||adjsSetJS[w]||w==='of'||/^[A-Z]/.test(words[i5])){ tags[i5]='s'; continue; }
+      return tags;   // 主语里出现不认识的成分：不标
+    }
+    if(vs===st) return tags;  // 没有主语
+    // 宾语/表语：pred 后必须是 NP（可跳过 not/never 等副詞，结尾可带少量副詞）
+    var j=ve+1, tag2=be?'p':'o';
+    while(j<n && (low[j]==='not'||low[j]==='never'||low[j]==='also'||low[j]==='still'||low[j]==='already'||low[j]==='even'||low[j]==='only'||low[j]==='just')){ tags[j]='adv'; j++; }
+    var gotObj=false;
+    while(j<n){
+      var w2=low[j];
+      if(DETSET[w2]||PRONSET[w2]||nounsSetJS[w2]||adjsSetJS[w2]||w2==='of'||/^[A-Z]/.test(words[j])){ tags[j]=tag2; j++; gotObj=true; continue; }
+      if(ADVSET[w2]||advSet[w2]){ tags[j]='adv'; j++; continue; }
+      return tags;   // 宾语后出现不确定结构：不标
+    }
+    if(!be && !gotObj && n>3) return tags;  // 及物动词却找不到宾语：不标
     return tags;
   }
   function applyParagraph(p){
