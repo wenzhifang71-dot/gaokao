@@ -3002,4 +3002,44 @@ try{
   setInterval(function(){if(on&&Date.now()-lastApply>2500)apply();},3000);
 }catch(e){}
 })();
+</script><script id="selToolSticky">
+(function(){
+try{
+  var bar=document.getElementById('selTool');
+  if(!bar) return;
+  var shownAt=0, intentional=false, savedPos={l:'',t:''};
+  function visible(){ var s=getComputedStyle(bar); return s.display!=='none' && s.visibility!=='hidden'; }
+  function snap(){ if(visible()){ shownAt=Date.now(); savedPos.l=bar.style.left; savedPos.t=bar.style.top; } }
+  document.addEventListener('pointerdown',function(e){
+    var t=e.target;
+    intentional = !!(bar.contains && bar.contains(t));
+    if(intentional) shownAt=Date.now();
+  },true);
+  document.addEventListener('touchstart',function(e){
+    var t=e.target&&e.target.nodeType===1?e.target:(e.target&&e.target.parentElement);
+    if(t&&bar.contains&&bar.contains(t)){ intentional=true; shownAt=Date.now(); }
+  },true);
+  // 工具条被外部事件隐藏后，8 秒内自动恢复（iOS 长按菜单/误触导致消失的情况）
+  try{
+    new MutationObserver(function(){
+      if(visible()){ snap(); return; }
+      if(!intentional && Date.now()-shownAt<8000 && shownAt>0){
+        bar.style.display='flex';
+        if(savedPos.l)bar.style.left=savedPos.l;
+        if(savedPos.t)bar.style.top=savedPos.t;
+      }
+    }).observe(bar,{attributes:true,attributeFilter:['style']});
+  }catch(e){}
+  // 手指抬起直接触发按钮，避免 iOS 系统菜单抢走 click
+  bar.addEventListener('touchend',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('button[data-sel]'):null;
+    if(!b) return;
+    try{e.preventDefault();e.stopPropagation();}catch(err){}
+    intentional=true;
+    try{ b.click(); }catch(err2){}
+    setTimeout(function(){ intentional=false; },400);
+  },{passive:false,capture:true});
+  snap();
+}catch(e){}
+})();
 </script></html>

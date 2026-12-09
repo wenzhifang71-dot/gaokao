@@ -917,7 +917,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDe
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-16300";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-16400";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -2192,4 +2192,44 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
 <style id="selToolRight">
 #selTool{position:fixed!important;left:auto!important;right:calc(6px + env(safe-area-inset-right))!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:7px!important;padding:7px!important;max-width:none!important;max-height:86vh!important;overflow:auto!important;z-index:2147483647!important}
 #selTool button{display:block!important;width:100%!important;min-width:76px!important;box-sizing:border-box!important;pointer-events:auto!important}
-</style></html>
+</style><script id="selToolSticky">
+(function(){
+try{
+  var bar=document.getElementById('selTool');
+  if(!bar) return;
+  var shownAt=0, intentional=false, savedPos={l:'',t:''};
+  function visible(){ var s=getComputedStyle(bar); return s.display!=='none' && s.visibility!=='hidden'; }
+  function snap(){ if(visible()){ shownAt=Date.now(); savedPos.l=bar.style.left; savedPos.t=bar.style.top; } }
+  document.addEventListener('pointerdown',function(e){
+    var t=e.target;
+    intentional = !!(bar.contains && bar.contains(t));
+    if(intentional) shownAt=Date.now();
+  },true);
+  document.addEventListener('touchstart',function(e){
+    var t=e.target&&e.target.nodeType===1?e.target:(e.target&&e.target.parentElement);
+    if(t&&bar.contains&&bar.contains(t)){ intentional=true; shownAt=Date.now(); }
+  },true);
+  // 工具条被外部事件隐藏后，8 秒内自动恢复（iOS 长按菜单/误触导致消失的情况）
+  try{
+    new MutationObserver(function(){
+      if(visible()){ snap(); return; }
+      if(!intentional && Date.now()-shownAt<8000 && shownAt>0){
+        bar.style.display='flex';
+        if(savedPos.l)bar.style.left=savedPos.l;
+        if(savedPos.t)bar.style.top=savedPos.t;
+      }
+    }).observe(bar,{attributes:true,attributeFilter:['style']});
+  }catch(e){}
+  // 手指抬起直接触发按钮，避免 iOS 系统菜单抢走 click
+  bar.addEventListener('touchend',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('button[data-sel]'):null;
+    if(!b) return;
+    try{e.preventDefault();e.stopPropagation();}catch(err){}
+    intentional=true;
+    try{ b.click(); }catch(err2){}
+    setTimeout(function(){ intentional=false; },400);
+  },{passive:false,capture:true});
+  snap();
+}catch(e){}
+})();
+</script></html>
