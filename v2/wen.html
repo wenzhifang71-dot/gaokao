@@ -2502,26 +2502,30 @@ function localDayKey(date) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+function shanghaiDayNumber(date) {
+  const d = date instanceof Date ? date : new Date();
+  return Math.floor((d.getTime() + 8 * 3600000) / 86400000);
+}
+
 function dailyArticles(date) {
   const pool = articles.filter(entry => entry.isExtracurricular);
   const count = pool.length;
   const size = Math.min(2, count);
   if (count <= size) return pool.slice(0, size);
-  const key = localDayKey(date);
-  const q = state.dailyPush ?? (state.dailyPush = {day: '', cursor: 0});
-  if (q.day !== key) {
-    q.cursor = q.day ? (((q.cursor || 0) + size) % count) : 0;
-    q.day = key;
-    save();
-  }
-  const start = ((q.cursor % count) + count) % count;
+  const dayNum = shanghaiDayNumber(date);
+  const start = (((dayNum * size) % count) + count) % count;
   return Array.from({length: size}, (_, i) => pool[(start + i) % count]);
 }
 
+let lastDailyKey = localDayKey(new Date());
+
 setInterval(() => {
-  const q = state.dailyPush;
-  if (!q || q.day !== localDayKey(new Date())) renderDaily();
-}, 30000);
+  const key = localDayKey(new Date());
+  if (key !== lastDailyKey) {
+    lastDailyKey = key;
+    try { renderDaily(); } catch (e) {}
+  }
+}, 15000);
 
 function recordDailyReading(entry) {
   const day = localDay(new Date());
@@ -3390,7 +3394,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-162000";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-163000";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
