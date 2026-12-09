@@ -102,7 +102,6 @@ html[data-theme="dark"] .article-fav[aria-pressed="true"]{background:#503d23;bor
 const storeKey='daily-reader-fj-2027';
 let data;try{data=JSON.parse(localStorage.getItem(storeKey))||{}}catch{data={}}
 data.settings??={translation:true,size:26,rate:.9};data.review??={};data.progress??={};data.cloze??={answers:{},done:{},wrong:[]};
-function save(){try{localStorage.setItem(storeKey,JSON.stringify(data))}catch(e){}}
 const app=document.querySelector('#app'),nav=document.querySelector('#nav');
 let page='阅读背词',round=1,articleIndex=0,speechId=0,speaking=false,grammarIndex=0,cardMode={};/* en-pos restore removed */
 const titles=['阅读背词','语法实训','时态','语态','完形','写作背诵','写作方法','所有文章','所有卡片','3500 词汇查找','收藏夹','错题本','设置'];
@@ -927,7 +926,7 @@ const indexed=data.favorites.map((x,i)=>({...x,i}));const words=indexed.filter(x
 const sentences=indexed.filter(x=>!words.some(w=>w.i===x.i));
 const groups=new Map();for(const x of words){const pos=Array.isArray(x.pos)&&x.pos.length?x.pos:partOfSpeech(wordMap.get(normalize(x.text))||x.meaning);for(const key of pos.length?pos:['phrase']){if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)}}
 const item=x=>'<p><strong>'+esc(x.text)+'</strong> '+esc(x.meaning)+' <button data-remove="'+x.i+'">移除</button></p>';
-app.innerHTML='<h1>收藏夹</h1><article><h2>词语</h2>'+(words.length?[...groups].map(([k,v])=>'<h3>'+k+'</h3>'+v.map(item).join('')).join(''):'<p>在正文里点一个词，再点「收藏词汇」。</p>')+'</article><article><h2>句子</h2><label>粘贴要收藏的表达 <textarea id="favorite-text" rows="3"></textarea></label><p><button data-add-paste>收藏这段</button></p>'+sentences.map(item).join('')+'</article><article><h2>打卡记录</h2>'+Object.entries(data.hearts).sort().reverse().map(([d,r])=>'<p>'+esc(d)+' · '+moduleNames.filter(x=>r[x]).length+'/3 '+esc(r.time||'')+'</p>').join('')+'</article>';
+app.innerHTML='<h1>收藏夹</h1><p><button data-export-fav onclick="window.__exportFavorites&&window.__exportFavorites()">导出收藏（下载 TXT）</button></p><article><h2>词语</h2>'+(words.length?[...groups].map(([k,v])=>'<h3>'+k+'</h3>'+v.map(item).join('')).join(''):'<p>在正文里点一个词，再点「收藏词汇」。</p>')+'</article><article><h2>句子</h2><label>粘贴要收藏的表达 <textarea id="favorite-text" rows="3"></textarea></label><p><button data-add-paste>收藏这段</button></p>'+sentences.map(item).join('')+'</article><article><h2>打卡记录</h2>'+Object.entries(data.hearts).sort().reverse().map(([d,r])=>'<p>'+esc(d)+' · '+moduleNames.filter(x=>r[x]).length+'/3 '+esc(r.time||'')+'</p>').join('')+'</article>';
 }
 function highlightWords(){for(const p of app.querySelectorAll('[lang=en].en')){const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){if(node.parentElement.closest('.gloss,button'))continue;const frag=document.createDocumentFragment();let cursor=0;for(const m of node.textContent.matchAll(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)){frag.append(node.textContent.slice(cursor,m.index));const span=document.createElement('span');span.className='tap-word';span.dataset.word=m[0];span.textContent=m[0];frag.append(span);cursor=m.index+m[0].length}frag.append(node.textContent.slice(cursor));node.replaceWith(frag)}}}
 const addFavorite=(text,meaning='',kind='sentence',pos='')=>{if(text.trim()&&!data.favorites.some(x=>x.text===text&&(x.kind||(x.meaning?'word':'sentence'))===kind)){data.favorites.unshift({text,meaning,kind,pos});save()}};
@@ -3243,6 +3242,140 @@ try{
     }
     function init(){ ensureUI(); setInterval(function(){try{ensureUI();label();}catch(e){}},1000); }
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  }catch(e){}
+})();
+</script>
+
+﻿<script id="enWordCards">
+(function(){
+  try{
+    var POS=[['int.','INT'],['interj.','INT'],['conj.','CONJ'],['prep.','PREP'],['pron.','PRON'],['adj.','ADJ'],['adv.','ADV'],['num.','NUM'],['vt.','V'],['vi.','V'],['v.','V'],['n.','N'],['aux.','AUX'],['abbr.','ABBR']];
+    function posList(txt){
+      var t=String(txt||''), out=[];
+      POS.forEach(function(p){ if(t.indexOf(p[0])>=0 && out.indexOf(p[1])<0) out.push(p[1]); });
+      return out;
+    }
+    function norm(s){ return String(s||'').trim().toLowerCase(); }
+    function dictList(){
+      try{ if(typeof dictionary!=='undefined'&&Array.isArray(dictionary)) return dictionary; }catch(e){}
+      return [];
+    }
+    function meanings(w){
+      var d=dictList(), k=norm(w);
+      for(var i=0;i<d.length;i++){ if(norm(d[i].name)===k) return (d[i].trans||[]).join('；')||''; }
+      return '';
+    }
+    function favList(){ try{ return (data.favorites||[]).filter(function(x){return x.kind==='word'||(!x.kind&&x.meaning);}); }catch(e){ return []; } }
+    function isFav(w){ var k=norm(w); return favList().some(function(x){return norm(x.text)===k;}); }
+    function toggleFav(w,m){
+      try{
+        data.favorites=data.favorites||[];
+        var k=norm(w), idx=-1;
+        for(var i=0;i<data.favorites.length;i++){ var x=data.favorites[i]; if(norm(x.text)===k && (x.kind==='word'||(!x.kind&&x.meaning))){ idx=i; break; } }
+        if(idx>=0) data.favorites.splice(idx,1);
+        else data.favorites.unshift({text:w,meaning:m||'',kind:'word',pos:''});
+        if(typeof save==='function') save();
+      }catch(e){}
+    }
+    function speak(w,rate){
+      try{
+        if(!window.speechSynthesis) return;
+        speechSynthesis.cancel();
+        var u=new SpeechSynthesisUtterance(w); u.lang='en-US'; u.rate=rate||0.9;
+        speechSynthesis.speak(u);
+      }catch(e){}
+    }
+    window.__exportFavorites=function(){
+      try{
+        var arr=favList(), lines=arr.map(function(x){
+          var p=posList(x.meaning).join('/');
+          return x.text+(p?' ['+p+']':'')+'\t'+String(x.meaning||'');
+        });
+        var txt='收藏词汇（'+arr.length+' 个）\n'+lines.join('\n')+'\n';
+        var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+        var a=document.createElement('a');
+        a.href=URL.createObjectURL(blob); a.download='高考英语收藏词汇.txt';
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ try{URL.revokeObjectURL(a.href); a.remove();}catch(e){} },1500);
+      }catch(e){}
+    };
+    var state={i:0, reveal:false, order:'seq', filter:false, rate:0.9};
+    var panel=null;
+    function allWords(){
+      var d=dictList(), out=[];
+      for(var i=0;i<d.length;i++){
+        var n=d[i].name; if(!n) continue;
+        if(/\s/.test(n) && n.indexOf(' ')>0 && n.split(' ').length>2) continue;
+        out.push({w:n, m:(d[i].trans||[]).join('；')||''});
+      }
+      return out;
+    }
+    function currentList(){
+      if(state.filter){ return favList().map(function(x){return {w:x.text,m:x.meaning||meanings(x.text)};}); }
+      var list=allWords();
+      if(state.order==='rand'){
+        if(!panel || !panel._shuffle) { for(var i=list.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=list[i];list[i]=list[j];list[j]=t;} panel._shuffle=list; }
+        return panel._shuffle;
+      }
+      return list;
+    }
+    function ensurePanel(){
+      if(panel && document.body.contains(panel)) return panel;
+      panel=document.createElement('div'); panel.id='wcPanel';
+      panel.style.cssText='position:fixed;inset:0;z-index:2147483646;background:rgba(8,20,16,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:18px;font:16px/1.5 -apple-system,"PingFang SC",sans-serif;overflow:auto';
+      panel.addEventListener('click',function(e){
+        var t=e.target;
+        if(t.dataset.wc==='close'){ panel.style.display='none'; }
+        else if(t.dataset.wc==='prev'){ state.i=Math.max(0,state.i-1); state.reveal=false; renderCard(); }
+        else if(t.dataset.wc==='next'){ state.i++; state.reveal=false; renderCard(); }
+        else if(t.dataset.wc==='reveal'){ state.reveal=!state.reveal; renderCard(); }
+        else if(t.dataset.wc==='fav'){ var w=t.dataset.w; toggleFav(w, meanings(w)); renderCard(); }
+        else if(t.dataset.wc==='speak'){ speak(t.dataset.w, state.rate); }
+        else if(t.dataset.wc==='shuffle'){ state.order='rand'; state.i=0; state.reveal=false; renderCard(); }
+        else if(t.dataset.wc==='seq'){ state.order='seq'; state.i=0; state.reveal=false; renderCard(); }
+        else if(t.dataset.wc==='filter'){ state.filter=!state.filter; state.i=0; state.reveal=false; renderCard(); }
+        else if(t.dataset.wc==='export'){ window.__exportFavorites(); }
+        else if(t.dataset.wc==='card'){ state.reveal=!state.reveal; renderCard(); }
+        if(e.target && e.target.tagName==='BUTTON') e.preventDefault();
+      });
+      document.body.appendChild(panel);
+      return panel;
+    }
+    function renderCard(){
+      ensurePanel();
+      var list=currentList();
+      if(!list.length){ panel.innerHTML='<h2>记忆卡片</h2><p>'+(state.filter?'还没有收藏的词，点 ☆ 收藏后这里会出现。':'词库为空')+'</p><p><button data-wc="filter">'+(state.filter?'显示全部':'仅显示收藏')+'</button> <button data-wc="close">关闭</button></p>'; return; }
+      if(state.i>=list.length) state.i=list.length-1;
+      var it=list[state.i], w=it.w, m=it.m||meanings(w), pos=posList(m).join(' · ')||'—';
+      var fav=isFav(w);
+      var btns='<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">'+
+        '<button data-wc="prev" style="padding:10px 14px;border-radius:12px;border:0;background:#2f6f5a;color:#fff">← 上一个</button>'+
+        '<button data-wc="reveal" style="padding:10px 14px;border-radius:12px;border:0;background:#b7791f;color:#fff">显示释义</button>'+
+        '<button data-wc="next" style="padding:10px 14px;border-radius:12px;border:0;background:#2f6f5a;color:#fff">下一个 →</button>'+
+        '<button data-wc="speak" data-w="'+String(w).replace(/"/g,'&quot;')+'" style="padding:10px 14px;border-radius:12px;border:0;background:#3b6ea5;color:#fff">🔊 朗读</button>'+
+        '<button data-wc="fav" data-w="'+String(w).replace(/"/g,'&quot;')+'" style="padding:10px 14px;border-radius:12px;border:0;background:'+(fav?'#b43232':'#4a4a4a')+';color:#fff">'+(fav?'★ 已收藏':'☆ 收藏')+'</button>'+
+        '</div>';
+      var top='<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:14px;opacity:.85">'+
+        '<button data-wc="seq" style="padding:6px 10px">顺序</button>'+
+        '<button data-wc="shuffle" style="padding:6px 10px">随机</button>'+
+        '<button data-wc="filter" style="padding:6px 10px;'+(state.filter?'background:#b7791f;color:#fff':'')+'">'+(state.filter?'仅收藏（开）':'仅显示收藏')+'</button>'+
+        '<button data-wc="export" style="padding:6px 10px">导出收藏</button>'+
+        '<button data-wc="close" style="padding:6px 10px">关闭</button>'+
+        '</div>';
+      var card='<div data-wc="card" style="cursor:pointer;background:#fff;color:#123;border-radius:18px;min-width:min(86vw,560px);min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center;box-shadow:0 10px 40px #0008">'+
+        '<div style="font-size:14px;color:#666;margin-bottom:8px">'+(state.i+1)+' / '+list.length+'</div>'+
+        '<div style="font-size:38px;font-weight:800;letter-spacing:.5px">'+String(w)+'</div>'+
+        (state.reveal?('<div style="margin-top:14px;font-size:20px;color:#b43232;font-weight:800">词性：'+pos+'</div><div style="margin-top:8px;font-size:20px;color:#234">'+String(m||'（暂无释义）')+'</div>'):'<div style="margin-top:14px;font-size:16px;color:#888">点击卡片或「显示释义」</div>')+
+        '</div>';
+      panel.innerHTML='<h2 style="margin:0;font-size:18px">高中英语 3500 词 · 记忆卡片</h2>'+top+card+btns;
+    }
+    document.addEventListener('click',function(e){
+      if(e.target && e.target.id==='wcOpen'){ e.preventDefault(); state.i=0; state.reveal=false; renderCard(); panel.style.display='flex'; }
+    },true);
+    var oldRender=window.render;
+    if(typeof oldRender==='function'){
+      window.render=function(){ oldRender.apply(this,arguments); try{ if(typeof page!=='undefined' && page==='3500 词汇查找'){ var app=document.querySelector('#app'); if(app && !document.getElementById('wcOpen')) app.insertAdjacentHTML('afterbegin','<p><button id="wcOpen" class="primary">记忆卡片（点开背单词）</button></p>'); } }catch(e){} };
+    }
   }catch(e){}
 })();
 </script>
