@@ -3394,7 +3394,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-194000";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261210-195000";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -3403,6 +3403,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
 <button type="button" data-sel="wiki">维基</button>
 <button type="button" data-sel="baidu">百度</button>
 <button type="button" data-sel="search">搜索</button>
+<button type="button" data-sel="clip">收藏</button>
 <button type="button" data-sel="ann" onclick="try{var t=(window.__annLast&amp;&amp;window.__annLast())||'';if(!t){var s=window.getSelection();if(s&amp;&amp;!s.isCollapsed)t=String(s).trim();}if(t&amp;&amp;window.__annAdd)window.__annAdd(t);}catch(e){}">划线</button>
 <button type="button" data-sel="ai">AI</button>
 <button type="button" data-sel="gpt">GPT</button>
@@ -3470,6 +3471,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
     else if(k==='baidu'){window.open(baidu(last),'_blank');hide();}
     else if(k==='search'){window.open(search(last),'_blank');hide();}
     else if(k==='ann'){ if(window.__annAdd)window.__annAdd(last); hide(); }
+    else if(k==='clip'){ if(window.__collectSelection) window.__collectSelection(last); else if(window.__annAdd&&last){window.__annAdd(last);} hide(); }
     else if(k==='ai'||k==='gpt'){
       var label=k==='gpt'?'GPT':'AI';
       var scheme=k==='gpt'?'chatgpt://':'deepseek://';
@@ -4882,8 +4884,8 @@ body.annot-off article .box{
 
 
 <style id="noSentenceColor">.key-sentence,.key-sentence *{text-decoration:none!important;background-image:none!important;background:none!important;border:0!important;box-shadow:none!important;color:inherit!important}#article .lookup-word{border-bottom:0!important;background-image:none!important}</style><style id="plainArticle">#article *{background-image:none!important;text-decoration:none!important;border-bottom:0!important;box-shadow:none!important;color:inherit!important;}#article .yiwen,#article .yiwen *{background-image:none!important;text-decoration:none!important;border-bottom:0!important;}#article .yiwen{display:block!important;background:rgba(247,214,129,.42)!important;border-left:4px solid #c0392b!important;padding:8px 12px!important;margin:6px 0!important;border-radius:6px!important;color:inherit!important;}#article .yiwen[hidden]{display:none!important;}</style><style id="selToolRight">
-#selTool{position:fixed!important;left:auto!important;right:calc(6px + env(safe-area-inset-right))!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:7px!important;padding:7px!important;max-width:none!important;max-height:86vh!important;overflow:auto!important;z-index:2147483647!important}
-#selTool button{display:block!important;width:100%!important;min-width:76px!important;box-sizing:border-box!important;pointer-events:auto!important}
+#selTool{position:fixed!important;left:auto!important;right:calc(6px + env(safe-area-inset-right))!important;top:auto!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;transform:none!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:6px!important;padding:7px!important;width:196px!important;max-width:none!important;max-height:60vh!important;overflow:auto!important;z-index:2147483647!important}
+#selTool button{display:block!important;width:calc(50% - 3px)!important;min-width:0!important;box-sizing:border-box!important;pointer-events:auto!important;white-space:nowrap!important}
 </style><script id="selToolSticky">
 (function(){
 try{
@@ -4924,4 +4926,47 @@ try{
   snap();
 }catch(e){}
 })();
-</script></html>
+</script>﻿<script id="wenClipFix">
+(function(){
+  try{
+    window.__lastSelText='';
+    function syncSel(){
+      try{
+        var s=window.getSelection?window.getSelection():null;
+        if(s&&!s.isCollapsed){ var t=String(s).trim(); if(t) window.__lastSelText=t; }
+      }catch(e){}
+    }
+    document.addEventListener('selectionchange',syncSel);
+    document.addEventListener('pointerup',function(){ setTimeout(syncSel,30); },true);
+    document.addEventListener('touchend',function(){ setTimeout(syncSel,30); },true);
+    function toast(msg){
+      try{
+        var d=document.getElementById('wenClipToast');
+        if(!d){ d=document.createElement('div'); d.id='wenClipToast'; document.body.appendChild(d); }
+        d.textContent=msg;
+        d.style.cssText='position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;background:rgba(20,40,32,.96);color:#fff;border:1px solid #7bd0a8;border-radius:14px;padding:10px 16px;font:600 15px/1.3 -apple-system,"PingFang SC",sans-serif;box-shadow:0 8px 24px #0008;max-width:86vw;text-align:center';
+        d.style.display='block';
+        clearTimeout(window.__wenClipToastTimer);
+        window.__wenClipToastTimer=setTimeout(function(){ try{d.style.display='none';}catch(e){} },1800);
+      }catch(e){}
+    }
+    window.__wenToast=toast;
+    window.__collectSelection=function(fallback){
+      try{
+        var t='';
+        var s=window.getSelection?window.getSelection():null;
+        if(s&&!s.isCollapsed) t=String(s).trim();
+        if(!t) t=String(fallback||window.__lastSelText||'').trim();
+        if(!t){ toast('请先长按选中要收藏的字、词或句子'); return false; }
+        if(typeof window.__annAdd==='function') window.__annAdd(t);
+        else if(typeof window.__addClip==='function') window.__addClip(t);
+        else { toast('收藏功能未就绪，请刷新页面'); return false; }
+        toast('已收藏到「我的夹子」：'+t.slice(0,18)+(t.length>18?'…':''));
+        return true;
+      }catch(e){ toast('收藏失败：'+String(e&&e.message||e)); return false; }
+    };
+  }catch(e){}
+})();
+</script>
+
+</html>
