@@ -2895,7 +2895,7 @@ try{
     btn.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:308px;z-index:2147483600;border:2px solid #fff;border-radius:14px;padding:11px 15px;font:700 15px/1.25 -apple-system,"PingFang SC",sans-serif;background:#0b6b52;color:#fff;box-shadow:0 6px 20px #0007;touch-action:none;user-select:none;-webkit-user-select:none';
     btn.textContent='句子成分：'+(on?'开':'关');
     document.body.appendChild(btn);
-    if(!window.__posBtnGuard){window.__posBtnGuard=setInterval(function(){try{if(!document.getElementById('posBtn')){btn=null;ensureUI();}else if(!btn){btn=document.getElementById('posBtn');}}catch(e){}},1500);}
+    if(!window.__posBtnGuard){window.__posBtnGuard=setInterval(function(){try{if(!document.getElementById('posBtn')){btn=null;ensureUI();}else if(!btn){btn=document.getElementById('posBtn');}try{ensureRowBtn();}catch(er){}}catch(e){}},1500);}
     var drag=false,dx=0,dy=0,sx=0,sy=0;
     btn.addEventListener('pointerdown',function(e){
       drag=false;var p=e.touches&&e.touches[0]?e.touches[0]:e;sx=p.clientX;sy=p.clientY;
@@ -3041,6 +3041,7 @@ try{
   function clearAll(){
     [].slice.call(document.querySelectorAll('[data-posdone="1"]')).forEach(function(p){try{p.innerHTML=p.dataset.posorig||p.innerHTML;delete p.dataset.posdone;}catch(e){}});
     if(btn)btn.textContent='句子成分：关';
+    try{ensureRowBtn();}catch(er){}
     if(stat)stat.textContent='已关闭';
     if(legend)legend.style.display='none';
   }
@@ -3055,7 +3056,25 @@ try{
   // 保留原 HTML 以便关闭时恢复：每次 apply 前记录
   function snapshot(){var ps=[].slice.call(document.querySelectorAll('#app article p.en,#app p.en'));ps.forEach(function(p){if(!p.dataset.posdone)p.dataset.posorig=p.innerHTML;});}
   var origApply=apply; apply=function(){snapshot();return origApply();}; window.__enPosApply=apply;
+  function ensureRowBtn(){
+    try{
+      var b=document.getElementById('posRowBtn');
+      if(b){ b.textContent='句子成分：'+(on?'开':'关'); return; }
+      var sel=document.querySelector('#app select');
+      if(!sel) return;
+      var host=sel.closest('label,.setting,.tool,.row')||sel.parentElement;
+      if(host&&host.tagName==='LABEL')host=host.parentElement||host;
+      if(!host) return;
+      b=document.createElement('button');
+      b.id='posRowBtn'; b.type='button';
+      b.style.cssText='margin:8px 6px;border:2px solid #0b6b52;border-radius:10px;padding:8px 12px;background:#fff;color:#0b6b52;font:700 14px/1.2 -apple-system,"PingFang SC",sans-serif;';
+      b.textContent='句子成分：'+(on?'开':'关');
+      b.addEventListener('click',function(){ window.__enPosToggle(); });
+      host.appendChild(b);
+    }catch(e){}
+  }
   ensureUI();
+  try{ensureRowBtn();setTimeout(ensureRowBtn,1200);}catch(er){}
   if(on){setTimeout(function(){apply();},600);}
   var deb=null;
   try{new MutationObserver(function(){ if(!on)return; if(Date.now()-lastApply<900)return; clearTimeout(deb); deb=setTimeout(function(){apply();},450); }).observe(document.body,{childList:true,subtree:true});}catch(e){}
