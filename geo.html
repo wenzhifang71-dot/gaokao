@@ -1,0 +1,181 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>地理学习</title><style>
+:root{color-scheme:light;--bg:#f5f2ea;--paper:#fffdf7;--ink:#222a26;--muted:#5b665f;--line:#d9d6c8;--accent:#2b5d4a;--tint:#e9f0e8;--warm:#9c3f2b;--mark:#efe8d8;--chip:#eef3ee}
+html[data-theme=dark]{color-scheme:dark;--bg:#141a17;--paper:#1e2621;--ink:#eceee6;--muted:#b6c2b8;--line:#3c4a41;--accent:#9ed4b5;--tint:#27362d;--warm:#ffab96;--mark:#3a3729;--chip:#25322a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:var(--fs,17px)/1.72 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top)) 14px 8px}
+.brandrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;letter-spacing:.04em}
+.brand small{font-weight:500;font-size:12px;color:var(--muted);margin-left:6px}
+.sp{flex:1}
+button,.btn{border:1px solid var(--line);background:var(--paper);color:inherit;border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
+button:active{transform:scale(.98)}
+button.primary{background:var(--accent);color:#fff;border-color:transparent}
+button.on{background:var(--tint);border-color:var(--accent);font-weight:700}
+nav{display:flex;gap:7px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{white-space:nowrap;flex:none}
+main{max-width:1060px;margin:0 auto;padding:16px 14px 30px}
+h1{font-size:23px;margin:6px 0 4px;letter-spacing:.03em}
+h2{font-size:19px;margin:22px 0 8px}
+h3{font-size:17px;margin:16px 0 6px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.card h3{margin-top:2px}
+.card h3 .star{float:right;font-size:16px;border:0;background:none;padding:2px 4px}
+ul,ol{margin:6px 0 6px 1.2em;padding:0}
+li{margin:4px 0}
+.muted{color:var(--muted);font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--tint);color:var(--accent);margin-left:6px;vertical-align:1px}
+.pit{color:var(--warm)}
+.pit::before{content:"易错｜";font-weight:700}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:650}
+.kv{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:760px){.kv{grid-template-columns:1fr 1fr}}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.q .opt{display:block;margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.q .opt.sel{border-color:var(--accent);background:var(--tint)}
+.q .ans{display:none;margin-top:8px;font-weight:650}
+.q.reveal .ans{display:block}
+.searchbox{display:flex;gap:8px;margin:10px 0}
+.searchbox input{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--paper);color:inherit;font:inherit}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:4px 0}
+.chips button{flex:none;font-size:13px;padding:5px 9px}
+footer{max-width:1060px;margin:26px auto 0;padding:0 14px;color:var(--muted);font-size:12px;line-height:1.9}
+a{color:var(--accent);text-underline-offset:.2em}
+#toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,35,28,.95);color:#fff;border:1px solid #7bd0a8;border-radius:12px;padding:10px 16px;font-size:14px;z-index:9999;display:none;max-width:86vw;text-align:center}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
+</style></head><body><header><div class="brandrow"><div class="brand">地理 · 高考<small>基础班体系</small></div><div class="sp"></div><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"><button data-page="kb" class="on">知识体系</button><button data-page="quiz" class="">自测</button><button data-page="favs" class="">收藏夹</button><button data-page="settings" class="">设置</button><button data-page="favs">收藏夹</button><button data-page="quiz">自测</button><button data-page="settings">设置</button></nav></header><main id="main"></main><footer>内容依据《地理基础班讲义》与统编教材整理 · 单文件离线 · 数据只存本机 · 版本 20261212-20500</footer><div id="toast"></div><script type="application/json" id="app-data">{"id":"geo","title":"高考地理 · 基础班体系","subtitle":"自然地理 → 人文地理 → 区域地理 → 图表与模板；先把原理讲透，再用模板答题。","about":"内容以《地理基础班讲义》（岩石圈/大气/风/水/地貌/人文/区域等专题）为主线，结合统编教材整理；要点经人工校对，题目为自编。","pages":[{"id":"kb","title":"知识体系"},{"id":"quiz","title":"自测"},{"id":"favs","title":"收藏夹"},{"id":"settings","title":"设置"}],"sections":[{"id":"litho","title":"岩石圈与地表形态","tag":"自然地理","brief":"地球圈层、地震波、板块构造、内力作用与地质构造。","points":[["地球内部圈层","<b>地壳</b>（莫霍面以上）→<b>地幔</b>（莫霍面—古登堡面）→<b>地核</b>（古登堡面以下）。软流层位于上地幔上部；<b>岩石圈 = 地壳 + 上地幔顶部（软流层以上）</b>。"],["两个不连续面","<b>莫霍界面</b>：纵波、横波速度都明显增加；陆壳平均约 33 km，洋壳约 5–10 km（总平均约 17 km）。<b>古登堡界面</b>：约 2900 km，纵波速度骤降、<b>横波完全消失</b>，说明外核为液态。"],["地震波","纵波（P 波）速度快，可通过固体、液体、气体；横波（S 波）速度慢，<b>只能通过固体</b>。据此判断地球内部物质状态。"],["板块构造","岩石圈分为六大板块（亚欧、非洲、美洲、太平洋、印度洋、南极洲）。<b>消亡边界</b>：板块相向挤压→海沟、岛弧、褶皱山脉（如安第斯山、喜马拉雅山）；<b>生长边界</b>：板块张裂→海岭、裂谷（如东非大裂谷、大西洋中脊）。"],["内力作用","地壳运动（以水平运动为主）、岩浆活动、变质作用、地震。总趋势：使地表变得高低起伏（与外力\"削高填低\"相反）。"],["地质构造","<b>褶皱</b>：背斜（岩层向上拱起，中心老两翼新）、向斜（向下弯曲，中心新两翼老）；<b>断层</b>：岩层断裂并错位，上升岩块成山/高原（地垒），下降岩块成谷/盆地（地堑）。"],["地形倒置","背斜顶部受张力、岩性疏松，易被侵蚀成谷；向斜槽部受挤压、岩性坚硬，反而保留成山——\"背斜成谷、向斜成山\"。"],["岩石圈物质循环","岩浆岩（侵入岩如花岗岩、喷出岩如玄武岩）、沉积岩（有层理、常含化石）、变质岩（如大理岩、板岩）之间通过岩浆活动、外力作用、变质作用、重熔再生相互转化。"]],"pitfalls":["岩石圈≠地壳：岩石圈包括地壳和上地幔顶部，位于软流层之上。","莫霍面深度不是统一的 17 km：陆地平均约 33 km，海洋约 5–10 km，17 km 是总平均。","古登堡面横波消失，说明外核是液态；不能据此说整个地核是液态（内核为固态）。","背斜成谷、向斜成山是\"地形倒置\"，判断构造要看岩层新老关系，不能只看地形高低。"],"quiz":[["关于岩石圈的说法正确的是？",["岩石圈就是地壳","岩石圈包括地壳和上地幔顶部（软流层以上）","岩石圈位于软流层之下","岩石圈包括整个地幔"],1,"岩石圈=地壳+上地幔顶部，位于软流层之上。"],["地震波中横波（S 波）的特点是？",["速度比纵波快","能通过固体、液体、气体","只能在固体中传播","在莫霍面完全消失"],2,"横波速度慢、只能通过固体；在古登堡面消失，说明外核为液态。"],["背斜成谷的主要原因是？",["槽部受挤压岩性坚硬","顶部受张力，易被侵蚀","岩层断裂下陷","火山喷发破坏"],1,"背斜顶部受张力、岩石破碎，容易被外力侵蚀成谷。"]]},{"id":"atmos","title":"大气运动与天气气候","tag":"自然地理","brief":"受热过程、热力环流、气压带风带、季风、天气系统与气候判读。","points":[["大气受热过程","太阳短波辐射→地面吸收升温→地面长波辐射→大气吸收（CO₂、水汽）→<b>大气逆辐射</b>把热量还给地面（保温作用）。晴朗少云的夜晚大气逆辐射弱，气温低、昼夜温差大。"],["热力环流","地面冷热不均→空气垂直运动（热上升、冷下沉）→同一水平面产生气压差→空气由高压流向低压。近地面：热低压、冷高压；高空相反。"],["风的形成","<b>水平气压梯度力</b>是形成风的直接原因（垂直于等压线、由高压指向低压）；高空风受地转偏向力影响，最终与等压线平行；近地面风还受摩擦力，与等压线斜交。"],["三圈环流与气压带风带","低纬环流、中纬环流、高纬环流形成七个气压带、六个风带；由于太阳直射点移动，气压带风带<b>随季节南北移动</b>（北半球夏季北移、冬季南移）。"],["季风","<b>东亚季风</b>：海陆热力性质差异形成，冬季西北风、夏季东南风；<b>南亚季风</b>：气压带风带季节移动+海陆差异，夏季西南季风带来大量降水。"],["天气系统","冷锋：冷气团主动，过境时大风、降温、雨雪，雨区在<b>锋后</b>；暖锋：暖气团主动，连续性降水，雨区在<b>锋前</b>；准静止锋：江淮梅雨；气旋（低压）：辐合上升，阴雨；反气旋（高压）：下沉晴朗。"],["气候类型判读","<b>以温定带</b>（最冷月均温：>15℃ 热带，0–15℃ 亚热带/温带海洋，<0℃ 温带大陆/季风）→<b>以水定型</b>（年雨型、夏雨型、冬雨型、少雨型）。"],["气候与人类","影响农业类型与熟制、建筑（屋顶坡度、墙厚、窗户）、交通与聚落；气候变化需关注极端天气与防灾。"]],"pitfalls":["大气逆辐射在夜间起保温作用；\"太阳暖大地、大地暖大气、大气还大地\"顺序不能颠倒。","冷锋降水在锋后，暖锋降水在锋前；我国北方夏季暴雨多与冷锋有关。","地中海气候是\"雨热不同期\"（夏干冬雨），不要与亚热带季风气候混淆。","南半球风带方向与北半球相反，判读时先确定半球。"],"quiz":[["晴朗的夜晚气温往往较低，主要原因是？",["太阳辐射弱","大气逆辐射弱","地面辐射强","大气削弱作用强"],1,"晴朗少云时大气逆辐射弱，保温作用差。"],["我国北方夏季的暴雨天气主要与哪一天气系统有关？",["暖锋","冷锋","准静止锋","反气旋"],1,"冷锋过境常带来大风、降温与暴雨。"],["地中海气候的典型特征是？",["夏季高温多雨，冬季温和少雨","夏季炎热干燥，冬季温和多雨","全年高温多雨","全年温和湿润"],1,"地中海气候雨热不同期：夏干冬雨。"]]},{"id":"hydro","title":"水圈与水循环","tag":"自然地理","brief":"水循环环节、河流补给与水文特征、洋流分布与影响。","points":[["水循环类型","<b>海陆间循环</b>（最重要，使陆地水得到补充）、<b>陆上内循环</b>、<b>海上内循环</b>。主要环节：蒸发、水汽输送、降水、地表径流、下渗、地下径流、植物蒸腾。"],["河流补给类型","雨水补给（东部季风区，流量随降水变化）；季节性积雪融水（东北，<b>春汛</b>）；冰川融水（西北，夏季汛期，流量随气温变化）；湖泊/地下水补给（稳定）。"],["水文特征","流量、汛期（长短与季节）、含沙量、结冰期（有无、长短）、水位变化、流速（落差）。分析时结合气候、植被、地形、纬度。"],["水系特征","发源地、流向、支流数量与分布、流域面积、河道特征（曲直、宽窄）。"],["洋流分布规律","中低纬海区：北半球顺时针、南半球逆时针；北半球中高纬：逆时针。大陆东岸多暖流、西岸多寒流（中低纬）。"],["洋流影响","暖流增温增湿，寒流降温减湿；寒暖流交汇处与上升补偿流处形成大渔场（纽芬兰、北海、北海道、秘鲁渔场）；影响航海与污染物扩散。"],["水资源与人类","时空分布不均→跨流域调水、修水库；城市硬化路面减少下渗、增大径流，易内涝；节水与防治水污染。"]],"pitfalls":["河流含沙量大小取决于植被覆盖率、降水强度、土质等，不能只看流量。","凌汛形成条件：有结冰期 + 河流由低纬流向高纬（上游先解冻/下游后解冻）。","冰川融水补给为主的河流，汛期在夏季，流量随气温日变化明显。"],"quiz":[["我国东北地区河流春季出现汛期，主要补给方式是？",["冰川融水","季节性积雪融水","雨水","地下水"],1,"冬季积雪春季融化形成春汛。"],["寒流对沿岸气候的影响是？",["增温增湿","降温减湿","降温增湿","增温减湿"],1,"寒流使沿岸气温降低、湿度减小。"],["凌汛发生的必要条件之一是？",["河流由高纬流向低纬","河流有结冰期且由低纬流向高纬","全年无结冰期","河流流量季节变化小"],1,"有结冰期且由低纬流向高纬，下游封冻、上游先解冻易形成凌汛。"]]},{"id":"landform","title":"外力地貌与喀斯特","tag":"自然地理","brief":"流水、风力、冰川、海岸地貌与喀斯特地貌的成因和分布。","points":[["流水侵蚀地貌","上游：<b>V 形谷</b>（下切侵蚀）、瀑布；中下游：侧蚀形成曲流、牛轭湖；湿润山区水土流失。"],["流水堆积地貌","出山口：<b>冲积扇</b>；中下游：河漫滩、冲积平原；入海口：<b>三角洲</b>。"],["风力地貌","干旱区：风蚀蘑菇、雅丹（侵蚀）；沙丘、黄土高原（堆积）。沙丘迎风坡缓、背风坡陡。"],["冰川地貌","U 形谷、角峰、刃脊、冰碛丘陵、冰蚀湖；分布于高山和高纬地区。"],["海岸地貌","海蚀崖、海蚀柱（侵蚀）；沙滩、沙嘴、潟湖（堆积）。"],["喀斯特地貌","石灰岩地区经流水溶蚀形成：溶洞、石林、峰林、天坑；地表缺水、土层薄，易石漠化。"]],"pitfalls":["冲积扇位于河流出山口，三角洲位于入海口，位置不能混淆。","V 形谷是侵蚀地貌，槽形谷/河漫滩是堆积地貌。","喀斯特地区地表水缺乏但地下水丰富，农业与工程需防渗漏、防塌陷。"],"quiz":[["河流出山口处常见的堆积地貌是？",["三角洲","冲积扇","河漫滩","牛轭湖"],1,"出山口坡度骤减，泥沙堆积形成冲积扇。"],["雅丹地貌的主要成因是？",["流水溶蚀","风力侵蚀","冰川侵蚀","海浪侵蚀"],1,"雅丹是干旱区风蚀地貌。"]]},{"id":"natural","title":"自然环境的整体性与差异性","tag":"自然地理","brief":"地理环境整体性、地带性规律、雪线与土壤。","points":[["整体性","气候、地貌、水文、土壤、生物五大要素相互联系、相互制约；一个要素变化会引起其他要素甚至整体变化（如植被破坏→水土流失→河流含沙量增大）。"],["纬度地带性","以热量为基础，自然带沿纬度变化：热带雨林→热带草原→热带荒漠→亚热带常绿硬叶林/阔叶林→温带落叶阔叶林→亚寒带针叶林→苔原。"],["干湿度地带性","以水分为基础，从沿海向内陆：森林→草原→荒漠。"],["垂直地带性","随海拔升高水热变化，自然带垂直更替；<b>基带与当地水平自然带一致</b>；带谱多少与纬度、海拔、相对高度有关。"],["雪线","低纬雪线高、高纬低；阳坡雪线高（气温高）、阴坡低；迎风坡降水多、雪线低。"],["土壤","成土因素：气候、生物、地形、母质、时间；黑土肥沃、红壤酸性黏重；土壤保护（轮作、增施有机肥、防治污染）。"]],"pitfalls":["垂直带谱基带必须与当地水平自然带一致，不能凭想象。","雪线高低要同时考虑气温与降水：阳坡气温高雪线高，迎风坡降水多雪线低。","整体性题要写出\"要素变化→连锁反应\"的因果链，不能只列要素。"],"quiz":[["山地垂直自然带的基带通常与什么一致？",["山顶自然带","当地水平自然带","相邻山地自然带","雪线以下自然带"],1,"基带与当地水平方向自然带一致。"],["同一山地，迎风坡雪线通常比背风坡？",["高","低","相同","无法判断"],1,"迎风坡降水多，雪线偏低。"]]},{"id":"human","title":"人口·城市·产业·交通","tag":"人文地理","brief":"人口增长与迁移、城市功能区、农业工业区位、交通布局与可持续发展。","points":[["人口","自然增长=出生率−死亡率；机械增长=迁入−迁出。影响因素：经济、政策、社会文化、生态环境。人口问题：老龄化、性别比失衡、劳动力短缺。"],["人口迁移","推拉理论：迁出地推力（就业少、环境差）、迁入地拉力（就业多、收入高、公共服务好）；我国人口迁移以经济因素为主。"],["城市功能区","商业区（市中心、交通便利）、住宅区（面积最大）、工业区（城市外围、交通干线附近、下风向/河流下游）。"],["城市化","标志：城市人口比重上升；问题：交通拥堵、住房紧张、环境污染、热岛效应；对策：卫星城、公共交通、绿地系统。"],["农业区位","自然：气候、地形、土壤、水源；社会经济：市场、交通、政策、劳动力、技术。城郊园艺业主导区位是<b>市场与交通</b>。"],["工业区位","原料、市场、动力、劳动力、技术、交通、政策、环境。污染型工业布局：盛行风下风向、河流下游、远离居民区。"],["交通","方式选择看运量、速度、成本、距离；交通线区位受地形、地质、经济、技术影响；港口需水深、腹地广、交通便利。"],["可持续发展","生态农业、循环经济、清洁生产、绿色交通；区域发展要因地制宜、扬长避短。"]],"pitfalls":["农业主导区位不是固定模板：园艺业、乳畜业靠近市场；甘蔗/甜菜制糖靠近原料。","污染工业布局要同时考虑风向与河流流向，不能只写\"远离市中心\"。","城市化水平看城市人口比重，不是城市面积。"],"quiz":[["城市中面积最大的功能区通常是？",["商业区","住宅区","工业区","行政区"],1,"住宅区占地面积最大。"],["城郊园艺业（蔬菜花卉）的主导区位是？",["原料","市场与交通","动力","劳动力数量"],1,"产品易腐烂、需靠近市场且交通便利。"],["大气污染较重的工业应布局在？",["盛行风上风向","盛行风下风向","市中心","居民区内部"],1,"污染工业应位于盛行风下风向，减少对居民区影响。"]]},{"id":"region","title":"区域地理与中国分区","tag":"区域地理","brief":"中国三大自然区、主要地形区、世界主要区域与发展问题。","points":[["中国三大自然区","东部季风区（气候湿润、人口密集、农业发达）、西北干旱半干旱区（深居内陆、降水少、草原荒漠）、青藏高寒区（海拔高、气温低、冰川冻土）。"],["秦岭—淮河线","1 月 0℃ 等温线、800 mm 年等降水量线；南北气候、植被、水文、农业差异显著。"],["主要地形区","四大高原：青藏、内蒙古、黄土、云贵；四大盆地：塔里木、准噶尔、柴达木、四川；三大平原：东北、华北、长江中下游；丘陵：辽东、山东、东南。"],["世界主要区域","东亚、东南亚、南亚、中亚、西亚、欧洲、非洲、北美、拉丁美洲、大洋洲；关注位置、地形、气候、资源、经济特征。"],["区域发展问题","资源枯竭型城市转型（发展替代产业、治理环境）；产业转移（成本、市场、政策）；区域一体化（长三角、粤港澳）。"],["区域认知方法","位置与范围→自然与人文特征→区域差异→区际联系→发展方向。"]],"pitfalls":["西北干旱的主因是深居内陆、山岭阻隔，不是\"纬度低\"。","青藏高寒区的主因是海拔高，不是纬度。","区域比较题要按\"自然—人文—发展\"分层作答，避免只罗列。"],"quiz":[["我国 1 月 0℃ 等温线大致经过？",["长江","秦岭—淮河","黄河","南岭"],1,"秦岭—淮河线与 1 月 0℃ 等温线、800mm 等降水量线大致一致。"],["西北地区气候干旱的主要原因是？",["纬度低","深居内陆、山岭阻隔","海拔高","洋流影响"],1,"距海远、水汽难达。"]]},{"id":"charts","title":"图表判读与答题模板","tag":"技能","brief":"等高线/等温线/等压线与统计图表判读步骤；气候、水文、农业、工业、地貌等答题模板。","points":[["等值线判读四步","读数值（大小与递变方向）→看疏密（密集变化大）→判走向（与影响因素联系）→找极值/闭合区（山顶、盆地、高压中心）。"],["等高线应用","密集=坡陡；弯曲处\"凸高为谷、凸低为脊\"；选线：公路沿等高线、水库选峡谷；选点：宿营避开河谷与陡坡。"],["等温线判读","等温线弯曲方向判寒暖流与地形：暖流经过海区等温线向高纬凸，寒流向低纬凸；山地等温线闭合、中心低。"],["统计图表","读坐标轴与单位→看整体趋势→比不同类别差异→算比率/变化量→结合地理原理归因。"],["设问拆解","描述类：先总后分、按要素；成因类：自然+人为；评价类：有利+不利；措施类：工程+生物+管理。"]],"templates":[["气候成因","纬度位置（热量）+ 海陆位置（水分）+ 大气环流（气压带风带/季风）+ 地形（迎风/背风、海拔）+ 洋流（寒/暖）。"],["河流水文特征","流量（大小、季节变化）+ 汛期（时间、长短）+ 含沙量 + 结冰期（有无、长短）+ 水位变化 + 流速。"],["农业区位","自然（气候、地形、土壤、水源）+ 社会经济（市场、交通、政策、劳动力、技术、种植历史）。"],["工业区位","原料、市场、动力、劳动力、技术、交通、政策、环境（污染工业选址）。"],["地貌成因","内力（地壳运动、岩浆活动）+ 外力（流水/风力/冰川/海浪的侵蚀或堆积）+ 岩性 + 时间。"],["区域差异比较","位置与范围→自然条件（地形、气候、水文、资源）→人文条件（人口、城市、产业、交通）→发展差异与方向。"],["自然灾害成因","致灾因子（强度、频率）+ 孕灾环境（地形、气候、水系）+ 承灾体（人口、财产、防灾能力）。"]],"pitfalls":["描述题不要只写结论，要写\"依据+特征\"；成因题要区分自然原因与人为原因。","等值线\"凸高为谷、凸低为脊\"指等高线；等温线、等压线弯曲的判读要用各自原理。"],"quiz":[["等高线密集处表示？",["坡度平缓","坡度陡","是山谷","是山顶"],1,"等高线越密集，单位水平距离高差越大，坡度越陡。"],["关于\"凸高为谷，凸低为脊\"，下列说法正确的是？",["等高线向高处凸出为山谷","等高线向低处凸出为山谷","等高线闭合一定是山顶","等高线越稀疏坡越陡"],0,"等高线向高处（数值大）凸出，中间低，为山谷。"]]}]}</script><script>
+(function(){
+  var DATA=JSON.parse(document.getElementById('app-data').textContent);
+  var KEY='gaokao-'+DATA.id+'-v1';
+  var st={theme:'light',size:17,favs:[],quiz:{},page:DATA.pages[0].id};
+  try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); if(o&&typeof o==='object') st=Object.assign(st,o);}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function toast(m){var d=document.getElementById('toast'); d.textContent=m; d.style.display='block'; clearTimeout(d._t); d._t=setTimeout(function(){d.style.display='none';},2000);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function applyTheme(){document.documentElement.setAttribute('data-theme',st.theme); document.documentElement.style.setProperty('--fs',st.size+'px');}
+  function favKey(sec,idx){return sec+'#'+idx;}
+  function isFav(sec,idx){return st.favs.indexOf(favKey(sec,idx))>=0;}
+  function toggleFav(sec,idx,title){var k=favKey(sec,idx); var p=st.favs.indexOf(k); if(p>=0){st.favs.splice(p,1);toast('已取消收藏');}else{st.favs.push(k);toast('已收藏：'+(title||''));} save(); render();}
+  var main=document.getElementById('main'), nav=document.getElementById('nav');
+  var search='', curSection=null;
+  function page(id){for(var i=0;i<DATA.pages.length;i++){if(DATA.pages[i].id===id)return DATA.pages[i];}return DATA.pages[0];}
+  function renderNav(){
+    nav.innerHTML=DATA.pages.map(function(p){return '<button data-page="'+p.id+'" class="'+(st.page===p.id?'on':'')+'">'+esc(p.title)+'</button>';}).join('');
+    nav.querySelectorAll('button').forEach(function(b){b.onclick=function(){st.page=b.getAttribute('data-page');curSection=null;save();render();window.scrollTo(0,0);};});
+  }
+  function sectionById(id){for(var i=0;i<DATA.sections.length;i++){if(DATA.sections[i].id===id)return DATA.sections[i];}return null;}
+  function listSections(){
+    var out=DATA.sections.filter(function(s){ if(!search)return true; var blob=(s.title+' '+s.brief+' '+s.points.map(function(p){return p[0]+p[1];}).join(' ')).toLowerCase(); return blob.indexOf(search.toLowerCase())>=0;});
+    return out;
+  }
+  function renderSections(){
+    var list=listSections(); if(!list.length){main.innerHTML='<p class="muted">没有匹配的内容。</p>';return;}
+    if(curSection){renderSection(sectionById(curSection));return;}
+    var html='<h1>'+esc(DATA.title)+'</h1><p class="muted">'+esc(DATA.subtitle)+'</p>';
+    html+='<div class="searchbox"><input id="search" type="search" placeholder="搜索知识点、关键词…" value="'+esc(search)+'"></div>';
+    html+='<div class="kv">'+list.map(function(s){
+      var n=DATA.sections.indexOf(s)+1;
+      return '<div class="card"><h3>'+n+'. '+esc(s.title)+'<span class="tag">'+esc(s.tag||'')+'</span></h3><p class="muted">'+esc(s.brief)+'</p><p><button class="primary" data-open="'+s.id+'">阅读本节</button> <button data-quizsec="'+s.id+'">本节自测</button></p></div>';
+    }).join('')+'</div>';
+    main.innerHTML=html;
+    var inp=document.getElementById('search'); if(inp){inp.oninput=function(){search=inp.value; renderSections(); var i2=document.getElementById('search'); if(i2){i2.focus(); i2.setSelectionRange(i2.value.length,i2.value.length);} }; }
+    main.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){curSection=b.getAttribute('data-open');render();window.scrollTo(0,0);};});
+    main.querySelectorAll('[data-quizsec]').forEach(function(b){b.onclick=function(){startQuiz(b.getAttribute('data-quizsec'));};});
+  }
+  function renderSection(s){
+    if(!s){renderSections();return;}
+    var html='<p><button data-back="1">← 返回目录</button></p><h1>'+esc(s.title)+'<span class="tag">'+esc(s.tag||'')+'</span></h1><p class="muted">'+esc(s.brief)+'</p>';
+    html+='<h2>必背要点</h2>';
+    s.points.forEach(function(p,i){
+      var star=isFav(s.id,i)?'★':'☆';
+      html+='<div class="card"><h3>'+esc(p[0])+'<button class="star" data-fav="'+s.id+'#'+i+'" data-title="'+esc(p[0])+'" aria-label="收藏">'+star+'</button></h3><div>'+p[1]+'</div></div>';
+    });
+    if(s.pitfalls&&s.pitfalls.length){ html+='<h2>易错辨析</h2>'; s.pitfalls.forEach(function(t){html+='<p class="pit">'+t+'</p>';}); }
+    if(s.templates&&s.templates.length){ html+='<h2>答题模板</h2>'; s.templates.forEach(function(t){html+='<div class="card"><strong>'+esc(t[0])+'</strong><div>'+t[1]+'</div></div>';}); }
+    if(s.quiz&&s.quiz.length){ html+='<p><button class="primary" data-quizsec="'+s.id+'">做本节自测（'+s.quiz.length+' 题）</button></p>'; }
+    main.innerHTML=html;
+    main.querySelector('[data-back]').onclick=function(){curSection=null;render();};
+    main.querySelectorAll('[data-fav]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-fav').split('#');toggleFav(k[0],Number(k[1]),b.getAttribute('data-title'));};});
+    main.querySelectorAll('[data-quizsec]').forEach(function(b){b.onclick=function(){startQuiz(b.getAttribute('data-quizsec'));};});
+  }
+  function allQuiz(secId){
+    var out=[]; DATA.sections.forEach(function(s){ if(secId&&s.id!==secId)return; (s.quiz||[]).forEach(function(q){out.push({sec:s.id,secTitle:s.title,q:q});}); });
+    return out;
+  }
+  function startQuiz(secId){
+    var qs=allQuiz(secId); if(!qs.length){toast('本节暂无自测题');return;}
+    st.page='quiz'; save(); renderQuiz(qs,secId);
+  }
+  function renderQuiz(qs,secId){
+    var html='<h1>自测'+(secId?' · '+esc((sectionById(secId)||{}).title||''):'')+'</h1><p class="muted">选好后点提交，立即判分并给解析。可重做。</p>';
+    qs.forEach(function(item,qi){
+      var q=item.q; html+='<div class="q" id="q'+qi+'"><div><strong>'+(qi+1)+'. </strong>'+esc(q[0])+'</div>';
+      q[1].forEach(function(opt,oi){ html+='<label class="opt"><input type="radio" name="q'+qi+'" value="'+oi+'"> '+esc(opt)+'</label>'; });
+      html+='<div class="ans">正确答案：'+esc(q[1][q[2]])+'　解析：'+esc(q[3]||'')+'</div></div>';
+    });
+    html+='<p><button class="primary" id="submitQuiz">提交并看答案</button> <button id="resetQuiz">重做</button></p><div id="quizResult" class="muted"></div>';
+    main.innerHTML=html;
+    document.getElementById('submitQuiz').onclick=function(){
+      var correct=0,total=qs.length;
+      qs.forEach(function(item,qi){
+        var sel=main.querySelector('input[name="q'+qi+'"]:checked');
+        var box=document.getElementById('q'+qi); box.classList.add('reveal');
+        if(sel&&Number(sel.value)===item.q[2]){correct++; sel.parentElement.style.borderColor='#2b7a4b';}
+        else if(sel){sel.parentElement.style.borderColor='#a33';}
+      });
+      var score=Math.round(correct/total*100);
+      document.getElementById('quizResult').innerHTML='得分：<b>'+correct+' / '+total+'</b>（'+score+' 分）'+(correct===total?'　全对！':'　错题请对照解析回看知识点。');
+      st.quiz[secId||'all']={correct:correct,total:total,at:Date.now()}; save();
+    };
+    document.getElementById('resetQuiz').onclick=function(){renderQuiz(qs,secId);};
+  }
+  function renderFavs(){
+    var items=[];
+    DATA.sections.forEach(function(s){ (s.points||[]).forEach(function(p,i){ if(isFav(s.id,i)) items.push([s,p,i]); }); });
+    var html='<h1>收藏夹</h1>';
+    if(!items.length){html+='<p class="muted">还没有收藏。阅读时点标题右侧 ☆ 即可收藏要点。</p>';}
+    else{ html+='<p class="muted">共 '+items.length+' 条，存本机浏览器；可导出备份。</p>'; items.forEach(function(t){var s=t[0],p=t[1],i=t[2];
+      html+='<div class="card"><h3>'+esc(p[0])+'<button class="star" data-unfav="'+s.id+'#'+i+'">★</button></h3><div class="muted">'+esc(s.title)+'</div><div>'+p[1]+'</div></div>';
+    }); html+='<p><button id="exportFav">导出收藏（TXT）</button></p>'; }
+    main.innerHTML=html;
+    main.querySelectorAll('[data-unfav]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-unfav').split('#');toggleFav(k[0],Number(k[1]),'');};});
+    var ex=document.getElementById('exportFav'); if(ex){ex.onclick=function(){
+      var lines=items.map(function(t){return t[1][0]+'\t'+String(t[1][1]).replace(/<[^>]+>/g,'');});
+      var blob=new Blob([DATA.title+' 收藏要点\n'+lines.join('\n')+'\n'],{type:'text/plain;charset=utf-8'});
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=DATA.id+'-收藏.txt'; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
+    };}
+  }
+  function renderSettings(){
+    var html='<h1>设置与备份</h1>'
+      +'<div class="card"><h3>外观</h3><p><button id="themeBtn">'+(st.theme==='dark'?'☀ 切到浅色':'☾ 切到深色')+'</button>　字号 <button id="fsMinus">A-</button> <button id="fsReset">A</button> <button id="fsPlus">A+</button></p></div>'
+      +'<div class="card"><h3>数据备份</h3><p class="muted">收藏、自测记录存在本机浏览器。换设备/清缓存前可导出。</p>'
+      +'<p><button id="backupBtn">导出全部数据（JSON）</button></p>'
+      +'<p><textarea id="importArea" rows="4" style="width:100%" placeholder="粘贴之前导出的 JSON 到这里"></textarea></p>'
+      +'<p><button id="importBtn">导入恢复</button> <button id="clearBtn">清空本 app 数据</button></p></div>'
+      +'<div class="card"><h3>关于</h3><p class="muted">'+esc(DATA.about||'')+'</p><p class="muted">单文件离线可用 · 零外部链接 · 数据只存本机</p></div>';
+    main.innerHTML=html;
+    document.getElementById('themeBtn').onclick=function(){st.theme=st.theme==='dark'?'light':'dark';save();applyTheme();renderSettings();};
+    document.getElementById('fsMinus').onclick=function(){st.size=Math.max(14,st.size-1);save();applyTheme();};
+    document.getElementById('fsPlus').onclick=function(){st.size=Math.min(26,st.size+1);save();applyTheme();};
+    document.getElementById('fsReset').onclick=function(){st.size=17;save();applyTheme();};
+    document.getElementById('backupBtn').onclick=function(){var blob=new Blob([JSON.stringify(st)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=DATA.id+'-backup.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);};
+    document.getElementById('importBtn').onclick=function(){try{var o=JSON.parse(document.getElementById('importArea').value);Object.assign(st,o);save();applyTheme();toast('已恢复');render();}catch(e){toast('JSON 格式不对');}};
+    document.getElementById('clearBtn').onclick=function(){if(confirm('确定清空本 app 的收藏与记录？')){try{localStorage.removeItem(KEY);}catch(e){} location.reload();}};
+  }
+  function render(){
+    applyTheme(); renderNav();
+    if(st.page==='favs'){renderFavs();return;}
+    if(st.page==='settings'){renderSettings();return;}
+    if(st.page==='quiz'){startQuiz(null);return;}
+    if(st.page==='kb'){renderSections();return;}
+    var pg=page(st.page);
+    if(pg&&pg.kind==='custom'&&typeof window['render_'+pg.id]==='function'){window['render_'+pg.id]();return;}
+    renderSections();
+  }
+  window.__app={st:st,save:save,render:render,toast:toast,esc:esc};
+  render();
+})();
+</script></body></html>

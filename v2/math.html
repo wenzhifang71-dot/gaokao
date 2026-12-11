@@ -1,0 +1,181 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>数学学习</title><style>
+:root{color-scheme:light;--bg:#f5f2ea;--paper:#fffdf7;--ink:#222a26;--muted:#5b665f;--line:#d9d6c8;--accent:#2b5d4a;--tint:#e9f0e8;--warm:#9c3f2b;--mark:#efe8d8;--chip:#eef3ee}
+html[data-theme=dark]{color-scheme:dark;--bg:#141a17;--paper:#1e2621;--ink:#eceee6;--muted:#b6c2b8;--line:#3c4a41;--accent:#9ed4b5;--tint:#27362d;--warm:#ffab96;--mark:#3a3729;--chip:#25322a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:var(--fs,17px)/1.72 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top)) 14px 8px}
+.brandrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;letter-spacing:.04em}
+.brand small{font-weight:500;font-size:12px;color:var(--muted);margin-left:6px}
+.sp{flex:1}
+button,.btn{border:1px solid var(--line);background:var(--paper);color:inherit;border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
+button:active{transform:scale(.98)}
+button.primary{background:var(--accent);color:#fff;border-color:transparent}
+button.on{background:var(--tint);border-color:var(--accent);font-weight:700}
+nav{display:flex;gap:7px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{white-space:nowrap;flex:none}
+main{max-width:1060px;margin:0 auto;padding:16px 14px 30px}
+h1{font-size:23px;margin:6px 0 4px;letter-spacing:.03em}
+h2{font-size:19px;margin:22px 0 8px}
+h3{font-size:17px;margin:16px 0 6px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.card h3{margin-top:2px}
+.card h3 .star{float:right;font-size:16px;border:0;background:none;padding:2px 4px}
+ul,ol{margin:6px 0 6px 1.2em;padding:0}
+li{margin:4px 0}
+.muted{color:var(--muted);font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--tint);color:var(--accent);margin-left:6px;vertical-align:1px}
+.pit{color:var(--warm)}
+.pit::before{content:"易错｜";font-weight:700}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:650}
+.kv{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:760px){.kv{grid-template-columns:1fr 1fr}}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.q .opt{display:block;margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.q .opt.sel{border-color:var(--accent);background:var(--tint)}
+.q .ans{display:none;margin-top:8px;font-weight:650}
+.q.reveal .ans{display:block}
+.searchbox{display:flex;gap:8px;margin:10px 0}
+.searchbox input{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--paper);color:inherit;font:inherit}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:4px 0}
+.chips button{flex:none;font-size:13px;padding:5px 9px}
+footer{max-width:1060px;margin:26px auto 0;padding:0 14px;color:var(--muted);font-size:12px;line-height:1.9}
+a{color:var(--accent);text-underline-offset:.2em}
+#toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,35,28,.95);color:#fff;border:1px solid #7bd0a8;border-radius:12px;padding:10px 16px;font-size:14px;z-index:9999;display:none;max-width:86vw;text-align:center}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
+</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"><button data-page="kb" class="on">知识体系</button><button data-page="quiz" class="">自测</button><button data-page="favs" class="">收藏夹</button><button data-page="settings" class="">设置</button><button data-page="favs">收藏夹</button><button data-page="quiz">自测</button><button data-page="settings">设置</button></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261212-20500</footer><div id="toast"></div><script type="application/json" id="app-data">{"id":"math","title":"高考数学 · 知识体系","subtitle":"函数导数 → 三角 → 数列 → 立几 → 解几 → 概率统计 → 向量 → 不等式；配公式速查、易错与自测。","about":"按高考数学主干知识整理：定义、定理、常用结论、典型解法、易错点与自编练习；内容经人工校对，解题步骤给思路而不只给答案。","pages":[{"id":"kb","title":"知识体系"},{"id":"quiz","title":"自测"},{"id":"favs","title":"收藏夹"},{"id":"settings","title":"设置"}],"sections":[{"id":"func","title":"函数与导数","tag":"核心","brief":"定义域、单调性、奇偶性、周期性、零点、导数与极值最值、切线。","points":[["函数三要素","定义域优先：分母≠0、偶次根号下≥0、对数真数>0、tan 的定义域。求值域常用：单调性、基本不等式、判别式、换元、图像。"],["单调性","定义法：设 x₁<x₂ 比较 f(x₁)、f(x₂)；导数法：f′(x)>0 增、f′(x)<0 减；复合函数\"同增异减\"。"],["奇偶性与周期性","奇函数：f(−x)=−f(x)，图像关于原点对称，若在 x=0 有定义则 f(0)=0；偶函数：f(−x)=f(x)，图像关于 y 轴对称。周期：f(x+T)=f(x)，常见由对称性推出。"],["二次函数","<span class=\"formula\">y=ax²+bx+c（a≠0）</span>，顶点 <span class=\"formula\">(−b/2a, (4ac−b²)/4a)</span>；区间最值看对称轴与区间的位置关系（轴动区间定、轴定区间动）。"],["指数与对数","<span class=\"formula\">a^m·a^n=a^(m+n)</span>，<span class=\"formula\">log_a(MN)=log_aM+log_aN</span>，<span class=\"formula\">log_a M^n=n·log_aM</span>；换底公式 <span class=\"formula\">log_a b=log_c b/log_c a</span>。"],["导数公式","<span class=\"formula\">(xⁿ)′=n·x^(n−1)</span>，<span class=\"formula\">(eˣ)′=eˣ</span>，<span class=\"formula\">(ln x)′=1/x</span>，<span class=\"formula\">(sin x)′=cos x</span>，<span class=\"formula\">(cos x)′=−sin x</span>。"],["导数应用","切线斜率 k=f′(x₀)；单调区间由 f′ 符号定；极值点处 f′=0 且左右异号；闭区间最值比较端点与极值。"],["零点与方程","零点存在定理：f 在 [a,b] 连续且 f(a)·f(b)<0，则 (a,b) 内有零点；零点个数可转化为两函数图像交点。"]],"pitfalls":["求单调区间必须先写定义域；单调区间不能用\"∪\"连接。","f′(x₀)=0 只是极值的必要条件，还要判断左右两侧导数符号。","含参二次函数最值要分类讨论对称轴与区间的位置关系。","切线问题区分\"在点 P 处\"与\"过点 P\"的切线。"],"quiz":[["函数 f(x)=x³−3x 的单调递增区间是？",["(−∞,−1)","(−1,1)","(1,+∞)","(−∞,−1)和(1,+∞)"],3,"f′(x)=3x²−3>0 得 x<−1 或 x>1。"],["若 f(x) 为奇函数且在 x=0 处有定义，则 f(0)=？",["0","1","−1","不确定"],0,"奇函数 f(0)=−f(0)，故 f(0)=0。"],["曲线 y=x² 在点 (1,1) 处的切线斜率是？",["1","2","3","0"],1,"y′=2x，x=1 时斜率 2。"]]},{"id":"trig","title":"三角函数与解三角形","tag":"核心","brief":"诱导公式、图像性质、恒等变换、正弦定理与余弦定理。","points":[["任意角与弧度","<span class=\"formula\">180°=π rad</span>，弧长 <span class=\"formula\">l=αr</span>，扇形面积 <span class=\"formula\">S=½lr=½αr²</span>（α 为弧度）。"],["同角关系","<span class=\"formula\">sin²α+cos²α=1</span>，<span class=\"formula\">tan α=sin α/cos α</span>。"],["诱导公式","\"奇变偶不变，符号看象限\"：把角化为 kπ/2±α 形式再判断。"],["和差与二倍角","<span class=\"formula\">sin(α±β)=sinαcosβ±cosαsinβ</span>，<span class=\"formula\">cos(α±β)=cosαcosβ∓sinαsinβ</span>；<span class=\"formula\">sin2α=2sinαcosα</span>，<span class=\"formula\">cos2α=cos²α−sin²α=2cos²α−1=1−2sin²α</span>。"],["图像性质","<span class=\"formula\">y=Asin(ωx+φ)+b</span>：振幅 A、周期 T=2π/|ω|、初相 φ；平移\"左加右减\"、伸缩按 ω 的倒数。"],["解三角形","<span class=\"formula\">a/sinA=b/sinB=c/sinC=2R</span>；<span class=\"formula\">a²=b²+c²−2bc·cosA</span>；面积 <span class=\"formula\">S=½bc·sinA</span>。"],["常见技巧","化一：<span class=\"formula\">asinx+bcosx=√(a²+b²)sin(x+φ)</span>；知两边及夹角用余弦定理；知两角一边用正弦定理；多解情况要检验。"]],"pitfalls":["正弦定理求角可能有两解（SSA 情况），必须检验内角和与边角对应。","图像平移变换要先把 x 的系数提出，如 y=sin(2x+π/3) 的平移量是 π/6 不是 π/3。","三角函数单调区间要结合周期写全，如 [−π/2+2kπ, π/2+2kπ]。"],"quiz":[["在 △ABC 中，a=3，b=4，C=60°，则 c²=？",["13","25","37","7"],0,"c²=9+16−2·3·4·cos60°=25−12=13。"],["函数 y=sin(2x) 的最小正周期是？",["π/2","π","2π","4π"],1,"T=2π/|ω|=2π/2=π。"],["sin75° 可化为？",["(√6+√2)/4","(√6−√2)/4","(√3+1)/2","(√3−1)/2"],0,"sin75°=sin(45°+30°)=√2/2·√3/2+√2/2·1/2=(√6+√2)/4。"]]},{"id":"seq","title":"数列","tag":"核心","brief":"等差等比数列通项与求和、递推转化、求和方法。","points":[["等差数列","通项 <span class=\"formula\">aₙ=a₁+(n−1)d</span>；前 n 项和 <span class=\"formula\">Sₙ=n(a₁+aₙ)/2=na₁+n(n−1)d/2</span>；中项性质 2aₙ=aₙ₋₁+aₙ₊₁。"],["等比数列","通项 <span class=\"formula\">aₙ=a₁qⁿ⁻¹</span>；求和 <span class=\"formula\">Sₙ=a₁(1−qⁿ)/(1−q)（q≠1）</span>；中项性质 aₙ²=aₙ₋₁·aₙ₊₁（同号）。"],["判定方法","定义法：aₙ₊₁−aₙ=d 或 aₙ₊₁/aₙ=q（q≠0 且为常数）；也可用通项/Sₙ 的一次、指数结构判断。"],["aₙ 与 Sₙ","<span class=\"formula\">aₙ=S₁（n=1）；aₙ=Sₙ−Sₙ₋₁（n≥2）</span>；求出后要检验 n=1 是否合并。"],["常见递推","累加法：aₙ₊₁−aₙ=f(n)；累乘法：aₙ₊₁/aₙ=f(n)；构造法：aₙ₊₁=paₙ+q 化为等比（q/(p−1) 平移）。"],["求和方法","公式法、分组求和、裂项相消（如 1/[n(n+1)]=1/n−1/(n+1)）、错位相减（等差×等比）、倒序相加。"]],"pitfalls":["等比数列求和必须讨论 q=1 与 q≠1 两种情况。","用 aₙ=Sₙ−Sₙ₋₁ 时 n≥2，最后要单独验证 n=1。","裂项相消注意系数与剩余项，如 1/[(2n−1)(2n+1)]=½[1/(2n−1)−1/(2n+1)]。"],"quiz":[["等差数列中 a₁=2，d=3，则 a₁₀=？",["29","30","27","32"],0,"a₁₀=2+9×3=29。"],["等比数列 a₁=1，q=2，S₅=？",["31","32","30","63"],0,"S₅=(1−2⁵)/(1−2)=31。"],["数列 aₙ=1/[n(n+1)] 的前 n 项和 Sₙ=？",["n/(n+1)","(n+1)/n","1−1/n","n²"],0,"裂项得 1−1/(n+1)=n/(n+1)。"]]},{"id":"solid","title":"立体几何","tag":"核心","brief":"平行垂直判定、空间角、体积表面积、外接球。","points":[["平行判定","线面平行：平面外一条直线与平面内一条直线平行；面面平行：一个平面内两条相交直线都平行于另一平面。"],["垂直判定","线面垂直：直线垂直于平面内两条相交直线；面面垂直：一个平面过另一个平面的一条垂线。"],["空间角","异面直线所成角（平移法，范围 (0°,90°]）；线面角（线与其在面内射影的夹角，范围 [0°,90°]）；二面角（找棱的垂线，范围 [0°,180°]）。"],["向量法","建系求法向量：线面角 sinθ=|cos⟨a,n⟩|；二面角先判断锐钝再取 cos；异面直线角用 |cos⟨a,b⟩|。"],["体积与表面积","柱体 V=Sh；锥体 V=Sh/3；台体 V=h(S₁+S₂+√(S₁S₂))/3；球 V=4πR³/3，S=4πR²。"],["外接球","常见模型：长方体（体对角线为直径）、正四面体、直棱柱（球心在上下底面外心连线中点）；找球心到各顶点距离相等。"]],"pitfalls":["线面角用向量求时是 sinθ=|cos⟨a,n⟩|，不是 cosθ。","二面角用向量求出 cos 后，要根据图形判断是锐角还是钝角。","证明平行/垂直时不能\"看图说话\"，要写清定理条件。"],"quiz":[["正方体棱长为 1，其体对角线长为？",["√2","√3","2","3"],1,"体对角线 √(1²+1²+1²)=√3。"],["球的半径为 2，其表面积为？",["4π","8π","16π","32π"],2,"S=4πR²=16π。"],["锥体体积公式为？",["Sh","Sh/2","Sh/3","2Sh/3"],2,"锥体体积 V=Sh/3。"]]},{"id":"analytic","title":"解析几何","tag":"核心","brief":"直线与圆、椭圆双曲线抛物线、弦长与定点定值。","points":[["直线","斜率 <span class=\"formula\">k=(y₂−y₁)/(x₂−x₁)</span>；点斜式 y−y₀=k(x−x₀)；一般式 Ax+By+C=0，距离 <span class=\"formula\">d=|Ax₀+By₀+C|/√(A²+B²)</span>。"],["圆","标准方程 <span class=\"formula\">(x−a)²+(y−b)²=r²</span>；一般方程 x²+y²+Dx+Ey+F=0（D²+E²−4F>0）；直线与圆位置看圆心到直线距离与 r。"],["椭圆","<span class=\"formula\">x²/a²+y²/b²=1（a>b>0）</span>，c²=a²−b²，离心率 <span class=\"formula\">e=c/a∈(0,1)</span>；焦点在长轴上。"],["双曲线","<span class=\"formula\">x²/a²−y²/b²=1</span>，c²=a²+b²，e=c/a>1；渐近线 <span class=\"formula\">y=±(b/a)x</span>。"],["抛物线","<span class=\"formula\">y²=2px（p>0）</span>，焦点 (p/2,0)，准线 x=−p/2；定义：到焦点与准线距离相等。"],["弦长与韦达","联立直线与圆锥曲线，用 <span class=\"formula\">|AB|=√(1+k²)·√[(x₁+x₂)²−4x₁x₂]</span>；中点、斜率关系用点差法。"],["定点定值","设参、联立、用韦达表示条件，消参得定值；注意斜率不存在的情况单独讨论。"]],"pitfalls":["椭圆 a²=b²+c²，双曲线 c²=a²+b²，两者关系不同，别记混。","联立方程后要考虑判别式 Δ>0（保证有两个交点）。","设直线方程时别漏\"斜率不存在\"（垂直于 x 轴）的情况。"],"quiz":[["椭圆 x²/25+y²/9=1 的离心率是？",["3/5","4/5","5/3","9/25"],1,"c²=25−9=16，c=4，e=c/a=4/5。"],["双曲线 x²/9−y²/16=1 的渐近线方程是？",["y=±(3/4)x","y=±(4/3)x","y=±(9/16)x","y=±(16/9)x"],1,"渐近线 y=±(b/a)x=±(4/3)x。"],["抛物线 y²=8x 的焦点坐标是？",["(2,0)","(4,0)","(0,2)","(0,4)"],0,"2p=8，p=4，焦点 (p/2,0)=(2,0)。"]]},{"id":"prob","title":"概率与统计","tag":"核心","brief":"古典概型、条件概率、分布列期望、抽样与统计图表。","points":[["计数原理","分类加法、分步乘法；排列 <span class=\"formula\">A(n,m)=n!/(n−m)!</span>；组合 <span class=\"formula\">C(n,m)=n!/[m!(n−m)!]</span>；二项式定理。"],["古典概型","<span class=\"formula\">P(A)=A 包含的基本事件数/总基本事件数</span>（等可能）；几何概型看长度/面积/体积比。"],["互斥与独立","互斥：P(A∪B)=P(A)+P(B)；独立：P(AB)=P(A)P(B)；对立事件 P(A̅)=1−P(A)。"],["条件概率","<span class=\"formula\">P(B|A)=P(AB)/P(A)</span>；全概率与贝叶斯公式（了解结构）。"],["随机变量","分布列满足 pᵢ≥0、Σpᵢ=1；期望 <span class=\"formula\">E(X)=Σxᵢpᵢ</span>；方差 <span class=\"formula\">D(X)=Σ(xᵢ−E(X))²pᵢ</span>；二项分布 E=np，D=np(1−p)。"],["统计","抽样：简单随机、分层、系统；用样本估计总体；频率分布直方图（面积=频率）；平均数、中位数、方差、相关系数、回归直线。"]],"pitfalls":["互斥事件不一定独立，独立事件不一定互斥。","分布列写完后检查概率和是否为 1。","直方图中\"频率=面积\"，不是高度。"],"quiz":[["掷一枚均匀骰子，出现偶数的概率是？",["1/6","1/3","1/2","2/3"],2,"偶数 2、4、6 共 3 个，P=3/6=1/2。"],["若 X~B(10,0.3)，则 E(X)=？",["3","0.3","7","2.1"],0,"二项分布 E=np=10×0.3=3。"],["A、B 相互独立，P(A)=0.5，P(B)=0.4，则 P(AB)=？",["0.9","0.2","0.1","0.5"],1,"独立事件 P(AB)=P(A)P(B)=0.2。"]]},{"id":"vector","title":"平面向量与复数","tag":"基础","brief":"向量运算、数量积、坐标法、复数四则与几何意义。","points":[["向量运算","加减法（三角形/平行四边形法则）、数乘；坐标运算：<span class=\"formula\">a=(x₁,y₁)，b=(x₂,y₂)</span>，则 a±b=(x₁±x₂,y₁±y₂)。"],["数量积","<span class=\"formula\">a·b=|a||b|cosθ=x₁x₂+y₁y₂</span>；夹角 <span class=\"formula\">cosθ=(a·b)/(|a||b|)</span>；垂直 <span class=\"formula\">a·b=0</span>；平行 a=λb。"],["模与距离","<span class=\"formula\">|a|=√(x²+y²)</span>；两点距离；|a±b|²=|a|²±2a·b+|b|²。"],["复数","<span class=\"formula\">z=a+bi</span>，i²=−1；共轭 <span class=\"formula\">z̄=a−bi</span>；模 <span class=\"formula\">|z|=√(a²+b²)</span>；四则运算按多项式法则，除法分母实数化。"],["复数几何意义","z 对应复平面点 (a,b)；|z−z₀|=r 表示圆；|z−z₁|=|z−z₂| 表示中垂线。"]],"pitfalls":["向量数量积是数量不是向量；a·b=0 是垂直条件（非零向量）。","复数除法要乘共轭分母实数化，注意 i²=−1。"],"quiz":[["向量 a=(1,2)，b=(3,−1)，则 a·b=？",["1","5","−1","7"],0,"1×3+2×(−1)=1。"],["复数 (1+i)(1−i)=？",["2","1","2i","0"],0,"(1+i)(1−i)=1−i²=2。"],["若 a⊥b，则？",["a·b=0","a=b","a∥b","|a|=|b|"],0,"非零向量垂直等价于数量积为 0。"]]},{"id":"ineq","title":"不等式与基本不等式","tag":"基础","brief":"一元二次不等式、基本不等式、线性规划、恒成立问题。","points":[["一元二次不等式","先看开口与判别式，再\"大于取两边、小于取中间\"；含参要分类讨论。"],["基本不等式","<span class=\"formula\">a+b≥2√(ab)（a,b>0）</span>，当且仅当 a=b 取等；<span class=\"formula\">ab≤((a+b)/2)²</span>；\"一正二定三相等\"。"],["常见变形","<span class=\"formula\">x+1/x≥2（x>0）</span>；配凑法：拆项、添项使积/和为定值。"],["线性规划","画可行域→作目标函数等值线→平移找最优解（顶点处）；注意整数解与实际意义。"],["恒成立","f(x)≥a 恒成立 ⇔ f(x)min≥a；f(x)≤a 恒成立 ⇔ f(x)max≤a；含参分离参数是常用方法。"]],"pitfalls":["基本不等式必须验证\"一正二定三相等\"，缺一不可。","不等式两边同乘负数要变号。","恒成立问题注意定义域与端点取值。"],"quiz":[["x>0 时，x+4/x 的最小值是？",["2","4","6","8"],1,"x+4/x≥2√4=4，x=2 取等。"],["不等式 x²−3x+2<0 的解集是？",["(1,2)","(−∞,1)∪(2,+∞)","[1,2]","(−2,−1)"],0,"因式分解 (x−1)(x−2)<0，得 1<x<2。"]]},{"id":"formulas","title":"公式速查","tag":"工具","brief":"高频公式集中背诵：函数、三角、数列、立几、解几、概率。","points":[["函数导数","<span class=\"formula\">(xⁿ)′=nx^(n−1)</span>；<span class=\"formula\">(eˣ)′=eˣ</span>；<span class=\"formula\">(ln x)′=1/x</span>；<span class=\"formula\">(sin x)′=cos x</span>；<span class=\"formula\">(cos x)′=−sin x</span>。"],["三角","<span class=\"formula\">sin²α+cos²α=1</span>；<span class=\"formula\">sin2α=2sinαcosα</span>；<span class=\"formula\">cos2α=2cos²α−1</span>；<span class=\"formula\">a/sinA=2R</span>；<span class=\"formula\">a²=b²+c²−2bc·cosA</span>。"],["数列","<span class=\"formula\">aₙ=a₁+(n−1)d</span>；<span class=\"formula\">Sₙ=n(a₁+aₙ)/2</span>；<span class=\"formula\">aₙ=a₁qⁿ⁻¹</span>；<span class=\"formula\">Sₙ=a₁(1−qⁿ)/(1−q)</span>。"],["立几","<span class=\"formula\">V柱=Sh</span>；<span class=\"formula\">V锥=Sh/3</span>；<span class=\"formula\">V球=4πR³/3</span>；<span class=\"formula\">S球=4πR²</span>。"],["解几","<span class=\"formula\">d=|Ax₀+By₀+C|/√(A²+B²)</span>；椭圆 <span class=\"formula\">c²=a²−b²</span>；双曲线 <span class=\"formula\">c²=a²+b²</span>；抛物线 <span class=\"formula\">y²=2px</span>。"],["概率","<span class=\"formula\">P(A)=m/n</span>；<span class=\"formula\">E(X)=Σxᵢpᵢ</span>；<span class=\"formula\">D(X)=Σ(xᵢ−E(X))²pᵢ</span>；<span class=\"formula\">C(n,m)=n!/[m!(n−m)!]</span>。"]],"pitfalls":["公式要配适用条件记：等比求和 q≠1、基本不等式 a,b>0、二项分布独立重复。"],"quiz":[]},{"id":"pitfalls","title":"高频易错清单","tag":"复盘","brief":"考前最后一遍：这些坑必须避开。","points":[["审题","定义域、范围（如 n∈N*、x∈(0,π)）、单位、精确值还是近似值、是否要写过程。"],["函数","单调区间不能用并集；极值点要验证左右导数变号；含参分类讨论不重不漏。"],["三角","SSA 可能两解；平移伸缩先提系数；诱导公式符号看象限。"],["数列","等比求和讨论 q=1；aₙ=Sₙ−Sₙ₋₁ 后验证 n=1；裂项系数别丢。"],["立几","线面角用 sin；二面角判断锐钝；证明题写清定理条件。"],["解几","联立后 Δ>0；斜率不存在单独讨论；椭圆/双曲线 a、b、c 关系别混。"],["概率","互斥≠独立；分布列概率和=1；直方图面积=频率。"],["收尾","答案是否在定义域内、是否需舍去、是否写单位。"]],"pitfalls":[],"quiz":[]}]}</script><script>
+(function(){
+  var DATA=JSON.parse(document.getElementById('app-data').textContent);
+  var KEY='gaokao-'+DATA.id+'-v1';
+  var st={theme:'light',size:17,favs:[],quiz:{},page:DATA.pages[0].id};
+  try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); if(o&&typeof o==='object') st=Object.assign(st,o);}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function toast(m){var d=document.getElementById('toast'); d.textContent=m; d.style.display='block'; clearTimeout(d._t); d._t=setTimeout(function(){d.style.display='none';},2000);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function applyTheme(){document.documentElement.setAttribute('data-theme',st.theme); document.documentElement.style.setProperty('--fs',st.size+'px');}
+  function favKey(sec,idx){return sec+'#'+idx;}
+  function isFav(sec,idx){return st.favs.indexOf(favKey(sec,idx))>=0;}
+  function toggleFav(sec,idx,title){var k=favKey(sec,idx); var p=st.favs.indexOf(k); if(p>=0){st.favs.splice(p,1);toast('已取消收藏');}else{st.favs.push(k);toast('已收藏：'+(title||''));} save(); render();}
+  var main=document.getElementById('main'), nav=document.getElementById('nav');
+  var search='', curSection=null;
+  function page(id){for(var i=0;i<DATA.pages.length;i++){if(DATA.pages[i].id===id)return DATA.pages[i];}return DATA.pages[0];}
+  function renderNav(){
+    nav.innerHTML=DATA.pages.map(function(p){return '<button data-page="'+p.id+'" class="'+(st.page===p.id?'on':'')+'">'+esc(p.title)+'</button>';}).join('');
+    nav.querySelectorAll('button').forEach(function(b){b.onclick=function(){st.page=b.getAttribute('data-page');curSection=null;save();render();window.scrollTo(0,0);};});
+  }
+  function sectionById(id){for(var i=0;i<DATA.sections.length;i++){if(DATA.sections[i].id===id)return DATA.sections[i];}return null;}
+  function listSections(){
+    var out=DATA.sections.filter(function(s){ if(!search)return true; var blob=(s.title+' '+s.brief+' '+s.points.map(function(p){return p[0]+p[1];}).join(' ')).toLowerCase(); return blob.indexOf(search.toLowerCase())>=0;});
+    return out;
+  }
+  function renderSections(){
+    var list=listSections(); if(!list.length){main.innerHTML='<p class="muted">没有匹配的内容。</p>';return;}
+    if(curSection){renderSection(sectionById(curSection));return;}
+    var html='<h1>'+esc(DATA.title)+'</h1><p class="muted">'+esc(DATA.subtitle)+'</p>';
+    html+='<div class="searchbox"><input id="search" type="search" placeholder="搜索知识点、关键词…" value="'+esc(search)+'"></div>';
+    html+='<div class="kv">'+list.map(function(s){
+      var n=DATA.sections.indexOf(s)+1;
+      return '<div class="card"><h3>'+n+'. '+esc(s.title)+'<span class="tag">'+esc(s.tag||'')+'</span></h3><p class="muted">'+esc(s.brief)+'</p><p><button class="primary" data-open="'+s.id+'">阅读本节</button> <button data-quizsec="'+s.id+'">本节自测</button></p></div>';
+    }).join('')+'</div>';
+    main.innerHTML=html;
+    var inp=document.getElementById('search'); if(inp){inp.oninput=function(){search=inp.value; renderSections(); var i2=document.getElementById('search'); if(i2){i2.focus(); i2.setSelectionRange(i2.value.length,i2.value.length);} }; }
+    main.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){curSection=b.getAttribute('data-open');render();window.scrollTo(0,0);};});
+    main.querySelectorAll('[data-quizsec]').forEach(function(b){b.onclick=function(){startQuiz(b.getAttribute('data-quizsec'));};});
+  }
+  function renderSection(s){
+    if(!s){renderSections();return;}
+    var html='<p><button data-back="1">← 返回目录</button></p><h1>'+esc(s.title)+'<span class="tag">'+esc(s.tag||'')+'</span></h1><p class="muted">'+esc(s.brief)+'</p>';
+    html+='<h2>必背要点</h2>';
+    s.points.forEach(function(p,i){
+      var star=isFav(s.id,i)?'★':'☆';
+      html+='<div class="card"><h3>'+esc(p[0])+'<button class="star" data-fav="'+s.id+'#'+i+'" data-title="'+esc(p[0])+'" aria-label="收藏">'+star+'</button></h3><div>'+p[1]+'</div></div>';
+    });
+    if(s.pitfalls&&s.pitfalls.length){ html+='<h2>易错辨析</h2>'; s.pitfalls.forEach(function(t){html+='<p class="pit">'+t+'</p>';}); }
+    if(s.templates&&s.templates.length){ html+='<h2>答题模板</h2>'; s.templates.forEach(function(t){html+='<div class="card"><strong>'+esc(t[0])+'</strong><div>'+t[1]+'</div></div>';}); }
+    if(s.quiz&&s.quiz.length){ html+='<p><button class="primary" data-quizsec="'+s.id+'">做本节自测（'+s.quiz.length+' 题）</button></p>'; }
+    main.innerHTML=html;
+    main.querySelector('[data-back]').onclick=function(){curSection=null;render();};
+    main.querySelectorAll('[data-fav]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-fav').split('#');toggleFav(k[0],Number(k[1]),b.getAttribute('data-title'));};});
+    main.querySelectorAll('[data-quizsec]').forEach(function(b){b.onclick=function(){startQuiz(b.getAttribute('data-quizsec'));};});
+  }
+  function allQuiz(secId){
+    var out=[]; DATA.sections.forEach(function(s){ if(secId&&s.id!==secId)return; (s.quiz||[]).forEach(function(q){out.push({sec:s.id,secTitle:s.title,q:q});}); });
+    return out;
+  }
+  function startQuiz(secId){
+    var qs=allQuiz(secId); if(!qs.length){toast('本节暂无自测题');return;}
+    st.page='quiz'; save(); renderQuiz(qs,secId);
+  }
+  function renderQuiz(qs,secId){
+    var html='<h1>自测'+(secId?' · '+esc((sectionById(secId)||{}).title||''):'')+'</h1><p class="muted">选好后点提交，立即判分并给解析。可重做。</p>';
+    qs.forEach(function(item,qi){
+      var q=item.q; html+='<div class="q" id="q'+qi+'"><div><strong>'+(qi+1)+'. </strong>'+esc(q[0])+'</div>';
+      q[1].forEach(function(opt,oi){ html+='<label class="opt"><input type="radio" name="q'+qi+'" value="'+oi+'"> '+esc(opt)+'</label>'; });
+      html+='<div class="ans">正确答案：'+esc(q[1][q[2]])+'　解析：'+esc(q[3]||'')+'</div></div>';
+    });
+    html+='<p><button class="primary" id="submitQuiz">提交并看答案</button> <button id="resetQuiz">重做</button></p><div id="quizResult" class="muted"></div>';
+    main.innerHTML=html;
+    document.getElementById('submitQuiz').onclick=function(){
+      var correct=0,total=qs.length;
+      qs.forEach(function(item,qi){
+        var sel=main.querySelector('input[name="q'+qi+'"]:checked');
+        var box=document.getElementById('q'+qi); box.classList.add('reveal');
+        if(sel&&Number(sel.value)===item.q[2]){correct++; sel.parentElement.style.borderColor='#2b7a4b';}
+        else if(sel){sel.parentElement.style.borderColor='#a33';}
+      });
+      var score=Math.round(correct/total*100);
+      document.getElementById('quizResult').innerHTML='得分：<b>'+correct+' / '+total+'</b>（'+score+' 分）'+(correct===total?'　全对！':'　错题请对照解析回看知识点。');
+      st.quiz[secId||'all']={correct:correct,total:total,at:Date.now()}; save();
+    };
+    document.getElementById('resetQuiz').onclick=function(){renderQuiz(qs,secId);};
+  }
+  function renderFavs(){
+    var items=[];
+    DATA.sections.forEach(function(s){ (s.points||[]).forEach(function(p,i){ if(isFav(s.id,i)) items.push([s,p,i]); }); });
+    var html='<h1>收藏夹</h1>';
+    if(!items.length){html+='<p class="muted">还没有收藏。阅读时点标题右侧 ☆ 即可收藏要点。</p>';}
+    else{ html+='<p class="muted">共 '+items.length+' 条，存本机浏览器；可导出备份。</p>'; items.forEach(function(t){var s=t[0],p=t[1],i=t[2];
+      html+='<div class="card"><h3>'+esc(p[0])+'<button class="star" data-unfav="'+s.id+'#'+i+'">★</button></h3><div class="muted">'+esc(s.title)+'</div><div>'+p[1]+'</div></div>';
+    }); html+='<p><button id="exportFav">导出收藏（TXT）</button></p>'; }
+    main.innerHTML=html;
+    main.querySelectorAll('[data-unfav]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-unfav').split('#');toggleFav(k[0],Number(k[1]),'');};});
+    var ex=document.getElementById('exportFav'); if(ex){ex.onclick=function(){
+      var lines=items.map(function(t){return t[1][0]+'\t'+String(t[1][1]).replace(/<[^>]+>/g,'');});
+      var blob=new Blob([DATA.title+' 收藏要点\n'+lines.join('\n')+'\n'],{type:'text/plain;charset=utf-8'});
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=DATA.id+'-收藏.txt'; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
+    };}
+  }
+  function renderSettings(){
+    var html='<h1>设置与备份</h1>'
+      +'<div class="card"><h3>外观</h3><p><button id="themeBtn">'+(st.theme==='dark'?'☀ 切到浅色':'☾ 切到深色')+'</button>　字号 <button id="fsMinus">A-</button> <button id="fsReset">A</button> <button id="fsPlus">A+</button></p></div>'
+      +'<div class="card"><h3>数据备份</h3><p class="muted">收藏、自测记录存在本机浏览器。换设备/清缓存前可导出。</p>'
+      +'<p><button id="backupBtn">导出全部数据（JSON）</button></p>'
+      +'<p><textarea id="importArea" rows="4" style="width:100%" placeholder="粘贴之前导出的 JSON 到这里"></textarea></p>'
+      +'<p><button id="importBtn">导入恢复</button> <button id="clearBtn">清空本 app 数据</button></p></div>'
+      +'<div class="card"><h3>关于</h3><p class="muted">'+esc(DATA.about||'')+'</p><p class="muted">单文件离线可用 · 零外部链接 · 数据只存本机</p></div>';
+    main.innerHTML=html;
+    document.getElementById('themeBtn').onclick=function(){st.theme=st.theme==='dark'?'light':'dark';save();applyTheme();renderSettings();};
+    document.getElementById('fsMinus').onclick=function(){st.size=Math.max(14,st.size-1);save();applyTheme();};
+    document.getElementById('fsPlus').onclick=function(){st.size=Math.min(26,st.size+1);save();applyTheme();};
+    document.getElementById('fsReset').onclick=function(){st.size=17;save();applyTheme();};
+    document.getElementById('backupBtn').onclick=function(){var blob=new Blob([JSON.stringify(st)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=DATA.id+'-backup.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);};
+    document.getElementById('importBtn').onclick=function(){try{var o=JSON.parse(document.getElementById('importArea').value);Object.assign(st,o);save();applyTheme();toast('已恢复');render();}catch(e){toast('JSON 格式不对');}};
+    document.getElementById('clearBtn').onclick=function(){if(confirm('确定清空本 app 的收藏与记录？')){try{localStorage.removeItem(KEY);}catch(e){} location.reload();}};
+  }
+  function render(){
+    applyTheme(); renderNav();
+    if(st.page==='favs'){renderFavs();return;}
+    if(st.page==='settings'){renderSettings();return;}
+    if(st.page==='quiz'){startQuiz(null);return;}
+    if(st.page==='kb'){renderSections();return;}
+    var pg=page(st.page);
+    if(pg&&pg.kind==='custom'&&typeof window['render_'+pg.id]==='function'){window['render_'+pg.id]();return;}
+    renderSections();
+  }
+  window.__app={st:st,save:save,render:render,toast:toast,esc:esc};
+  render();
+})();
+</script></body></html>
