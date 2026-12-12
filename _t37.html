@@ -1,0 +1,18 @@
+﻿<!doctype html><html><head><meta charset="utf-8"><title>t37</title></head>
+<body><pre id="out" style="font-size:14px">OUT: starting</pre>
+<iframe id="g" src="geo.html?b=26700" style="width:1000px;height:720px"></iframe>
+<script>
+const O=document.getElementById('out'); const put=s=>{O.textContent='OUT: '+s;};
+window.addEventListener('load',function(){
+  try{
+    const f=document.getElementById('g'), d=f.contentDocument;
+    try{ localStorage.removeItem('gaokao-geo-v1'); }catch(e){}
+    d.querySelectorAll('#nav button')[5].click(); // 小问
+    const cardText=(d.querySelector('#main .card')||{}).textContent||'';
+    const btn=d.getElementById('goDrills');
+    let jumped='';
+    if(btn){ btn.click(); jumped=(d.querySelector('#main h1')||{}).textContent||''; }
+    put('card='+cardText.replace(/\s+/g,' ').slice(0,90)+' | jumped='+jumped);
+  }catch(e){ put('ERR '+(e&&e.message||e)); }
+});
+</script></body></html>
