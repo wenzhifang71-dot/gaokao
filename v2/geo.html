@@ -87,7 +87,7 @@ footer{max-width:1060px;margin:26px auto 0;padding:0 14px;color:var(--muted);fon
 a{color:var(--accent);text-underline-offset:.2em}
 #toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,35,28,.95);color:#fff;border:1px solid #7bd0a8;border-radius:12px;padding:10px 16px;font-size:14px;z-index:9999;display:none;max-width:86vw;text-align:center}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">地理 · 高考<small>基础班体系</small></div><div class="sp"></div><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>内容依据《地理基础班讲义》与统编教材整理 · 单文件离线 · 数据只存本机 · 版本 20261212-31800</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">地理 · 高考<small>基础班体系</small></div><div class="sp"></div><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>内容依据《地理基础班讲义》与统编教材整理 · 单文件离线 · 数据只存本机 · 版本 20261212-31900</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -118,7 +118,7 @@ a{color:var(--accent);text-underline-offset:.2em}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
   function toast(m){var d=document.getElementById('toast'); d.textContent=m; d.style.display='block'; clearTimeout(d._t); d._t=setTimeout(function(){d.style.display='none';},2000);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function applyTheme(){document.documentElement.setAttribute('data-theme',st.theme); document.documentElement.style.setProperty('--fs',st.size+'px');}
+  function applyTheme(){document.documentElement.setAttribute('data-theme',st.theme); document.documentElement.style.setProperty('--fs',st.size+'px'); var _qb=document.getElementById('themeQuick'); if(_qb){ _qb.textContent=(st.theme==='dark'?'☀':'☾'); _qb.setAttribute('title', st.theme==='dark'?'切到浅色':'切到深色'); } }
   function favKey(sec,idx){return sec+'#'+idx;}
   function isFav(sec,idx){return st.favs.indexOf(favKey(sec,idx))>=0;}
   function toggleFav(sec,idx,title){var k=favKey(sec,idx); var p=st.favs.indexOf(k); if(p>=0){st.favs.splice(p,1);toast('已取消收藏');}else{st.favs.push(k);toast('已收藏：'+(title||''));} save(); render();}
@@ -419,6 +419,11 @@ a{color:var(--accent);text-underline-offset:.2em}
     document.getElementById('importBtn').onclick=function(){try{var o=JSON.parse(document.getElementById('importArea').value);Object.assign(st,o);save();applyTheme();toast('已恢复');render();}catch(e){toast('JSON 格式不对');}};
     document.getElementById('clearBtn').onclick=function(){if(confirm('确定清空本 app 的收藏与记录？')){try{localStorage.removeItem(KEY);}catch(e){} location.reload();}};
   }
+  (function(){
+    var qb=document.getElementById('themeQuick');
+    if(!qb) return;
+    qb.onclick=function(){ st.theme=(st.theme==='dark')?'light':'dark'; save(); applyTheme(); toast('已切换为'+(st.theme==='dark'?'深色':'浅色')+'模式'); };
+  })();
   function render(){
     applyTheme(); renderNav();
     if(curSection){renderSection(sectionById(curSection));return;}
