@@ -62,6 +62,22 @@ summary{cursor:pointer;font-weight:650;color:var(--muted)}
 .tocList{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-right:4px}
 .tocList button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:9px;padding:7px 10px;text-align:left;font-size:14px;line-height:1.4;cursor:pointer}
 .tocList button:active{opacity:.7}
+#selTool{position:fixed;z-index:99990;display:none;gap:2px;background:var(--paper,#fff);color:inherit;border:1px solid var(--line,#ccc);border-radius:10px;padding:3px;box-shadow:0 6px 20px rgba(0,0,0,.22);max-width:96vw;flex-wrap:wrap;flex-direction:row;align-items:center}
+#selTool button{border:0;background:transparent;color:inherit;font-size:13px;padding:6px 8px;border-radius:7px;cursor:pointer;touch-action:manipulation}
+#selTool button:hover{background:rgba(127,127,127,.14)}
+#selTool button.close{opacity:.7}
+#annModal{position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+.annBox{width:min(92vw,560px);max-height:76vh;overflow:auto;background:var(--paper,#fff);color:inherit;border-radius:14px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.annHead{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-bottom:8px}
+.annHead button{border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:8px;padding:2px 9px;cursor:pointer}
+.annItem{border-top:1px solid var(--line,#ddd);padding:8px 0;font-size:14px;line-height:1.7}
+.annTxt{white-space:pre-wrap}
+.annNote{color:var(--muted,#777);font-size:13px;margin-top:4px}
+.annOps{margin-top:4px}
+.annOps button{border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:7px;padding:2px 8px;font-size:12px;cursor:pointer}
+.annFoot{margin-top:8px;text-align:right}
+.annFoot button{border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:8px;padding:4px 10px;cursor:pointer}
+
 @keyframes flashbg{0%{background:#fff3b0}100%{background:transparent}}
 
 .grouph{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:15px;font-weight:800;color:var(--accent);letter-spacing:.05em}
@@ -94,7 +110,7 @@ footer{max-width:1060px;margin:26px auto 0;padding:0 14px;color:var(--muted);fon
 a{color:var(--accent);text-underline-offset:.2em}
 #toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,35,28,.95);color:#fff;border:1px solid #7bd0a8;border-radius:12px;padding:10px 16px;font-size:14px;z-index:9999;display:none;max-width:86vw;text-align:center}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261212-33100</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261212-33300</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -456,95 +472,180 @@ a{color:var(--accent);text-underline-offset:.2em}
 })();
 </script><script>
 (function(){
-  var bar=null, lastText='';
+  var APPID=(function(){var f=(location.pathname.split('/').pop()||'app').replace(/\.[a-z]+$/i,'');return f||'app';})();
+  var PK='qjpos:'+APPID, AK='ann:v2:'+APPID;
+  function toastTip(m){var d=document.getElementById('toast');if(d){d.textContent=m;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(function(){d.style.display='none';},1700);}}
+  function loadAnn(){try{return JSON.parse(localStorage.getItem(AK)||'[]')||[];}catch(e){return [];}}
+  function saveAnn(a){try{localStorage.setItem(AK,JSON.stringify(a));}catch(e){}}
+  function annAdd(txt){
+    if(!txt) return;
+    var note='';
+    try{ note=window.prompt('划线批注（可只写几个字，留空则只收藏原句）：', '')||''; }catch(e){}
+    var a=loadAnn(); a.unshift({t:String(txt).slice(0,400), n:note.slice(0,200), ts:Date.now()});
+    saveAnn(a); toastTip('已划线：共 '+a.length+' 条');
+  }
+  /* ---------- 长按/选中工具条 ---------- */
+  var bar=null, last='', dragging=false, dx=0, dy=0, moved=false;
   function makeBar(){
     if(bar) return bar;
-    bar=document.createElement('div'); bar.id='selBar';
-    bar.innerHTML='<button class="copy" data-act="copy">复制</button><button data-act="speak">朗读</button><button data-act="search">搜索</button><button data-act="close">✕</button>';
+    bar=document.createElement('div'); bar.id='selTool';
+    bar.innerHTML=
+      '<button data-act="wiki">维基</button>'+
+      '<button data-act="baidu">百度</button>'+
+      '<button data-act="search">搜索</button>'+
+      '<button data-act="ann">划线</button>'+
+      '<button data-act="speak">朗读</button>'+
+      '<button data-act="copy">复制</button>'+
+      '<button data-act="ai">AI</button>'+
+      '<button data-act="gpt">GPT</button>'+
+      '<button data-act="close" class="close">✕</button>';
     document.body.appendChild(bar);
+    try{ var sv=JSON.parse(localStorage.getItem(PK)||'null'); if(sv&&typeof sv.l==='number'){bar.style.left=sv.l+'px';bar.style.top=sv.t+'px';bar.dataset.placed='1';} }catch(e){}
+    bar.addEventListener('pointerdown',function(e){
+      if(e.target.closest('button[data-act="close"]')) return;
+      dragging=true; moved=false;
+      var r=bar.getBoundingClientRect(); dx=e.clientX-r.left; dy=e.clientY-r.top;
+      try{bar.setPointerCapture(e.pointerId);}catch(err){}
+    });
+    bar.addEventListener('pointermove',function(e){
+      if(!dragging) return;
+      moved=true;
+      var l=Math.max(4,Math.min(e.clientX-dx, window.innerWidth-bar.offsetWidth-4));
+      var tp=Math.max(4,Math.min(e.clientY-dy, window.innerHeight-bar.offsetHeight-4));
+      bar.style.left=l+'px'; bar.style.top=tp+'px'; bar.dataset.placed='1';
+    });
+    bar.addEventListener('pointerup',function(e){
+      if(!dragging) return; dragging=false;
+      if(moved){ try{localStorage.setItem(PK,JSON.stringify({l:parseFloat(bar.style.left)||0,t:parseFloat(bar.style.top)||0}));}catch(err){} }
+    });
+    bar.addEventListener('click',function(e){
+      var b=e.target.closest?e.target.closest('button[data-act]'):null; if(!b) return;
+      e.preventDefault(); e.stopPropagation();
+      act(b.getAttribute('data-act'));
+    });
     return bar;
   }
   function hide(){ if(bar) bar.style.display='none'; }
   function curText(){
-    try{var s=window.getSelection&&window.getSelection(); if(s&&!s.isCollapsed){var t=String(s).trim(); if(t) return t;}}catch(e){}
-    return lastText||'';
+    try{var s=window.getSelection&&window.getSelection(); if(s&&!s.isCollapsed){var x=String(s).replace(/\s+/g,' ').trim(); if(x) return x;}}catch(e){}
+    return last||'';
   }
-  function showAt(rect){
+  function place(rect){
     var b=makeBar(); b.style.display='flex';
-    var w=b.offsetWidth||240, h=b.offsetHeight||46;
-    var x=Math.max(8, Math.min((rect?rect.left:window.innerWidth/2)-w/2, window.innerWidth-w-8));
-    var y=(rect?rect.bottom:window.innerHeight/2)+10;
-    if(y+h>window.innerHeight-10) y=Math.max(8,(rect?rect.top:window.innerHeight/2)-h-10);
+    if(b.dataset.placed==='1' && b.style.left) return;
+    var w=b.offsetWidth||300, h=b.offsetHeight||46;
+    var x=rect?rect.left+rect.width/2-w/2:window.innerWidth/2-w/2;
+    x=Math.max(6,Math.min(x,window.innerWidth-w-6));
+    var y=rect?rect.top-h-10:window.innerHeight/2;
+    if(y<6) y=rect?rect.bottom+10:6;
     b.style.left=x+'px'; b.style.top=y+'px';
   }
-  function onSel(){
-    try{
-      var s=window.getSelection&&window.getSelection();
-      if(!s||s.isCollapsed) return;
-      var t=String(s).trim(); if(!t) return;
-      lastText=t;
-      var r=s.getRangeAt(0).getBoundingClientRect();
-      if(r&&r.width>=0) showAt(r);
-    }catch(e){}
+  function later(){
+    setTimeout(function(){
+      try{
+        var s=window.getSelection&&window.getSelection();
+        if(!s||s.isCollapsed){ if(bar) hide(); return; }
+        var txt=String(s).replace(/\s+/g,' ').trim();
+        if(!txt){hide();return;}
+        last=txt;
+        var r=s.getRangeAt(0).getBoundingClientRect();
+        place(r);
+      }catch(e){}
+    },50);
+  }
+  document.addEventListener('selectionchange',later);
+  document.addEventListener('mouseup',later);
+  document.addEventListener('touchend',function(){setTimeout(later,140);},{passive:true});
+  document.addEventListener('pointerdown',function(e){ if(bar&&!bar.contains(e.target)) hide(); },true);
+  function wikiUrl(t){
+    var q=t.trim();
+    if(/^[A-Za-z]/.test(q)){
+      var enc=encodeURIComponent(q.replace(/ /g,'_'));
+      return 'https://en.m.wikipedia.org/w/index.php?search='+enc+'&fulltext=0';
+    }
+    var han=(q.match(/[\u4e00-\u9fff]/g)||[]).length;
+    var isShort = q.length<=2 || han<=2;
+    if(isShort){ return 'https://zh.m.wiktionary.org/w/index.php?search='+encodeURIComponent(q)+'&fulltext=0'; }
+    return 'https://zh.m.wikipedia.org/w/index.php?search='+encodeURIComponent(q)+'&fulltext=0';
   }
   function speak(t){
     try{
-      if(!('speechSynthesis' in window)){alert('此浏览器不支持朗读');return;}
+      if(!('speechSynthesis' in window)){toastTip('此浏览器不支持朗读');return;}
       window.speechSynthesis.cancel();
-      var u=new SpeechSynthesisUtterance(t.slice(0,600));
-      u.lang='zh-CN'; u.rate=0.9; u.pitch=1;
+      var u=new SpeechSynthesisUtterance(String(t).slice(0,800));
+      u.lang='zh-CN'; u.rate=0.9;
       var vs=window.speechSynthesis.getVoices()||[];
       var zh=vs.filter(function(v){return /zh|Chinese|中文/i.test(v.lang||'');})[0];
       if(zh) u.voice=zh;
-      window.speechSynthesis.speak(u);
-    }catch(e){}
+      window.speechSynthesis.speak(u); toastTip('开始朗读');
+    }catch(e){toastTip('朗读失败');}
   }
   function copy(t){
-    try{
-      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){toastTip('已复制');},function(){fallbackCopy(t);}); }
-      else fallbackCopy(t);
-    }catch(e){fallbackCopy(t);}
-  }
-  function fallbackCopy(t){
-    try{
-      var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; ta.style.top='0';
-      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); ta.remove(); toastTip('已复制');
-    }catch(e){alert('复制失败，请长按手动复制');}
-  }
-  function toastTip(m){
-    var d=document.getElementById('toast');
-    if(d){d.textContent=m;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(function(){d.style.display='none';},1600);}
+    var ok=false;
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);ok=true;} }catch(e){}
+    if(!ok){ try{var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);ok=true;}catch(e2){} }
+    toastTip(ok?'已复制':'复制失败');
   }
   function act(k){
-    var t=curText()||lastText; if(!t){return;}
-    if(k==='copy'){copy(t);}
-    else if(k==='speak'){speak(t);}
-    else if(k==='search'){window.open('https://www.bing.com/search?q='+encodeURIComponent(t),'_blank');}
-    else if(k==='close'){}
-    hide();
+    var t=curText(); if(!t && k!=='close'){ hide(); return; }
+    if(k==='wiki'){ window.open(wikiUrl(t),'_blank'); hide(); }
+    else if(k==='baidu'){ window.open('https://baike.baidu.com/item/'+encodeURIComponent(t),'_blank'); hide(); }
+    else if(k==='search'){ window.open('https://www.bing.com/search?q='+encodeURIComponent(t),'_blank'); hide(); }
+    else if(k==='ann'){ annAdd(t); hide(); }
+    else if(k==='speak'){ speak(t); }
+    else if(k==='copy'){ copy(t); hide(); }
+    else if(k==='ai'||k==='gpt'){
+      copy(t);
+      var scheme=k==='gpt'?'chatgpt://':'deepseek://';
+      var web=k==='gpt'?'https://chatgpt.com/':'https://chat.deepseek.com/';
+      var left=false;
+      var onHide=function(){left=true;};
+      document.addEventListener('visibilitychange',onHide,{once:true});
+      window.addEventListener('blur',onHide,{once:true});
+      try{ location.href=scheme; }catch(e){}
+      setTimeout(function(){ if(!left&&!document.hidden){ try{window.open(web,'_blank');}catch(e){} } hide(); },1200);
+    }
+    else if(k==='close'){ hide(); }
   }
-  function bindBar(){
-    var b=makeBar();
-    b.addEventListener('touchstart',function(e){
-      var btn=e.target.closest?e.target.closest('button[data-act]'):null;
-      if(btn){ e.preventDefault(); e.stopPropagation(); act(btn.getAttribute('data-act')); }
-    },{passive:false,capture:true});
-    b.addEventListener('pointerdown',function(e){
-      var btn=e.target.closest?e.target.closest('button[data-act]'):null;
-      if(btn){ e.preventDefault(); act(btn.getAttribute('data-act')); }
-    },true);
-  }
-  document.addEventListener('selectionchange',function(){ setTimeout(onSel,60); });
-  document.addEventListener('touchend',function(){ setTimeout(onSel,80); },true);
-  document.addEventListener('mouseup',function(){ setTimeout(onSel,60); });
-  document.addEventListener('pointerup',function(){ setTimeout(onSel,60); },true);
-  document.addEventListener('pointerdown',function(e){
-    if(bar&&bar.style.display==='flex'){ if(!bar.contains(e.target)) hide(); }
-  },true);
-  window.addEventListener('scroll',hide,{passive:true});
-  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',bindBar); } else { bindBar(); }
 
-  /* ===== 悬浮快跳按钮（始终显示，挂在选择条脚本里，通过 __GA 访问主逻辑） ===== */
+  /* ---------- 批注面板与朗读本页（供 FAB 调用） ---------- */
+  window.__ANN={
+    count:function(){ return loadAnn().length; },
+    add:annAdd,
+    open:function(){
+      var a=loadAnn();
+      var old=document.getElementById('annModal'); if(old) old.remove();
+      var m=document.createElement('div'); m.id='annModal';
+      var esc=function(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});};
+      var h='<div class="annBox"><div class="annHead"><b>划线批注（'+a.length+' 条）</b><button id="annClose">✕</button></div><div class="annList">';
+      if(!a.length){ h+='<p class="muted" style="padding:8px">还没有划线。长按选中正文，点工具条里的「划线」即可保存。</p>'; }
+      a.forEach(function(it,idx){
+        h+='<div class="annItem"><div class="annTxt">'+esc(it.t)+'</div>'+
+           (it.n?'<div class="annNote">备注：'+esc(it.n)+'</div>':'')+
+           '<div class="annOps"><button data-ann-del="'+idx+'">删除</button></div></div>';
+      });
+      h+='</div><div class="annFoot"><button data-ann-clear="1">清空全部</button></div></div>';
+      m.innerHTML=h;
+      document.body.appendChild(m);
+      m.querySelector('#annClose').onclick=function(){m.remove();};
+      m.addEventListener('click',function(e){ if(e.target===m) m.remove(); });
+      m.querySelectorAll('[data-ann-del]').forEach(function(b){ b.onclick=function(){
+        var a2=loadAnn(); a2.splice(Number(b.getAttribute('data-ann-del')),1); saveAnn(a2); m.remove(); window.__ANN.open();
+      };});
+      var cl=m.querySelector('[data-ann-clear]');
+      if(cl) cl.onclick=function(){ if(window.confirm('清空全部批注？')){ saveAnn([]); m.remove(); window.__ANN.open(); } };
+    }
+  };
+  window.__SPEAK_PAGE=function(){
+    try{
+      var main=document.getElementById('main'); if(!main) return;
+      var txt=(main.innerText||'').replace(/\s+/g,' ').trim();
+      if(!txt) return;
+      speak(txt.slice(0,900));
+    }catch(e){}
+  };
+
+  /* ---------- FAB 快跳按钮（新增批注与朗读入口） ---------- */
   (function(){
     var btn=document.getElementById('fabMain');
     var panel=document.getElementById('fabPanel');
@@ -557,17 +658,20 @@ a{color:var(--accent);text-underline-offset:.2em}
       built=true;
       var h='<div class="fabHead"><b>快速跳转</b><button id="fabClose" class="fabX">✕ 关闭</button></div>';
       h+='<div class="fabRow"><button data-fab="home">资料目录</button><button data-fab="top">回到顶部</button>'
-        +'<button data-fab="dict">默写</button><button data-fab="prog">进度</button></div>';
+        +'<button data-fab="dict">默写</button><button data-fab="prog">进度</button>'
+        +'<button data-fab="ann">批注（'+window.__ANN.count()+'）</button><button data-fab="speak">朗读本页</button></div>';
       h+='<div class="fabList">';
       A.DATA.sections.forEach(function(s){ h+='<button data-fabsec="'+s.id+'">'+A.esc(s.title)+'</button>'; });
       h+='</div>';
       panel.innerHTML=h;
       panel.querySelectorAll('[data-fab]').forEach(function(b){
         b.onclick=function(){
-          var act=b.getAttribute('data-fab'); var A2=API(); if(!A2) return;
-          if(act==='top'){ window.scrollTo(0,0); return; }
-          if(act==='dict'){ A2.renderDictation(); hidePanel(); window.scrollTo(0,0); return; }
-          if(act==='prog'){ A2.renderProgress(); hidePanel(); window.scrollTo(0,0); return; }
+          var act2=b.getAttribute('data-fab'); var A2=API(); if(!A2) return;
+          if(act2==='top'){ window.scrollTo(0,0); return; }
+          if(act2==='ann'){ window.__ANN.open(); return; }
+          if(act2==='speak'){ window.__SPEAK_PAGE(); return; }
+          if(act2==='dict'){ A2.renderDictation(); hidePanel(); window.scrollTo(0,0); return; }
+          if(act2==='prog'){ A2.renderProgress(); hidePanel(); window.scrollTo(0,0); return; }
           A2.setCur(null); A2.render(); hidePanel(); window.scrollTo(0,0);
         };
       });
