@@ -3386,5 +3386,64 @@ try{
 })();
 </script>
 
-<!-- BUILD: 20261212-32800 -->
+<!-- BUILD: 20261212-32900 -->
+<style id="qjStyle">
+#qjBtn{position:fixed;right:14px;bottom:18px;z-index:99999;width:48px;height:48px;border-radius:50%;
+ border:1px solid rgba(128,128,128,.45);background:rgba(127,127,127,.16);color:inherit;font-size:20px;
+ cursor:pointer;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:0}
+#qjBtn:active{transform:scale(.94)}
+#qjPanel{position:fixed;right:14px;bottom:76px;z-index:99999;width:min(86vw,320px);max-height:58vh;overflow:auto;
+ background:var(--card,#fff);color:inherit;border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:10px;
+ box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
+#qjPanel.on{display:block}
+#qjHead{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:6px}
+#qjHead button{width:auto;margin:0;padding:2px 8px;border:1px solid rgba(128,128,128,.35);border-radius:8px;
+ background:transparent;color:inherit;cursor:pointer}
+#qjList button{display:block;width:100%;text-align:left;margin:3px 0;padding:7px 9px;border:1px solid rgba(128,128,128,.3);
+ border-radius:8px;background:transparent;color:inherit;font-size:13px;line-height:1.4;cursor:pointer}
+#qjList button:active{opacity:.7}
+</style>
+<button id="qjBtn" aria-label="页面导航" title="页面导航">☰</button>
+<div id="qjPanel"><div id="qjHead"><span>页面导航</span><button id="qjClose">✕</button></div><div id="qjList"></div></div>
+<script>
+(function(){
+  var btn=document.getElementById('qjBtn'), panel=document.getElementById('qjPanel'), list=document.getElementById('qjList');
+  if(!btn||!panel||!list) return;
+  var built=false;
+  function build(){
+    if(built) return; built=true;
+    var h='<button data-qj-top="1">↑ 回到顶部</button>';
+    var nodes=[].slice.call(document.querySelectorAll('h1,h2,h3'));
+    var seen={}, n=0, last=null;
+    nodes.forEach(function(el){
+      var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+      if(!txt||txt.length>40) return;
+      if(seen[txt]) return;
+      if(el.offsetParent===null && el.getBoundingClientRect().height===0) return;
+      seen[txt]=1; n++;
+      if(n>120) return;
+      var tag=el.tagName.toLowerCase();
+      h+='<button data-qj-idx="'+nodes.indexOf(el)+'">'+(tag==='h1'?'':'　')+txt.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];})+'</button>';
+      last=el;
+    });
+    h+='<button data-qj-bottom="1">↓ 到底部</button>';
+    list.innerHTML=h;
+    list.querySelectorAll('[data-qj-top]').forEach(function(b){b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});hide();};});
+    list.querySelectorAll('[data-qj-bottom]').forEach(function(b){b.onclick=function(){window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});hide();};});
+    list.querySelectorAll('[data-qj-idx]').forEach(function(b){
+      b.onclick=function(){
+        var el=nodes[Number(b.getAttribute('data-qj-idx'))];
+        if(el&&el.scrollIntoView){ el.scrollIntoView({block:'start',behavior:'smooth'}); }
+        hide();
+      };
+    });
+  }
+  function show(){ build(); panel.classList.add('on'); btn.textContent='✕'; }
+  function hide(){ panel.classList.remove('on'); btn.textContent='☰'; }
+  btn.onclick=function(){ panel.classList.contains('on')?hide():show(); };
+  document.getElementById('qjClose').onclick=hide;
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&panel.classList.contains('on')) hide(); });
+  document.addEventListener('click',function(e){ if(panel.classList.contains('on')&&!panel.contains(e.target)&&e.target!==btn) hide(); },true);
+})();
+</script>
 </html>
