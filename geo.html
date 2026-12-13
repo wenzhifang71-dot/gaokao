@@ -55,6 +55,13 @@ summary{cursor:pointer;font-weight:650;color:var(--muted)}
 .dictitem .marks button{font-size:12px;padding:3px 8px}
 .dictitem .ans.masked{filter:blur(7px);-webkit-user-select:none;user-select:none}
 .flash{animation:flashbg 1.4s ease}
+.ptx{line-height:1.95;letter-spacing:.01em}
+.ptx b{color:var(--accent)}
+.toc{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0}
+.toc>summary{cursor:pointer;font-weight:700;color:var(--accent);padding:4px 0}
+.tocList{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-right:4px}
+.tocList button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:9px;padding:7px 10px;text-align:left;font-size:14px;line-height:1.4;cursor:pointer}
+.tocList button:active{opacity:.7}
 @keyframes flashbg{0%{background:#fff3b0}100%{background:transparent}}
 
 .grouph{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:15px;font-weight:800;color:var(--accent);letter-spacing:.05em}
@@ -87,7 +94,7 @@ footer{max-width:1060px;margin:26px auto 0;padding:0 14px;color:var(--muted);fon
 a{color:var(--accent);text-underline-offset:.2em}
 #toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,35,28,.95);color:#fff;border:1px solid #7bd0a8;border-radius:12px;padding:10px 16px;font-size:14px;z-index:9999;display:none;max-width:86vw;text-align:center}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">地理 · 高考<small>基础班体系</small></div><div class="sp"></div><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>内容依据《地理基础班讲义》与统编教材整理 · 单文件离线 · 数据只存本机 · 版本 20261212-32000</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">地理 · 高考<small>基础班体系</small></div><div class="sp"></div><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>内容依据《地理基础班讲义》与统编教材整理 · 单文件离线 · 数据只存本机 · 版本 20261212-32200</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -170,9 +177,14 @@ a{color:var(--accent);text-underline-offset:.2em}
     if(!s){renderSections();return;}
     var html='<p><button data-back="1">← 返回资料目录</button> <button data-recitemode="1">背诵模式：'+(st.reciteMode?'开':'关')+'</button></p><h1>'+esc(s.title)+'<span class="tag">'+esc(s.tag||'')+'</span></h1><p class="muted">'+esc(s.brief)+'</p>';
     html+='<h2>背诵要点</h2>';
+    if(s.points.length>=12){
+      html+='<details class="toc"><summary>目录（共 '+s.points.length+' 讲，点一下跳转）</summary><div class="tocList">';
+      s.points.forEach(function(p,i){ html+='<button data-toc="'+s.id+'#'+i+'">'+(i+1)+'. '+esc(p[0])+'</button>'; });
+      html+='</div></details>';
+    }
     s.points.forEach(function(p,i){
       var star=isFav(s.id,i)?'★':'☆';
-      html+='<div class="card pt" id="pt-'+s.id+'-'+i+'"><h3>'+esc(p[0])+'<button class="star" data-fav="'+s.id+'#'+i+'" data-title="'+esc(p[0])+'" aria-label="收藏">'+star+'</button></h3><div class="'+(st.reciteMode?'blurred':'')+'">'+p[1]+'</div>';
+      html+='<div class="card pt" id="pt-'+s.id+'-'+i+'"><h3>'+esc(p[0])+'<button class="star" data-fav="'+s.id+'#'+i+'" data-title="'+esc(p[0])+'" aria-label="收藏">'+star+'</button></h3><div class="ptx '+(st.reciteMode?'blurred':'')+'">'+p[1]+'</div>';
       if(p[2]&&p[2].length>=4){ var dr=p[2];
         html+='<details class="mini drill" data-key="'+s.id+'#'+i+'"><summary>一题一练（点开做）</summary><p><strong>练：</strong>'+esc(dr[0])+'</p>';
         dr[1].forEach(function(opt,oi){ html+='<button class="dopt" data-oi="'+oi+'" data-ans="'+dr[2]+'">'+String.fromCharCode(65+oi)+'. '+esc(opt)+'</button> '; });
@@ -201,6 +213,10 @@ a{color:var(--accent);text-underline-offset:.2em}
     main.querySelectorAll('.dopt').forEach(function(b){b.onclick=function(){var d=b.closest('.drill');if(!d)return;var ans=Number(b.getAttribute('data-ans')),oi=Number(b.getAttribute('data-oi'));d.querySelectorAll('.dopt').forEach(function(x){x.classList.remove('ok','no');});b.classList.add(oi===ans?'ok':'no');var da=d.querySelector('.dans');if(da)da.hidden=false;try{var k=d.getAttribute('data-key');if(k){var rec=st.drills[k]||{t:0,c:0};rec.t++;if(oi===ans){rec.c++;if(st.wrong&&st.wrong[k]){delete st.wrong[k];}}else{if(!st.wrong)st.wrong={};st.wrong[k]=(st.wrong[k]||0)+1;}st.drills[k]=rec;save();}}catch(e){}};});
     highlightTerms(main); bindTerms(main);
     if(pendingIndex!==null&&pendingIndex>=0){ var tgt=document.getElementById('pt-'+s.id+'-'+pendingIndex); pendingIndex=null; if(tgt){ tgt.classList.add('flash'); tgt.scrollIntoView({block:'center',behavior:'smooth'}); } }
+    main.querySelectorAll('[data-toc]').forEach(function(b){ b.onclick=function(){
+      var parts=b.getAttribute('data-toc').split('#'); var el=document.getElementById('pt-'+parts[0]+'-'+parts[1]);
+      if(el){ el.scrollIntoView({block:'start'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+    }; });
     main.querySelectorAll('[data-fav]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-fav').split('#');toggleFav(k[0],Number(k[1]),b.getAttribute('data-title'));};});
     main.querySelectorAll('[data-submit-inline]').forEach(function(b){b.onclick=function(){
       var sec=sectionById(b.getAttribute('data-submit-inline')); var ok=0;
