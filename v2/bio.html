@@ -917,7 +917,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDe
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261212-38300";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261212-38400";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
@@ -1362,6 +1362,34 @@ try{
     upd();
   },420);
   setTimeout(upd,1200);
+})();
+</script>
+
+<style id="qjrandStyle">
+#qjrand{position:fixed;right:72px;bottom:22px;z-index:99999;width:44px;height:44px;border-radius:50%;
+ border:1px solid rgba(128,128,128,.45);background:rgba(127,127,127,.16);color:inherit;font-size:19px;
+ cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;backdrop-filter:blur(4px)}
+#qjrand:active{transform:scale(.94)}
+.qjflash{animation:qjflash 1.1s ease-out 1}
+@keyframes qjflash{0%{background:rgba(59,130,246,.35)}100%{background:transparent}}
+</style>
+<button id="qjrand" aria-label="随机复习一条" title="随机复习一条">🎲</button>
+<script>
+(function(){
+  var b=document.getElementById('qjrand'); if(!b) return;
+  b.onclick=function(){
+    try{
+      var hs=[].slice.call(document.querySelectorAll('h1,h2,h3')).filter(function(h){
+        var t=(h.textContent||'').trim();
+        return t && t.length<=40 && (h.offsetParent!==null || h.getBoundingClientRect().height>0);
+      });
+      if(!hs.length){ return; }
+      var pick=hs[Math.floor(Math.random()*hs.length)];
+      pick.scrollIntoView({block:'center',behavior:'smooth'});
+      pick.classList.remove('qjflash'); void pick.offsetWidth; pick.classList.add('qjflash');
+      setTimeout(function(){ pick.classList.remove('qjflash'); }, 1400);
+    }catch(e){}
+  };
 })();
 </script>
 </body><style id="ann-style">
