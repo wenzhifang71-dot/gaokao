@@ -62,6 +62,7 @@ summary{cursor:pointer;font-weight:650;color:var(--muted)}
 .tocList{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-right:4px}
 .tocList button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:9px;padding:7px 10px;text-align:left;font-size:14px;line-height:1.4;cursor:pointer}
 .tocList button:active{opacity:.7}
+#readbar{position:fixed;top:0;left:0;height:3px;width:0;background:#3b82f6;z-index:99999;transition:width .08s linear;pointer-events:none;border-radius:0 2px 2px 0}
 #selTool{position:fixed;z-index:99990;display:none;gap:2px;background:var(--paper,#fff);color:inherit;border:1px solid var(--line,#ccc);border-radius:10px;padding:3px;box-shadow:0 6px 20px rgba(0,0,0,.22);max-width:96vw;flex-wrap:wrap;flex-direction:row;align-items:center}
 #selTool button{border:0;background:transparent;color:inherit;font-size:13px;padding:6px 8px;border-radius:7px;cursor:pointer;touch-action:manipulation}
 #selTool button:hover{background:rgba(127,127,127,.14)}
@@ -110,7 +111,7 @@ footer{max-width:1060px;margin:26px auto 0;padding:0 14px;color:var(--muted);fon
 a{color:var(--accent);text-underline-offset:.2em}
 #toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,35,28,.95);color:#fff;border:1px solid #7bd0a8;border-radius:12px;padding:10px 16px;font-size:14px;z-index:9999;display:none;max-width:86vw;text-align:center}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261212-35200</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261212-35300</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -223,6 +224,7 @@ a{color:var(--accent);text-underline-offset:.2em}
       html+='<p><button class="primary" data-submit-inline="'+s.id+'">提交小问</button></p></details>';
     }
     main.innerHTML=html;
+    try{var _sp=(st.scrollPos||{})[s.id]||0; if(_sp>0){ setTimeout(function(){ try{window.scrollTo(0,_sp);}catch(e){} },30); } }catch(e){}
     main.querySelector('[data-back]').onclick=function(){curSection=null;render();};
     var rm=main.querySelector('[data-recitemode]'); if(rm){rm.onclick=function(){st.reciteMode=!st.reciteMode;save();renderSection(s);};}
     main.querySelectorAll('.blurred').forEach(function(el){el.onclick=function(){el.classList.remove('blurred');};});
@@ -467,6 +469,23 @@ a{color:var(--accent);text-underline-offset:.2em}
     if(st.page==='progress'){renderProgress();return;}
     renderSections();
   }
+  /* ---------- 阅读进度条 + 位置记忆 ---------- */
+  (function(){
+    var rb=document.createElement('div'); rb.id='readbar'; document.body.appendChild(rb);
+    var tick=false;
+    function upd(){
+      try{
+        var el=document.documentElement;
+        var max=(el.scrollHeight-el.clientHeight)||0;
+        var pct=max>0?Math.max(0,Math.min(100,(el.scrollTop||window.pageYOffset||0)/max*100)):0;
+        rb.style.width=pct.toFixed(2)+'%';
+        if(curSection){ st.scrollPos=st.scrollPos||{}; st.scrollPos[curSection]=Math.round(el.scrollTop||window.pageYOffset||0); if(!tick){tick=true;setTimeout(function(){tick=false;save();},800);} }
+      }catch(e){}
+    }
+    window.addEventListener('scroll',upd,{passive:true});
+    window.addEventListener('resize',upd,{passive:true});
+    upd();
+  })();
   window.__app={st:st,save:save,render:render,toast:toast,esc:esc};
   render();
 })();
