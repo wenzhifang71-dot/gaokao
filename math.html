@@ -112,6 +112,7 @@ figure.fig .fignote{font-size:13px;color:var(--muted);margin:6px 0 0;text-align:
 footer{max-width:1060px;margin:26px auto 0;padding:0 14px;color:var(--muted);font-size:12px;line-height:1.9}
 a{color:var(--accent);text-underline-offset:.2em}
 #toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,35,28,.95);color:#fff;border:1px solid #7bd0a8;border-radius:12px;padding:10px 16px;font-size:14px;z-index:9999;display:none;max-width:86vw;text-align:center}
+.q10mode button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
 .q10opts{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .q10opts button{text-align:left}
 .q10opts button.right{border-color:#2b7a4b;color:#2b7a4b}
@@ -142,7 +143,7 @@ a{color:var(--accent);text-underline-offset:.2em}
 .fsgrp{display:inline-flex;gap:2px;align-items:center;margin-right:6px}
 .fsgrp button{padding:4px 8px;font-size:13px}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261213-01000</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261213-01100</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -571,8 +572,13 @@ a{color:var(--accent);text-underline-offset:.2em}
     main.querySelectorAll('[data-dggo]').forEach(function(b){ b.onclick=function(){ curSection=b.getAttribute('data-dggo'); pendingIndex=Number(b.getAttribute('data-pt')); st.page='kb'; save(); render(); }; });
   }
   function renderQuizTen(){
-    var pool=_drillPool();
-    if(!pool.length){ main.innerHTML='<h1>10 题小测</h1><p class="muted">题库为空。</p>'; return; }
+    var allPool=_drillPool();
+    if(!allPool.length){ main.innerHTML='<h1>10 题小测</h1><p class="muted">题库为空。</p>'; return; }
+    var mode=st.q10mode||'all';
+    var pool=allPool;
+    if(mode==='wrong') pool=allPool.filter(function(x){ return (st.wrong||{})[x.key]; });
+    else if(mode==='new') pool=allPool.filter(function(x){ return !(st.drills||{})[x.key]; });
+    if(!pool.length){ pool=allPool; }
     var q=st.q10;
     var valid=q && q.keys && q.keys.length===10 && q.keys.every(function(k){ var f=pool.filter(function(x){return x.key===k;}); return f.length>0; });
     if(!valid){
@@ -589,6 +595,9 @@ a{color:var(--accent);text-underline-offset:.2em}
     q.keys.forEach(function(k){ if(ans[k]!==undefined){ answered++; if(ans[k]===byKey[k].drill[2]) correct++; } });
     var html='<h1>10 题小测 <span class="tag">'+answered+' / '+q.keys.length+'</span></h1>';
     html+='<p class="muted">随机抽题，点选项立即判分；错题自动进错题本。</p>';
+    var _wN=allPool.filter(function(x){ return (st.wrong||{})[x.key]; }).length;
+    var _nN=allPool.filter(function(x){ return !(st.drills||{})[x.key]; }).length;
+    html+='<p class="q10mode"><button id="q10modeAll" class="'+(mode==='all'?'on':'')+'">全部题库</button> <button id="q10modeWrong" class="'+(mode==='wrong'?'on':'')+'">只抽错题（'+_wN+'）</button> <button id="q10modeNew" class="'+(mode==='new'?'on':'')+'">只抽没做过的（'+_nN+'）</button></p>';
     if(answered===q.keys.length){
       html+='<div class="card"><h3>本次成绩</h3><p>答对 <b>'+correct+'</b> / '+q.keys.length+'　正确率 <b>'+Math.round(correct*100/q.keys.length)+'%</b></p></div>';
     }
@@ -616,6 +625,10 @@ a{color:var(--accent);text-underline-offset:.2em}
     });
     main.innerHTML=html;
     document.getElementById('q10new').onclick=function(){ st.q10=null; save(); renderQuizTen(); window.scrollTo(0,0); };
+    function _setMode(m){ st.q10mode=m; st.q10=null; save(); renderQuizTen(); window.scrollTo(0,0); }
+    var _m1=document.getElementById('q10modeAll'); if(_m1) _m1.onclick=function(){ _setMode('all'); };
+    var _m2=document.getElementById('q10modeWrong'); if(_m2) _m2.onclick=function(){ _setMode('wrong'); };
+    var _m3=document.getElementById('q10modeNew'); if(_m3) _m3.onclick=function(){ _setMode('new'); };
     main.querySelectorAll('[data-q10]').forEach(function(b){
       b.onclick=function(){
         var qi=parseInt(b.getAttribute('data-q10'),10), oi=parseInt(b.getAttribute('data-opt'),10);
