@@ -112,12 +112,15 @@ figure.fig .fignote{font-size:13px;color:var(--muted);margin:6px 0 0;text-align:
 footer{max-width:1060px;margin:26px auto 0;padding:0 14px;color:var(--muted);font-size:12px;line-height:1.9}
 a{color:var(--accent);text-underline-offset:.2em}
 #toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,35,28,.95);color:#fff;border:1px solid #7bd0a8;border-radius:12px;padding:10px 16px;font-size:14px;z-index:9999;display:none;max-width:86vw;text-align:center}
+.secTable{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.secTable th,.secTable td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
+.secTable th{font-weight:700;color:var(--muted)}
 .secnav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
 .secnav button{flex:1 1 auto;max-width:48%;text-align:center;font-size:13px;padding:8px 10px}
 .fsgrp{display:inline-flex;gap:2px;align-items:center;margin-right:6px}
 .fsgrp button{padding:4px 8px;font-size:13px}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">地理 · 高考<small>基础班体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>内容依据《地理基础班讲义》与统编教材整理 · 单文件离线 · 数据只存本机 · 版本 20261212-38400</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">地理 · 高考<small>基础班体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>内容依据《地理基础班讲义》与统编教材整理 · 单文件离线 · 数据只存本机 · 版本 20261212-38500</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -306,6 +309,25 @@ a{color:var(--accent);text-underline-offset:.2em}
     html+='<div class="card"><h3>总体</h3><p>总条目 <b>'+total+'</b>　会 <b style="color:#2b7a4b">'+known+'</b>　不会 <b style="color:#a33">'+unknown+'</b>　未评 '+unrated+'</p><p>已评掌握率：<b>'+rate+'%</b>（'+(known+unknown)+' / '+total+' 已评）</p></div>';
     var wrongN3=0; var _w3=st.wrong||{}; for(var _k3 in _w3){ if(_w3[_k3]) wrongN3++; }
     html+='<div class="card"><h3>一题一练</h3><p>题目总数 <b>'+dTotal+'</b>　已做 <b>'+dDone+'</b>　作答 <b>'+dT+'</b> 次　答对 <b>'+dC+'</b> 次</p><p>练习正确率：<b>'+dRate+'%</b>　错题 <b>'+wrongN3+'</b> 道</p><p><button id="clearWrong2">清空错题本</button></p></div>';
+    var _secRows='';
+    DATA.sections.forEach(function(s){
+      var n=0; (s.points||[]).forEach(function(p){ if(p[2]&&p[2].length>=4) n++; });
+      if(!n) return;
+      var done=0, tms=0, cor=0, wr=0;
+      (s.points||[]).forEach(function(p,i){
+        if(!(p[2]&&p[2].length>=4)) return;
+        var k=s.id+'#'+i; var r=drills[k];
+        if(r&&r.t>0){ done++; tms+=r.t||0; cor+=r.c||0; }
+        if((st.wrong||{})[k]) wr++;
+      });
+      var rt=tms>0?Math.round(cor*100/tms):0;
+      _secRows+='<tr><td>'+esc(s.title)+'</td><td>'+n+'</td><td>'+done+'</td><td>'+(tms?rt+'%':'-')+'</td><td>'+(wr||'')+'</td></tr>';
+    });
+    if(_secRows){
+      html+='<details class="mini"><summary>分小节练习情况（点开看）</summary>'
+        +'<table class="secTable"><tr><th>小节</th><th>题数</th><th>已做</th><th>正确率</th><th>错题</th></tr>'
+        +_secRows+'</table></details>';
+    }
     var _allf=[]; DATA.sections.forEach(function(s){ (s.figures||[]).forEach(function(f){ _allf.push(f); }); });
     if(_allf.length){ var _pick3=[]; var _used={}; var _guard=0;
       while(_pick3.length<3 && _guard<60){ _guard++; var _ri=Math.floor(Math.random()*_allf.length); if(_used[_ri])continue; _used[_ri]=1; _pick3.push(_allf[_ri]); }
