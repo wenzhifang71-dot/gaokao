@@ -130,7 +130,7 @@ a{color:var(--accent);text-underline-offset:.2em}
 .fsgrp{display:inline-flex;gap:2px;align-items:center;margin-right:6px}
 .fsgrp button{padding:4px 8px;font-size:13px}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">地理 · 高考<small>基础班体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>内容依据《地理基础班讲义》与统编教材整理 · 单文件离线 · 数据只存本机 · 版本 20261212-39600</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">地理 · 高考<small>基础班体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>内容依据《地理基础班讲义》与统编教材整理 · 单文件离线 · 数据只存本机 · 版本 20261212-39800</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -608,6 +608,13 @@ a{color:var(--accent);text-underline-offset:.2em}
   }
   function renderSettings(){
     var html='<h1>设置与备份</h1>'
+      +'<div class="card"><h3>怎么用（30 秒上手）</h3><ul class="muted">'
+      +'<li>顶部导航：背诵资料 / 背诵清单 / 默写 / 进度 / 我的夹子 / 小问 / 设置。</li>'
+      +'<li>右下角 ☰：资料目录、随机一讲、闪卡模式、10 题小测、批注、朗读、回顶。</li>'
+      +'<li>长按正文选中文字：查百科、搜索、划线、批注、朗读、复制。</li>'
+      +'<li>看一段后可在「进度」看掌握率与分小节练习表。</li>'
+      +'<li>「设置」可调字号、深浅色、导出备份、恢复每日自动快照。</li>'
+      +'<li>全部数据只存本机（localStorage），不上传。</li></ul></div>'
       +'<div class="card"><h3>外观</h3><p><button id="themeBtn">'+(st.theme==='dark'?'☀ 切到浅色':'☾ 切到深色')+'</button>　字号 <button id="fsMinus">A-</button> <button id="fsReset">A</button> <button id="fsPlus">A+</button></p></div>'
       +'<div class="card"><h3>自动快照</h3><p class="muted">每天首次打开自动存一份快照，最多保留最近 3 天。'+snapList().map(function(s){return ' '+s.d;}).join(' · ')+'</p><p><button id="snapBtn">恢复最近一次自动快照</button></p></div>'
     +'<div class="card"><h3>数据备份</h3><p class="muted">收藏、小问记录存在本机浏览器；换设备/清缓存前可导出。</p><p><button id="backupBtn">导出全部数据（JSON）</button></p><p><textarea id="importArea" rows="4" style="width:100%" placeholder="粘贴之前导出的 JSON"></textarea></p><p><button id="importBtn">导入恢复</button> <button id="clearBtn">清空本 app 数据</button></p></div>'
