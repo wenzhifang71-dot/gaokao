@@ -143,7 +143,7 @@ a{color:var(--accent);text-underline-offset:.2em}
 .fsgrp{display:inline-flex;gap:2px;align-items:center;margin-right:6px}
 .fsgrp button{padding:4px 8px;font-size:13px}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">地理 · 高考<small>基础班体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>内容依据《地理基础班讲义》与统编教材整理 · 单文件离线 · 数据只存本机 · 版本 20261213-01700</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">地理 · 高考<small>基础班体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>内容依据《地理基础班讲义》与统编教材整理 · 单文件离线 · 数据只存本机 · 版本 20261213-01800</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -193,6 +193,13 @@ a{color:var(--accent);text-underline-offset:.2em}
     if(!confirm('恢复 '+a[0].d+' 的自动快照？当前进度会被覆盖。')) return;
     try{ var o=JSON.parse(a[0].data); Object.assign(st,o); save(); applyTheme(); toast('已恢复 '+a[0].d+' 的快照'); render(); }catch(e){ toast('快照损坏'); }
   }
+  try{
+    var _t=_today();
+    var _yd=new Date(); _yd.setDate(_yd.getDate()-1);
+    var _ys=_yd.getFullYear()+'-'+String(_yd.getMonth()+1).padStart(2,'0')+'-'+String(_yd.getDate()).padStart(2,'0');
+    st.visit=st.visit||{last:'', streak:0};
+    if(st.visit.last!==_t){ st.visit.streak=(st.visit.last===_ys)?((st.visit.streak||0)+1):1; st.visit.last=_t; save(); }
+  }catch(e){}
   snapSave();
   function toast(m){var d=document.getElementById('toast'); d.textContent=m; d.style.display='block'; clearTimeout(d._t); d._t=setTimeout(function(){d.style.display='none';},2000);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -506,6 +513,7 @@ a{color:var(--accent);text-underline-offset:.2em}
   function renderPlan(){
     var p=_planGet();
     var html='<h1>今日清单 <span class="tag">'+_today()+'</span></h1>';
+    if(st.visit&&st.visit.streak) html+='<p class="muted">已连续学习 <b>'+st.visit.streak+'</b> 天，保持住。</p>';
     html+='<p class="muted">先做「学前诊断」，再按诊断结果生成今日清单；也可以在任何一讲标题旁点「＋今日」手动加入。完成后点「完成」打勾。</p>';
     var doneN=p.items.filter(function(x){return x.done;}).length;
     html+='<p><button id="planGen">按诊断/错题/重点生成今日清单</button>';
@@ -715,7 +723,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     var dRate=dT>0?Math.round(dC*100/dT):0;
     var dDone=0; for(var dk2 in drills){ if(drills[dk2].t>0) dDone++; }
     var html='<h1>背诵进度</h1><p class="muted">来自「默写」页的会/不会自评；掌握率 = 会 ÷ 已评。</p>';
-    html+='<div class="card"><h3>总体</h3><p>总条目 <b>'+total+'</b>　会 <b style="color:#2b7a4b">'+known+'</b>　不会 <b style="color:#a33">'+unknown+'</b>　未评 '+unrated+'</p><p>已评掌握率：<b>'+rate+'%</b>（'+(known+unknown)+' / '+total+' 已评）</p></div>';
+    html+='<div class="card"><h3>总体</h3>'+(st.visit&&st.visit.streak?'<p>已连续学习 <b>'+st.visit.streak+'</b> 天</p>':'')+'<p>总条目 <b>'+total+'</b>　会 <b style="color:#2b7a4b">'+known+'</b>　不会 <b style="color:#a33">'+unknown+'</b>　未评 '+unrated+'</p><p>已评掌握率：<b>'+rate+'%</b>（'+(known+unknown)+' / '+total+' 已评）</p></div>';
     var wrongN3=0; var _w3=st.wrong||{}; for(var _k3 in _w3){ if(_w3[_k3]) wrongN3++; }
     html+='<div class="card"><h3>一题一练</h3><p>题目总数 <b>'+dTotal+'</b>　已做 <b>'+dDone+'</b>　作答 <b>'+dT+'</b> 次　答对 <b>'+dC+'</b> 次</p><p>练习正确率：<b>'+dRate+'%</b>　错题 <b>'+wrongN3+'</b> 道</p><p><button id="goWrongPage">查看错题本（'+wrongN3+'）</button> <button id="clearWrong2">清空错题本</button></p></div>';
     var _secRows='';
