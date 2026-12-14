@@ -143,7 +143,7 @@ a{color:var(--accent);text-underline-offset:.2em}
 .fsgrp{display:inline-flex;gap:2px;align-items:center;margin-right:6px}
 .fsgrp button{padding:4px 8px;font-size:13px}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261213-01100</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261213-01200</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -246,7 +246,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     b.textContent=st.figfavs[key]?'★':'☆';
     save();
   });
-  window.__GA={DATA:DATA,st:st,render:render,save:save,esc:esc,renderDictation:renderDictation,renderProgress:renderProgress,setCur:function(v){curSection=v;pendingIndex=null;},getCur:function(){return curSection;},renderCards:renderCards,goCards:function(){st.page='cards';curSection=null;save();render();window.scrollTo(0,0);},goQuiz10:function(){st.page='quiz10';curSection=null;save();render();window.scrollTo(0,0);},goFocus:function(){st.page='focus';curSection=null;save();render();window.scrollTo(0,0);},goPlan:function(){st.page='plan';curSection=null;save();render();window.scrollTo(0,0);},goDiag:function(){st.page='diag';curSection=null;save();render();window.scrollTo(0,0);}};
+  window.__GA={DATA:DATA,st:st,render:render,save:save,esc:esc,renderDictation:renderDictation,renderProgress:renderProgress,setCur:function(v){curSection=v;pendingIndex=null;},getCur:function(){return curSection;},renderCards:renderCards,goCards:function(){st.page='cards';curSection=null;save();render();window.scrollTo(0,0);},goQuiz10:function(){st.page='quiz10';curSection=null;save();render();window.scrollTo(0,0);},goFocus:function(){st.page='focus';curSection=null;save();render();window.scrollTo(0,0);},goPlan:function(){st.page='plan';curSection=null;save();render();window.scrollTo(0,0);},goDiag:function(){st.page='diag';curSection=null;save();render();window.scrollTo(0,0);},goWrong:function(){st.page='wrong';curSection=null;save();render();window.scrollTo(0,0);}};
   function bindSearch(){var inp=document.getElementById('search'); if(inp){inp.oninput=function(){search=inp.value;renderSections();var i2=document.getElementById('search');if(i2){i2.focus();i2.setSelectionRange(i2.value.length,i2.value.length);}};}}
   function _ptTags(title, body){
     var s=(String(title||'')+' '+String(body||'')).replace(/<[^>]+>/g,' ');
@@ -468,6 +468,41 @@ a{color:var(--accent);text-underline-offset:.2em}
     save();
     return n;
   }
+  function renderWrong(){
+    var pool=_drillPool(), byKey={};
+    pool.forEach(function(x){ byKey[x.key]=x; });
+    var w=st.wrong||{};
+    var keys=Object.keys(w).filter(function(k){ return byKey[k]; });
+    var html='<h1>错题本 <span class="tag">'+keys.length+'</span></h1>';
+    html+='<p class="muted">做错的题自动收进来；小测里答对会自动移出。点「去这一讲」回到原讲复习。</p>';
+    html+='<p><button id="wrongQuiz">只抽错题做小测</button> ';
+    if(keys.length) html+='<button id="wrongClear">清空错题本</button>';
+    html+='</p>';
+    if(!keys.length){
+      html+='<div class="card"><p class="muted">错题本目前是空的。做「10 题小测」或「学前诊断」时答错的题会自动进来。</p></div>';
+    }else{
+      var bySec={};
+      keys.forEach(function(k){ var it=byKey[k]; if(!bySec[it.sid]) bySec[it.sid]={st:it.st, items:[]}; bySec[it.sid].items.push(it); });
+      Object.keys(bySec).forEach(function(sid){
+        var g=bySec[sid];
+        html+='<h2>'+esc(g.st)+' <span class="tag">'+g.items.length+'</span></h2>';
+        g.items.forEach(function(it){
+          var d=it.drill;
+          html+='<div class="card"><h3>'+esc(it.title)+'</h3><p>'+d[0]+'</p><div class="q10opts">';
+          d[1].forEach(function(op,oi){
+            html+='<button'+(oi===d[2]?' class="right"':'')+'>'+String.fromCharCode(65+oi)+'. '+esc(op)+'</button>';
+          });
+          html+='</div><p class="q10exp">正确答案：'+String.fromCharCode(65+d[2])+'　'+esc(d[3]||'')+'</p>';
+          html+='<p><button data-wgo="'+it.sid+'" data-pt="'+it.i+'">去这一讲</button> <button data-wdel="'+esc(it.key)+'">移出错题本</button></p></div>';
+        });
+      });
+    }
+    main.innerHTML=html;
+    var wq=document.getElementById('wrongQuiz'); if(wq) wq.onclick=function(){ st.q10mode='wrong'; st.q10=null; st.page='quiz10'; curSection=null; save(); render(); window.scrollTo(0,0); };
+    var wc=document.getElementById('wrongClear'); if(wc) wc.onclick=function(){ st.wrong={}; save(); renderWrong(); toast('错题本已清空'); };
+    main.querySelectorAll('[data-wgo]').forEach(function(b){ b.onclick=function(){ curSection=b.getAttribute('data-wgo'); pendingIndex=Number(b.getAttribute('data-pt')); st.page='kb'; save(); render(); }; });
+    main.querySelectorAll('[data-wdel]').forEach(function(b){ b.onclick=function(){ var k=b.getAttribute('data-wdel'); if(st.wrong) delete st.wrong[k]; save(); renderWrong(); }; });
+  }
   function renderPlan(){
     var p=_planGet();
     var html='<h1>今日清单 <span class="tag">'+_today()+'</span></h1>';
@@ -682,7 +717,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     var html='<h1>背诵进度</h1><p class="muted">来自「默写」页的会/不会自评；掌握率 = 会 ÷ 已评。</p>';
     html+='<div class="card"><h3>总体</h3><p>总条目 <b>'+total+'</b>　会 <b style="color:#2b7a4b">'+known+'</b>　不会 <b style="color:#a33">'+unknown+'</b>　未评 '+unrated+'</p><p>已评掌握率：<b>'+rate+'%</b>（'+(known+unknown)+' / '+total+' 已评）</p></div>';
     var wrongN3=0; var _w3=st.wrong||{}; for(var _k3 in _w3){ if(_w3[_k3]) wrongN3++; }
-    html+='<div class="card"><h3>一题一练</h3><p>题目总数 <b>'+dTotal+'</b>　已做 <b>'+dDone+'</b>　作答 <b>'+dT+'</b> 次　答对 <b>'+dC+'</b> 次</p><p>练习正确率：<b>'+dRate+'%</b>　错题 <b>'+wrongN3+'</b> 道</p><p><button id="clearWrong2">清空错题本</button></p></div>';
+    html+='<div class="card"><h3>一题一练</h3><p>题目总数 <b>'+dTotal+'</b>　已做 <b>'+dDone+'</b>　作答 <b>'+dT+'</b> 次　答对 <b>'+dC+'</b> 次</p><p>练习正确率：<b>'+dRate+'%</b>　错题 <b>'+wrongN3+'</b> 道</p><p><button id="goWrongPage">查看错题本（'+wrongN3+'）</button> <button id="clearWrong2">清空错题本</button></p></div>';
     var _secRows='';
     DATA.sections.forEach(function(s){
       var n=0; (s.points||[]).forEach(function(p){ if(p[2]&&p[2].length>=4) n++; });
@@ -717,6 +752,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     var gd=document.getElementById('goDict'); if(gd)gd.onclick=function(){ st.page='dictation'; save(); render(); window.scrollTo(0,0); };
     main.querySelectorAll('[data-prac]').forEach(function(b){ b.onclick=function(){ st.dictFilter=true; st.dictSection=b.getAttribute('data-prac'); st.page='dictation'; save(); render(); window.scrollTo(0,0); }; });
     var cw2=document.getElementById('clearWrong2'); if(cw2)cw2.onclick=function(){ if(confirm('清空错题本？')){ st.wrong={}; save(); renderProgress(); } };
+    var gw=document.getElementById('goWrongPage'); if(gw) gw.onclick=function(){ st.page='wrong'; curSection=null; save(); render(); window.scrollTo(0,0); };
     var rd=document.getElementById('resetDict'); if(rd)rd.onclick=function(){ if(confirm('确定清空全部会/不会标记和一题一练记录？')){ st.dict={}; st.drills={}; st.wrong={}; st.dictFilter=false; save(); renderProgress(); } };
   }
   function renderDictation(){
@@ -919,6 +955,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     if(st.page==='focus'){renderFocus();return;}
     if(st.page==='plan'){renderPlan();return;}
     if(st.page==='diag'){renderDiag();return;}
+    if(st.page==='wrong'){renderWrong();return;}
     renderSections();
   }
   /* ---------- 阅读进度条 + 位置记忆 ---------- */
@@ -1140,7 +1177,7 @@ a{color:var(--accent);text-underline-offset:.2em}
       built=true;
       var h='<div class="fabHead"><b>快速跳转</b><button id="fabClose" class="fabX">✕ 关闭</button></div>';
       h+='<div class="fabRow"><button data-fab="home">资料目录</button><button data-fab="top">回到顶部</button>'
-        +'<button data-fab="dict">默写</button><button data-fab="prog">进度</button><button data-fab="random">随机一讲</button><button data-fab="cards">闪卡模式</button><button data-fab="quiz10">10 题小测</button><button data-fab="focus">重点难点</button><button data-fab="diag">学前诊断</button><button data-fab="plan">今日清单</button>'
+        +'<button data-fab="dict">默写</button><button data-fab="prog">进度</button><button data-fab="random">随机一讲</button><button data-fab="cards">闪卡模式</button><button data-fab="quiz10">10 题小测</button><button data-fab="focus">重点难点</button><button data-fab="diag">学前诊断</button><button data-fab="plan">今日清单</button><button data-fab="wrong">错题本</button>'
         +'<button data-fab="ann">批注（'+window.__ANN.count()+'）</button><button data-fab="speak">朗读本页</button></div>';
       h+='<div class="fabList">';
       A.DATA.sections.forEach(function(s){ h+='<button data-fabsec="'+s.id+'">'+A.esc(s.title)+'</button>'; });
@@ -1159,6 +1196,7 @@ a{color:var(--accent);text-underline-offset:.2em}
           if(act2==='focus'){ if(A2.goFocus) A2.goFocus(); hidePanel(); return; }
           if(act2==='diag'){ if(A2.goDiag) A2.goDiag(); hidePanel(); return; }
           if(act2==='plan'){ if(A2.goPlan) A2.goPlan(); hidePanel(); return; }
+          if(act2==='wrong'){ if(A2.goWrong) A2.goWrong(); hidePanel(); return; }
           if(act2==='prog'){ A2.renderProgress(); hidePanel(); window.scrollTo(0,0); return; }
           A2.setCur(null); A2.render(); hidePanel(); window.scrollTo(0,0);
         };
