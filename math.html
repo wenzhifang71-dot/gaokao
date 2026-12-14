@@ -125,6 +125,10 @@ a{color:var(--accent);text-underline-offset:.2em}
 .secTable{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
 .secTable th,.secTable td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
 .secTable th{font-weight:700;color:var(--muted)}
+.homebtns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.addplan{font-size:11px;padding:2px 7px;margin-left:6px;border-radius:8px;vertical-align:middle}
+.planitem.done{opacity:.6}
+.planitem.done h3{text-decoration:line-through}
 .focusbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 12px;background:var(--mark)}
 .focusbox b{display:block;margin-bottom:6px}
 .focusbox p{margin:6px 0;line-height:2}
@@ -138,7 +142,7 @@ a{color:var(--accent);text-underline-offset:.2em}
 .fsgrp{display:inline-flex;gap:2px;align-items:center;margin-right:6px}
 .fsgrp button{padding:4px 8px;font-size:13px}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261213-00500</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261213-00600</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -212,6 +216,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     if(curSection){renderSection(sectionById(curSection));return;}
     var list=listSections();
     var html='<h1>'+esc(DATA.title)+'</h1><p class="muted">'+esc(DATA.subtitle)+'</p>';
+    html+='<p class="homebtns"><button id="homeDiag">🎯 学前诊断（8 题）</button> <button id="homePlan">📋 今日清单</button> <button id="homeFocus">🔥 重点难点</button></p>';
     html+='<div class="searchbox"><input id="search" type="search" placeholder="搜索概念、关键词…" value="'+esc(search)+'"></div>';
     if(!list.length){main.innerHTML=html+'<p class="muted">没有匹配的内容。</p>';bindSearch();return;}
     if(search){ var pm=[]; DATA.sections.forEach(function(s){ (s.points||[]).forEach(function(p,i){ var plain=String(p[1]).replace(/<[^>]+>/g,''); if((p[0]+' '+plain).toLowerCase().indexOf(search.toLowerCase())>=0){ pm.push({sec:s.id,i:i,title:s.title,pt:p[0],snip:plain.slice(0,90)}); } }); });
@@ -225,6 +230,9 @@ a{color:var(--accent);text-underline-offset:.2em}
       return '<div class="card">'+(s.figures&&s.figures.length?('<div class="cardThumb">'+s.figures[0][1]+'</div>'):'')+'<h3>'+esc(s.title)+'<span class="tag">'+esc(s.tag||'')+'</span></h3><p class="muted">'+esc(s.brief)+'</p><p><button class="primary" data-open="'+s.id+'">开始背诵</button> <span class="muted">'+(s.quiz&&s.quiz.length?('学完可做 '+s.quiz.length+' 个小问'):'')+'</span></p></div>';
     }).join('')+'</div>'; });
     main.innerHTML=html; bindSearch();
+    var _hd=document.getElementById('homeDiag'); if(_hd) _hd.onclick=function(){ st.page='diag'; curSection=null; save(); render(); window.scrollTo(0,0); };
+    var _hp=document.getElementById('homePlan'); if(_hp) _hp.onclick=function(){ st.page='plan'; curSection=null; save(); render(); window.scrollTo(0,0); };
+    var _hf=document.getElementById('homeFocus'); if(_hf) _hf.onclick=function(){ st.page='focus'; curSection=null; save(); render(); window.scrollTo(0,0); };
     main.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){curSection=b.getAttribute('data-open'); var pv=b.getAttribute('data-pt'); pendingIndex=(pv===null?null:Number(pv)); render(); if(pendingIndex===null) window.scrollTo(0,0);};});
   }
   document.addEventListener('click',function(ev){
@@ -237,7 +245,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     b.textContent=st.figfavs[key]?'★':'☆';
     save();
   });
-  window.__GA={DATA:DATA,st:st,render:render,save:save,esc:esc,renderDictation:renderDictation,renderProgress:renderProgress,setCur:function(v){curSection=v;pendingIndex=null;},getCur:function(){return curSection;},renderCards:renderCards,goCards:function(){st.page='cards';curSection=null;save();render();window.scrollTo(0,0);},goQuiz10:function(){st.page='quiz10';curSection=null;save();render();window.scrollTo(0,0);},goFocus:function(){st.page='focus';curSection=null;save();render();window.scrollTo(0,0);}};
+  window.__GA={DATA:DATA,st:st,render:render,save:save,esc:esc,renderDictation:renderDictation,renderProgress:renderProgress,setCur:function(v){curSection=v;pendingIndex=null;},getCur:function(){return curSection;},renderCards:renderCards,goCards:function(){st.page='cards';curSection=null;save();render();window.scrollTo(0,0);},goQuiz10:function(){st.page='quiz10';curSection=null;save();render();window.scrollTo(0,0);},goFocus:function(){st.page='focus';curSection=null;save();render();window.scrollTo(0,0);},goPlan:function(){st.page='plan';curSection=null;save();render();window.scrollTo(0,0);},goDiag:function(){st.page='diag';curSection=null;save();render();window.scrollTo(0,0);}};
   function bindSearch(){var inp=document.getElementById('search'); if(inp){inp.oninput=function(){search=inp.value;renderSections();var i2=document.getElementById('search');if(i2){i2.focus();i2.setSelectionRange(i2.value.length,i2.value.length);}};}}
   function _ptTags(title, body){
     var s=(String(title||'')+' '+String(body||'')).replace(/<[^>]+>/g,' ');
@@ -275,7 +283,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     }
     s.points.forEach(function(p,i){
       var star=isFav(s.id,i)?'★':'☆';
-      html+='<div class="card pt" id="pt-'+s.id+'-'+i+'"><h3>'+esc(p[0])+'<button class="star" data-fav="'+s.id+'#'+i+'" data-title="'+esc(p[0])+'" aria-label="收藏">'+star+'</button>'; if(st.showTags!==false){ _ptTags(p[0],p[1]).forEach(function(tg){ html+='<span class="ptag '+tg[1]+'">'+tg[0]+'</span>'; }); } html+='</h3><div class="ptx '+(st.reciteMode?'blurred':'')+'">'+p[1]+'</div>';
+      html+='<div class="card pt" id="pt-'+s.id+'-'+i+'"><h3>'+esc(p[0])+'<button class="star" data-fav="'+s.id+'#'+i+'" data-title="'+esc(p[0])+'" aria-label="收藏">'+star+'</button>' +'<button class="addplan" data-addplan="'+s.id+'#'+i+'" title="加入今日清单">＋今日</button>'; if(st.showTags!==false){ _ptTags(p[0],p[1]).forEach(function(tg){ html+='<span class="ptag '+tg[1]+'">'+tg[0]+'</span>'; }); } html+='</h3><div class="ptx '+(st.reciteMode?'blurred':'')+'">'+p[1]+'</div>';
       if(p[2]&&p[2].length>=4){ var dr=p[2];
         html+='<details class="mini drill" data-key="'+s.id+'#'+i+'"><summary>一题一练（点开做）</summary><p><strong>练：</strong>'+esc(dr[0])+'</p>';
         dr[1].forEach(function(opt,oi){ html+='<button class="dopt" data-oi="'+oi+'" data-ans="'+dr[2]+'">'+String.fromCharCode(65+oi)+'. '+esc(opt)+'</button> '; });
@@ -321,6 +329,7 @@ a{color:var(--accent);text-underline-offset:.2em}
         toast('已导出本小节 TXT');
       }catch(e){ toast('导出失败'); }
     };
+    main.querySelectorAll('[data-addplan]').forEach(function(b){ b.onclick=function(){ var k=b.getAttribute('data-addplan'); var parts=k.split('#'); var sid=parts[0], pi=Number(parts[1]); var sec=sectionById(sid); if(!sec) return; var pt=(sec.points||[])[pi]; if(!pt) return; var added=_planAdd(sid,pi,pt[0],sec.title); toast(added?'已加入今日清单':'今日清单里已有这一讲'); }; });
     var rm=main.querySelector('[data-recitemode]'); if(rm){rm.onclick=function(){st.reciteMode=!st.reciteMode;save();renderSection(s);};}
     main.querySelectorAll('.blurred').forEach(function(el){el.onclick=function(){el.classList.remove('blurred');};});
     main.querySelectorAll('.dopt').forEach(function(b){b.onclick=function(){var d=b.closest('.drill');if(!d)return;var ans=Number(b.getAttribute('data-ans')),oi=Number(b.getAttribute('data-oi'));d.querySelectorAll('.dopt').forEach(function(x){x.classList.remove('ok','no');});b.classList.add(oi===ans?'ok':'no');var da=d.querySelector('.dans');if(da)da.hidden=false;try{var k=d.getAttribute('data-key');if(k){var rec=st.drills[k]||{t:0,c:0};rec.t++;if(oi===ans){rec.c++;if(st.wrong&&st.wrong[k]){delete st.wrong[k];}}else{if(!st.wrong)st.wrong={};st.wrong[k]=(st.wrong[k]||0)+1;}st.drills[k]=rec;save();}}catch(e){}};});
@@ -417,6 +426,149 @@ a{color:var(--accent);text-underline-offset:.2em}
       });
     });
     return pool;
+  }
+  function _today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function _planGet(){
+    if(!st.plan || !st.plan.items) st.plan={date:_today(), items:[]};
+    if(st.plan.date!==_today()){ st.plan={date:_today(), items:[]}; save(); }
+    return st.plan;
+  }
+  function _planAdd(sid,i,title,stitle){
+    var p=_planGet();
+    var k=sid+'#'+i;
+    if(p.items.some(function(x){return x.k===k;})) return false;
+    p.items.push({k:k, sid:sid, i:i, title:title, st:stitle||'', done:false});
+    save(); return true;
+  }
+  function _planBuild(){
+    var pool=_drillPool(), byKey={};
+    pool.forEach(function(x){ byKey[x.key]=x; });
+    var p=_planGet(); p.items=[]; p.date=_today();
+    var picked={}, n=0;
+    function add(it){
+      if(!it || picked[it.key] || n>=8) return;
+      picked[it.key]=1; n++;
+      p.items.push({k:it.key, sid:it.sid, i:it.i, title:it.title, st:it.st, done:false});
+    }
+    var d=st.diag||{};
+    (d.wrong||[]).forEach(function(k){ add(byKey[k]); });
+    Object.keys(st.wrong||{}).forEach(function(k){ add(byKey[k]); });
+    if(n<6){
+      var g=_allFocus(), arr=g.warn.concat(g.hard).concat(g.hot);
+      var used={};
+      var guard=0;
+      while(n<6 && arr.length && guard<80){
+        guard++;
+        var r=Math.floor(Math.random()*arr.length);
+        if(used[r]) continue; used[r]=1;
+        add(byKey[arr[r].sid+'#'+arr[r].i]);
+      }
+    }
+    save();
+    return n;
+  }
+  function renderPlan(){
+    var p=_planGet();
+    var html='<h1>今日清单 <span class="tag">'+_today()+'</span></h1>';
+    html+='<p class="muted">先做「学前诊断」，再按诊断结果生成今日清单；也可以在任何一讲标题旁点「＋今日」手动加入。完成后点「完成」打勾。</p>';
+    var doneN=p.items.filter(function(x){return x.done;}).length;
+    html+='<p><button id="planGen">按诊断/错题/重点生成今日清单</button>';
+    if(p.items.length) html+=' <button id="planClear">清空清单</button>';
+    html+='</p>';
+    if(!p.items.length){
+      html+='<div class="card"><p class="muted">今天还没有任务。点上面的按钮自动生成，或去任意一讲标题旁点「＋今日」。</p></div>';
+    }else{
+      html+='<div class="card"><h3>进度</h3><p>今日完成 <b>'+doneN+'</b> / '+p.items.length+'</p></div>';
+      p.items.forEach(function(it,idx){
+        html+='<div class="card planitem'+(it.done?' done':'')+'"><h3>'+(idx+1)+'. '+esc(it.title)+'</h3><p class="muted">'+esc(it.st)+'</p>';
+        html+='<p><button data-plango="'+idx+'">去学这一讲</button> <button data-planck="'+idx+'">'+(it.done?'已完成 ✓':'标记完成')+'</button> <button data-plandel="'+idx+'">移除</button></p></div>';
+      });
+    }
+    main.innerHTML=html;
+    document.getElementById('planGen').onclick=function(){
+      var n=_planBuild();
+      toast('已生成今日清单：'+n+' 条');
+      renderPlan();
+    };
+    var pc=document.getElementById('planClear');
+    if(pc) pc.onclick=function(){ var p2=_planGet(); p2.items=[]; save(); renderPlan(); };
+    main.querySelectorAll('[data-plango]').forEach(function(b){ b.onclick=function(){ var idx=Number(b.getAttribute('data-plango')); var p2=_planGet(); var it=p2.items[idx]; if(!it) return; if(st.page==='plan'){ curSection=it.sid; pendingIndex=it.i; st.page='kb'; save(); render(); } }; });
+    main.querySelectorAll('[data-planck]').forEach(function(b){ b.onclick=function(){ var idx=Number(b.getAttribute('data-planck')); var p2=_planGet(); if(p2.items[idx]){ p2.items[idx].done=!p2.items[idx].done; save(); renderPlan(); } }; });
+    main.querySelectorAll('[data-plandel]').forEach(function(b){ b.onclick=function(){ var idx=Number(b.getAttribute('data-plandel')); var p2=_planGet(); p2.items.splice(idx,1); save(); renderPlan(); }; });
+  }
+  function renderDiag(){
+    var pool=_drillPool();
+    if(!pool.length){ main.innerHTML='<h1>学前诊断</h1><p class="muted">题库为空。</p>'; return; }
+    var q=st.diag;
+    var valid=q && q.keys && q.keys.length===8 && q.keys.every(function(k){ return pool.some(function(x){return x.key===k;}); });
+    if(!valid){
+      var idx=[], used={};
+      while(idx.length<Math.min(8,pool.length)){
+        var r=Math.floor(Math.random()*pool.length);
+        if(used[r]) continue; used[r]=1; idx.push(r);
+      }
+      q={keys:idx.map(function(r){return pool[r].key;}), ans:{}, wrong:[]};
+      st.diag=q; save();
+    }
+    var byKey={}; pool.forEach(function(x){ byKey[x.key]=x; });
+    var ans=q.ans||{}, answered=0, correct=0;
+    q.keys.forEach(function(k){ if(ans[k]!==undefined){ answered++; if(ans[k]===byKey[k].drill[2]) correct++; } });
+    var html='<h1>学前诊断 <span class="tag">'+answered+' / '+q.keys.length+'</span></h1>';
+    html+='<p class="muted">先做 8 道题摸清薄弱点；答完自动诊断薄弱小节，并可生成今日清单。</p>';
+    if(answered===q.keys.length){
+      var wrongKeys=q.keys.filter(function(k){ return ans[k]!==byKey[k].drill[2]; });
+      var groups={};
+      wrongKeys.forEach(function(k){ var it=byKey[k]; if(!it) return; if(!groups[it.sid]) groups[it.sid]={st:it.st, n:0, items:[]}; groups[it.sid].n++; groups[it.sid].items.push(it); });
+      html+='<div class="card"><h3>诊断结果</h3><p>答对 <b>'+correct+'</b> / '+q.keys.length+'　正确率 <b>'+Math.round(correct*100/q.keys.length)+'%</b></p>';
+      var gw=Object.keys(groups);
+      if(!gw.length) html+='<p>全对，基础不错。可以直接开今日清单。</p>';
+      else{
+        html+='<p>薄弱小节（错题分布）：</p>';
+        gw.sort(function(a,b){ return groups[b].n-groups[a].n; }).forEach(function(sid){
+          var g=groups[sid];
+          html+='<p><b>'+esc(g.st)+'</b> 错 '+g.n+' 题：';
+          g.items.forEach(function(it){ html+='<button data-dggo="'+sid+'" data-pt="'+it.i+'">'+esc(it.title)+'</button> '; });
+          html+='</p>';
+        });
+      }
+      html+='<p><button id="diagPlan">生成今日清单并查看</button> <button id="diagAgain">重新诊断</button> <button id="diagFocus">看重点难点</button></p></div>';
+    }
+    html+='<p><button id="diagNew">重新抽 8 题</button></p>';
+    q.keys.forEach(function(k,qi){
+      var item=byKey[k]; if(!item) return;
+      var d=item.drill, chosen=ans[k];
+      html+='<div class="card q10card"><p class="muted">第 '+(qi+1)+' 题 · '+esc(item.st)+'</p>';
+      html+='<p><b>'+esc(item.title)+'</b></p>';
+      html+='<p>'+d[0]+'</p><div class="q10opts">';
+      d[1].forEach(function(op,oi){
+        var cls='';
+        if(chosen!==undefined){ if(oi===d[2]) cls=' class="right"'; else if(oi===chosen) cls=' class="wrong"'; }
+        html+='<button data-dg="'+qi+'" data-opt="'+oi+'"'+cls+'>'+esc(op)+'</button>';
+      });
+      html+='</div>';
+      if(chosen!==undefined) html+='<p class="q10exp">'+(chosen===d[2]?'✅ 答对':'❌ 答错，正确答案：'+esc(d[1][d[2]]))+'　'+esc(d[3]||'')+'</p>';
+      html+='</div>';
+    });
+    main.innerHTML=html;
+    document.getElementById('diagNew').onclick=function(){ st.diag=null; save(); renderDiag(); window.scrollTo(0,0); };
+    var dg=document.getElementById('diagAgain'); if(dg) dg.onclick=function(){ st.diag=null; save(); renderDiag(); window.scrollTo(0,0); };
+    var dp=document.getElementById('diagPlan'); if(dp) dp.onclick=function(){ _planBuild(); st.page='plan'; curSection=null; save(); render(); window.scrollTo(0,0); };
+    var df=document.getElementById('diagFocus'); if(df) df.onclick=function(){ st.page='focus'; curSection=null; save(); render(); window.scrollTo(0,0); };
+    main.querySelectorAll('[data-dg]').forEach(function(b){
+      b.onclick=function(){
+        var qi=parseInt(b.getAttribute('data-dg'),10), oi=parseInt(b.getAttribute('data-opt'),10);
+        var k=q.keys[qi]; if(!k) return;
+        if(st.diag.ans[k]!==undefined) return;
+        st.diag.ans[k]=oi;
+        var item=byKey[k];
+        if(oi!==item.drill[2]){ st.wrong=st.wrong||{}; st.wrong[k]=1; } 
+        if(st.diag.ans && Object.keys(st.diag.ans).length===q.keys.length){
+          st.diag.wrong=q.keys.filter(function(kk){ var it2=byKey[kk]; return st.diag.ans[kk]!==it2.drill[2]; }).map(function(kk){ return kk; });
+        }
+        save(); renderDiag();
+      };
+    });
+    main.querySelectorAll('[data-dggo]').forEach(function(b){ b.onclick=function(){ curSection=b.getAttribute('data-dggo'); pendingIndex=Number(b.getAttribute('data-pt')); st.page='kb'; save(); render(); }; });
   }
   function renderQuizTen(){
     var pool=_drillPool();
@@ -752,6 +904,8 @@ a{color:var(--accent);text-underline-offset:.2em}
     if(st.page==='cards'){renderCards();return;}
     if(st.page==='quiz10'){renderQuizTen();return;}
     if(st.page==='focus'){renderFocus();return;}
+    if(st.page==='plan'){renderPlan();return;}
+    if(st.page==='diag'){renderDiag();return;}
     renderSections();
   }
   /* ---------- 阅读进度条 + 位置记忆 ---------- */
@@ -973,7 +1127,7 @@ a{color:var(--accent);text-underline-offset:.2em}
       built=true;
       var h='<div class="fabHead"><b>快速跳转</b><button id="fabClose" class="fabX">✕ 关闭</button></div>';
       h+='<div class="fabRow"><button data-fab="home">资料目录</button><button data-fab="top">回到顶部</button>'
-        +'<button data-fab="dict">默写</button><button data-fab="prog">进度</button><button data-fab="random">随机一讲</button><button data-fab="cards">闪卡模式</button><button data-fab="quiz10">10 题小测</button><button data-fab="focus">重点难点</button>'
+        +'<button data-fab="dict">默写</button><button data-fab="prog">进度</button><button data-fab="random">随机一讲</button><button data-fab="cards">闪卡模式</button><button data-fab="quiz10">10 题小测</button><button data-fab="focus">重点难点</button><button data-fab="diag">学前诊断</button><button data-fab="plan">今日清单</button>'
         +'<button data-fab="ann">批注（'+window.__ANN.count()+'）</button><button data-fab="speak">朗读本页</button></div>';
       h+='<div class="fabList">';
       A.DATA.sections.forEach(function(s){ h+='<button data-fabsec="'+s.id+'">'+A.esc(s.title)+'</button>'; });
@@ -990,6 +1144,8 @@ a{color:var(--accent);text-underline-offset:.2em}
           if(act2==='cards'){ if(A2.goCards) A2.goCards(); hidePanel(); return; }
           if(act2==='quiz10'){ if(A2.goQuiz10) A2.goQuiz10(); hidePanel(); return; }
           if(act2==='focus'){ if(A2.goFocus) A2.goFocus(); hidePanel(); return; }
+          if(act2==='diag'){ if(A2.goDiag) A2.goDiag(); hidePanel(); return; }
+          if(act2==='plan'){ if(A2.goPlan) A2.goPlan(); hidePanel(); return; }
           if(act2==='prog'){ A2.renderProgress(); hidePanel(); window.scrollTo(0,0); return; }
           A2.setCur(null); A2.render(); hidePanel(); window.scrollTo(0,0);
         };
