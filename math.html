@@ -130,7 +130,7 @@ a{color:var(--accent);text-underline-offset:.2em}
 .fsgrp{display:inline-flex;gap:2px;align-items:center;margin-right:6px}
 .fsgrp button{padding:4px 8px;font-size:13px}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261212-40400</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261212-40500</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -265,12 +265,29 @@ a{color:var(--accent);text-underline-offset:.2em}
       html+='<p><button class="primary" data-submit-inline="'+s.id+'">提交小问</button></p></details>';
     }
     var _idx=DATA.sections.indexOf(s), _prev=DATA.sections[_idx-1], _next=DATA.sections[_idx+1];
-    html+='<p class="secnav">'+(_prev?('<button data-goprev="'+esc(_prev.id)+'">← '+esc(_prev.title)+'</button>'):'')+(_next?('<button data-gonext="'+esc(_next.id)+'">'+esc(_next.title)+' →</button>'):'')+'</p>';
+    html+='<p class="secnav">'+(_prev?('<button data-goprev="'+esc(_prev.id)+'">← '+esc(_prev.title)+'</button>'):'')+(_next?('<button data-gonext="'+esc(_next.id)+'">'+esc(_next.title)+' →</button>'):'')+'<button id="expSec">导出本小节 TXT</button></p>';
     main.innerHTML=html;
     try{var _sp=(st.scrollPos||{})[s.id]||0; if(_sp>0){ setTimeout(function(){ try{window.scrollTo(0,_sp);}catch(e){} },30); } }catch(e){}
     main.querySelector('[data-back]').onclick=function(){curSection=null;render();};
     var _gp=main.querySelector('[data-goprev]'); if(_gp)_gp.onclick=function(){curSection=_gp.getAttribute('data-goprev');save();render();window.scrollTo(0,0);};
     var _gn=main.querySelector('[data-gonext]'); if(_gn)_gn.onclick=function(){curSection=_gn.getAttribute('data-gonext');save();render();window.scrollTo(0,0);};
+    var _es=document.getElementById('expSec');
+    if(_es) _es.onclick=function(){
+      try{
+        var lines=['《'+DATA.title+'》 '+s.title,''];
+        (s.points||[]).forEach(function(p,i){
+          lines.push((i+1)+'. '+p[0]);
+          lines.push(p[1].replace(/<br\s*\/?>/g,'\n').replace(/<[^>]+>/g,''));
+          if(p[2]){ lines.push('  练习：'+p[2][0]); p[2][1].forEach(function(o,j){ lines.push('   '+String.fromCharCode(65+j)+'. '+o); }); lines.push('   答案：'+p[2][1][p[2][2]]); }
+          lines.push('');
+        });
+        var blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+        var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+        a.download=DATA.id+'-'+s.id+'.txt'; document.body.appendChild(a); a.click();
+        setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
+        toast('已导出本小节 TXT');
+      }catch(e){ toast('导出失败'); }
+    };
     var rm=main.querySelector('[data-recitemode]'); if(rm){rm.onclick=function(){st.reciteMode=!st.reciteMode;save();renderSection(s);};}
     main.querySelectorAll('.blurred').forEach(function(el){el.onclick=function(){el.classList.remove('blurred');};});
     main.querySelectorAll('.dopt').forEach(function(b){b.onclick=function(){var d=b.closest('.drill');if(!d)return;var ans=Number(b.getAttribute('data-ans')),oi=Number(b.getAttribute('data-oi'));d.querySelectorAll('.dopt').forEach(function(x){x.classList.remove('ok','no');});b.classList.add(oi===ans?'ok':'no');var da=d.querySelector('.dans');if(da)da.hidden=false;try{var k=d.getAttribute('data-key');if(k){var rec=st.drills[k]||{t:0,c:0};rec.t++;if(oi===ans){rec.c++;if(st.wrong&&st.wrong[k]){delete st.wrong[k];}}else{if(!st.wrong)st.wrong={};st.wrong[k]=(st.wrong[k]||0)+1;}st.drills[k]=rec;save();}}catch(e){}};});
