@@ -3386,7 +3386,7 @@ try{
 })();
 </script>
 
-<!-- BUILD: 20261213-00600 -->
+<!-- BUILD: 20261213-00700 -->
 <style id="qjStyle">
 #qjBtn{position:fixed;right:14px;bottom:18px;z-index:99999;width:48px;height:48px;border-radius:50%;
  border:1px solid rgba(128,128,128,.45);background:rgba(127,127,127,.16);color:inherit;font-size:20px;
@@ -3508,6 +3508,84 @@ try{
       setTimeout(function(){ pick.classList.remove('qjflash'); }, 1400);
     }catch(e){}
   };
+})();
+</script>
+
+<style id="qjplanStyle">
+#qjplanBtn{position:fixed;right:124px;bottom:22px;z-index:99999;width:44px;height:44px;border-radius:50%;
+ border:1px solid rgba(128,128,128,.45);background:rgba(127,127,127,.16);color:inherit;font-size:19px;
+ cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;backdrop-filter:blur(4px)}
+#qjplanBtn:active{transform:scale(.94)}
+#qjplanPanel{position:fixed;right:18px;bottom:74px;z-index:99998;width:min(360px,calc(100vw - 36px));max-height:66vh;
+ overflow:auto;background:var(--paper,#fff);color:inherit;border:1px solid rgba(128,128,128,.45);border-radius:14px;
+ padding:12px 12px 10px;box-shadow:0 8px 28px rgba(0,0,0,.22);display:none;font-size:14px;line-height:1.6}
+#qjplanPanel.on{display:block}
+#qjplanPanel h4{margin:0 0 6px;font-size:15px}
+#qjplanPanel .qjpRow{display:flex;gap:6px;align-items:flex-start;margin:5px 0}
+#qjplanPanel button{font:inherit;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:8px;padding:2px 8px;cursor:pointer;font-size:12px}
+#qjplanPanel button:active{transform:scale(.97)}
+#qjplanPanel .qjpDone{text-decoration:line-through;opacity:.6}
+#qjplanPanel .qjpList{max-height:34vh;overflow:auto;margin:6px 0}
+#qjplanPanel .qjpAdd{max-height:30vh;overflow:auto;margin:6px 0}
+#qjplanPanel .muted{opacity:.72;font-size:12px}
+</style>
+<button id="qjplanBtn" aria-label="今日清单" title="今日清单">📋</button>
+<div id="qjplanPanel" role="dialog" aria-label="今日清单">
+  <h4>今日清单 <span class="muted" id="qjpDate"></span></h4>
+  <div class="muted">勾选后加入今日要看的标题；可完成、移除、点标题跳转。</div>
+  <div class="qjpList" id="qjpList"></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 2px">
+    <button id="qjpClear">清空</button><button id="qjpClose">收起</button>
+  </div>
+  <div class="muted" style="margin-top:6px">从本页添加：</div>
+  <div class="qjpAdd" id="qjpAdd"></div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('qjplanBtn'), panel=document.getElementById('qjplanPanel');
+  if(!btn||!panel) return;
+  var KEY='qjplan:'+location.pathname;
+  function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function load(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(!o||o.date!==today()) o={date:today(), items:[]}; return o; }catch(e){ return {date:today(), items:[]}; } }
+  function save(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+  function heads(){
+    var hs=[].slice.call(document.querySelectorAll('h1,h2,h3')).filter(function(h){
+      var t=(h.textContent||'').trim();
+      return t && t.length<=40 && h.offsetParent!==null;
+    });
+    return hs.slice(0,40);
+  }
+  function jump(text){
+    var hs=heads();
+    for(var i=0;i<hs.length;i++){
+      if((hs[i].textContent||'').trim()===text){
+        hs[i].scrollIntoView({block:'start',behavior:'smooth'});
+        hs[i].classList.remove('qjflash'); void hs[i].offsetWidth; hs[i].classList.add('qjflash');
+        setTimeout(function(){ hs[i].classList.remove('qjflash'); },1300);
+        return;
+      }
+    }
+  }
+  function render(){
+    var o=load(); document.getElementById('qjpDate').textContent=o.date;
+    var list=document.getElementById('qjpList');
+    if(!o.items.length){ list.innerHTML='<div class="muted">今天还没有任务，从下面点选标题加入。</div>'; }
+    else{
+      var done=o.items.filter(function(x){return x.done;}).length;
+      list.innerHTML='<div class="muted">完成 '+done+' / '+o.items.length+'</div>'+o.items.map(function(it,idx){
+        return '<div class="qjpRow"><button data-qjpck="'+idx+'">'+(it.done?'✓':'○')+'</button><span class="'+(it.done?'qjpDone':'')+'">'+it.text.replace(/</g,'&lt;')+'</span><button data-qjpgo="'+idx+'">去</button><button data-qjpdel="'+idx+'">×</button></div>';
+      }).join('');
+      list.querySelectorAll('[data-qjpck]').forEach(function(b){ b.onclick=function(){ var o2=load(); var i=+b.getAttribute('data-qjpck'); if(o2.items[i]){ o2.items[i].done=!o2.items[i].done; save(o2); render(); } }; });
+      list.querySelectorAll('[data-qjpgo]').forEach(function(b){ b.onclick=function(){ var o2=load(); var i=+b.getAttribute('data-qjpgo'); if(o2.items[i]){ jump(o2.items[i].text); panel.classList.remove('on'); } }; });
+      list.querySelectorAll('[data-qjpdel]').forEach(function(b){ b.onclick=function(){ var o2=load(); var i=+b.getAttribute('data-qjpdel'); o2.items.splice(i,1); save(o2); render(); }; });
+    }
+    var add=document.getElementById('qjpAdd'); var hs=heads();
+    add.innerHTML=hs.map(function(h,i){ return '<div class="qjpRow"><button data-qjpadd="'+i+'">＋</button><span>'+ (h.textContent||'').trim().replace(/</g,'&lt;') +'</span></div>'; }).join('') || '<div class="muted">本页没有可添加的标题。</div>';
+    add.querySelectorAll('[data-qjpadd]').forEach(function(b){ b.onclick=function(){ var o2=load(); var h=hs[+b.getAttribute('data-qjpadd')]; if(!h) return; var t=(h.textContent||'').trim(); if(o2.items.some(function(x){return x.text===t;})) return; o2.items.push({text:t,done:false}); save(o2); render(); }; });
+  }
+  btn.onclick=function(){ panel.classList.toggle('on'); if(panel.classList.contains('on')) render(); };
+  document.getElementById('qjpClose').onclick=function(){ panel.classList.remove('on'); };
+  document.getElementById('qjpClear').onclick=function(){ var o=load(); o.items=[]; save(o); render(); };
 })();
 </script>
 </html>
