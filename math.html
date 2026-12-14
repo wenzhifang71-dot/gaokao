@@ -143,7 +143,7 @@ a{color:var(--accent);text-underline-offset:.2em}
 .fsgrp{display:inline-flex;gap:2px;align-items:center;margin-right:6px}
 .fsgrp button{padding:4px 8px;font-size:13px}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261213-02500</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261213-02600</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -483,7 +483,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     var html='<h1>错题本 <span class="tag">'+keys.length+'</span></h1>';
     html+='<p class="muted">做错的题自动收进来；小测里答对会自动移出。点「去这一讲」回到原讲复习。</p>';
     html+='<p><button id="wrongQuiz">只抽错题做小测</button> ';
-    if(keys.length) html+='<button id="wrongClear">清空错题本</button>';
+    if(keys.length) html+='<button id="wrongExport">导出错题本 TXT</button> <button id="wrongClear">清空错题本</button>';
     html+='</p>';
     if(!keys.length){
       html+='<div class="card"><p class="muted">错题本目前是空的。做「10 题小测」或「学前诊断」时答错的题会自动进来。</p></div>';
@@ -507,6 +507,25 @@ a{color:var(--accent);text-underline-offset:.2em}
     main.innerHTML=html;
     var wq=document.getElementById('wrongQuiz'); if(wq) wq.onclick=function(){ st.q10mode='wrong'; st.q10=null; st.page='quiz10'; curSection=null; save(); render(); window.scrollTo(0,0); };
     var wc=document.getElementById('wrongClear'); if(wc) wc.onclick=function(){ st.wrong={}; save(); renderWrong(); toast('错题本已清空'); };
+    var we=document.getElementById('wrongExport');
+    if(we) we.onclick=function(){
+      try{
+        var lines=[DATA.title+' · 错题本（'+keys.length+' 道）',''];
+        keys.forEach(function(k,n){
+          var it=byKey[k]; if(!it) return; var d=it.drill;
+          lines.push((n+1)+'. ['+it.st+'] '+it.title);
+          lines.push('   '+d[0]);
+          d[1].forEach(function(op,oi){ lines.push('   '+String.fromCharCode(65+oi)+'. '+op); });
+          lines.push('   答案：'+String.fromCharCode(65+d[2])+'　'+(d[3]||''));
+          lines.push('');
+        });
+        var blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+        var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+        a.download=DATA.id+'-错题本.txt'; document.body.appendChild(a); a.click();
+        setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
+        toast('已导出错题本（'+keys.length+' 道）');
+      }catch(e){ toast('导出失败'); }
+    };
     main.querySelectorAll('[data-wgo]').forEach(function(b){ b.onclick=function(){ curSection=b.getAttribute('data-wgo'); pendingIndex=Number(b.getAttribute('data-pt')); st.page='kb'; save(); render(); }; });
     main.querySelectorAll('[data-wdel]').forEach(function(b){ b.onclick=function(){ var k=b.getAttribute('data-wdel'); if(st.wrong) delete st.wrong[k]; save(); renderWrong(); }; });
   }
