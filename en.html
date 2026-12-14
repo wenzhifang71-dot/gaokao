@@ -3386,7 +3386,7 @@ try{
 })();
 </script>
 
-<!-- BUILD: 20261213-01900 -->
+<!-- BUILD: 20261213-02000 -->
 <style id="qjStyle">
 #qjBtn{position:fixed;right:14px;bottom:18px;z-index:99999;width:48px;height:48px;border-radius:50%;
  border:1px solid rgba(128,128,128,.45);background:rgba(127,127,127,.16);color:inherit;font-size:20px;
@@ -3546,6 +3546,16 @@ try{
   if(!btn||!panel) return;
   var KEY='qjplan:'+location.pathname;
   function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  var SKEY='qjstreak:'+location.pathname;
+  function streak(){
+    try{
+      var d=new Date(), t=today(), y=new Date(d.getTime()-86400000);
+      var ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+      var o=JSON.parse(localStorage.getItem(SKEY)||'null')||{last:'',n:0};
+      if(o.last!==t){ o.n=(o.last===ys)?((o.n||0)+1):1; o.last=t; localStorage.setItem(SKEY,JSON.stringify(o)); }
+      return o.n||1;
+    }catch(e){ return 1; }
+  }
   function load(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(!o||o.date!==today()) o={date:today(), items:[]}; return o; }catch(e){ return {date:today(), items:[]}; } }
   function save(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
   function heads(){
@@ -3567,7 +3577,7 @@ try{
     }
   }
   function render(){
-    var o=load(); document.getElementById('qjpDate').textContent=o.date;
+    var o=load(); document.getElementById('qjpDate').textContent=o.date+' · 连续 '+streak()+' 天';
     var list=document.getElementById('qjpList');
     if(!o.items.length){ list.innerHTML='<div class="muted">今天还没有任务，从下面点选标题加入。</div>'; }
     else{
