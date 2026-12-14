@@ -112,6 +112,11 @@ figure.fig .fignote{font-size:13px;color:var(--muted);margin:6px 0 0;text-align:
 footer{max-width:1060px;margin:26px auto 0;padding:0 14px;color:var(--muted);font-size:12px;line-height:1.9}
 a{color:var(--accent);text-underline-offset:.2em}
 #toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,35,28,.95);color:#fff;border:1px solid #7bd0a8;border-radius:12px;padding:10px 16px;font-size:14px;z-index:9999;display:none;max-width:86vw;text-align:center}
+.cardHidden{filter:blur(7px);cursor:pointer;user-select:none}
+.cardBtns{display:flex;gap:8px;flex-wrap:wrap}
+.cardBtns button.ok{border-color:#2b7a4b;color:#2b7a4b}
+.cardBtns button.no{border-color:#a33;color:#a33}
+.cardNav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .secTable{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
 .secTable th,.secTable td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
 .secTable th{font-weight:700;color:var(--muted)}
@@ -120,7 +125,7 @@ a{color:var(--accent);text-underline-offset:.2em}
 .fsgrp{display:inline-flex;gap:2px;align-items:center;margin-right:6px}
 .fsgrp button{padding:4px 8px;font-size:13px}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261212-38800</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261212-39100</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -219,7 +224,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     b.textContent=st.figfavs[key]?'★':'☆';
     save();
   });
-  window.__GA={DATA:DATA,st:st,render:render,save:save,esc:esc,renderDictation:renderDictation,renderProgress:renderProgress,setCur:function(v){curSection=v;pendingIndex=null;},getCur:function(){return curSection;}};
+  window.__GA={DATA:DATA,st:st,render:render,save:save,esc:esc,renderDictation:renderDictation,renderProgress:renderProgress,setCur:function(v){curSection=v;pendingIndex=null;},getCur:function(){return curSection;},renderCards:renderCards,goCards:function(){st.page='cards';save();render();window.scrollTo(0,0);}};
   function bindSearch(){var inp=document.getElementById('search'); if(inp){inp.oninput=function(){search=inp.value;renderSections();var i2=document.getElementById('search');if(i2){i2.focus();i2.setSelectionRange(i2.value.length,i2.value.length);}};}}
   function renderSection(s){
     if(!s){renderSections();return;}
@@ -289,6 +294,42 @@ a{color:var(--accent);text-underline-offset:.2em}
     });
     if(!n){ html+='<p class="muted">（可在每个专题的「速记」和要点里先背，逐步补充清单）</p>'; }
     main.innerHTML=html;
+  }
+  function _cardPool(){
+    var pool=[];
+    DATA.sections.forEach(function(s){
+      (s.points||[]).forEach(function(p,i){
+        if(p && p[0] && p[1]) pool.push({sid:s.id, st:s.title, i:i, title:p[0], body:p[1]});
+      });
+    });
+    return pool;
+  }
+  function renderCards(){
+    var pool=_cardPool();
+    if(!pool.length){ main.innerHTML='<h1>闪卡模式</h1><p class="muted">暂无可复习内容。</p>'; return; }
+    if(typeof st.cardIdx!=='number' || st.cardIdx<0 || st.cardIdx>=pool.length) st.cardIdx=Math.floor(Math.random()*pool.length);
+    var c=pool[st.cardIdx], key=c.sid+'#c'+c.i;
+    var rated=(st.dict||{})[key];
+    var html='<h1>闪卡模式 <span class="tag">'+ (st.cardIdx+1) +' / '+pool.length +'</span></h1>';
+    html+='<p class="muted">'+esc(c.st)+'</p>';
+    html+='<div class="card pt"><h3>'+esc(c.title)+'</h3>';
+    html+='<div class="ptx cardHidden" id="cardBody">'+c.body+'</div>';
+    html+='<p class="cardBtns"><button id="cardShow">显示答案</button>';
+    html+='<button id="cardKnow" class="'+(rated===1?'ok':'')+'">记得</button>';
+    html+='<button id="cardNo" class="'+(rated===-1?'no':'')+'">不熟</button></p>';
+    html+='<p class="cardNav"><button id="cardPrev">← 上一张</button><button id="cardRand">随机一张</button><button id="cardNext">下一张 →</button></p>';
+    html+='<p class="muted">自评会计入「进度」页的背诵统计。</p>';
+    main.innerHTML=html;
+    var body=document.getElementById('cardBody');
+    var show=document.getElementById('cardShow');
+    show.onclick=function(){ body.classList.remove('cardHidden'); show.textContent='已显示'; };
+    function rate(v){ st.dict=st.dict||{}; st.dict[key]=v; save(); renderCards(); if(v===1) toast('已记为「记得」'); else toast('已记为「不熟」'); }
+    document.getElementById('cardKnow').onclick=function(){ rate(1); };
+    document.getElementById('cardNo').onclick=function(){ rate(-1); };
+    document.getElementById('cardPrev').onclick=function(){ st.cardIdx=(st.cardIdx-1+pool.length)%pool.length; save(); renderCards(); window.scrollTo(0,0); };
+    document.getElementById('cardNext').onclick=function(){ st.cardIdx=(st.cardIdx+1)%pool.length; save(); renderCards(); window.scrollTo(0,0); };
+    document.getElementById('cardRand').onclick=function(){ st.cardIdx=Math.floor(Math.random()*pool.length); save(); renderCards(); window.scrollTo(0,0); };
+    highlightTerms(main); bindTerms(main);
   }
   function renderProgress(){
     var total=0,known=0,unknown=0,unrated=0;
@@ -531,6 +572,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     if(st.page==='recite'){renderRecite();return;}
     if(st.page==='dictation'){renderDictation();return;}
     if(st.page==='progress'){renderProgress();return;}
+    if(st.page==='cards'){renderCards();return;}
     renderSections();
   }
   /* ---------- 阅读进度条 + 位置记忆 ---------- */
@@ -561,7 +603,7 @@ a{color:var(--accent);text-underline-offset:.2em}
       toast('随机复习：'+s.title+(n?(' 第'+(idx+1)+'讲'):''));
     }catch(e){}
   }
-  window.__app={st:st,save:save,render:render,toast:toast,esc:esc}; window.__RANDOM=gotoRandom;
+  window.__app={st:st,save:save,render:render,toast:toast,esc:esc,renderCards:renderCards,goCards:function(){st.page='cards';save();render();window.scrollTo(0,0);}}; window.__RANDOM=gotoRandom;
   render();
 })();
 </script><script>
@@ -752,7 +794,7 @@ a{color:var(--accent);text-underline-offset:.2em}
       built=true;
       var h='<div class="fabHead"><b>快速跳转</b><button id="fabClose" class="fabX">✕ 关闭</button></div>';
       h+='<div class="fabRow"><button data-fab="home">资料目录</button><button data-fab="top">回到顶部</button>'
-        +'<button data-fab="dict">默写</button><button data-fab="prog">进度</button><button data-fab="random">随机一讲</button>'
+        +'<button data-fab="dict">默写</button><button data-fab="prog">进度</button><button data-fab="random">随机一讲</button><button data-fab="cards">闪卡模式</button>'
         +'<button data-fab="ann">批注（'+window.__ANN.count()+'）</button><button data-fab="speak">朗读本页</button></div>';
       h+='<div class="fabList">';
       A.DATA.sections.forEach(function(s){ h+='<button data-fabsec="'+s.id+'">'+A.esc(s.title)+'</button>'; });
@@ -766,6 +808,7 @@ a{color:var(--accent);text-underline-offset:.2em}
           if(act2==='speak'){ window.__SPEAK_PAGE(); return; }
           if(act2==='dict'){ A2.renderDictation(); hidePanel(); window.scrollTo(0,0); return; }
           if(act2==='random'){ if(window.__RANDOM) window.__RANDOM(); hidePanel(); return; }
+          if(act2==='cards'){ if(A2.goCards) A2.goCards(); hidePanel(); return; }
           if(act2==='prog'){ A2.renderProgress(); hidePanel(); window.scrollTo(0,0); return; }
           A2.setCur(null); A2.render(); hidePanel(); window.scrollTo(0,0);
         };
