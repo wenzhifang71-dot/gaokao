@@ -113,7 +113,7 @@ a{color:var(--accent);text-underline-offset:.2em}
 .fsgrp{display:inline-flex;gap:2px;align-items:center;margin-right:6px}
 .fsgrp button{padding:4px 8px;font-size:13px}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">地理 · 高考<small>基础班体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>内容依据《地理基础班讲义》与统编教材整理 · 单文件离线 · 数据只存本机 · 版本 20261212-37200</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">地理 · 高考<small>基础班体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>内容依据《地理基础班讲义》与统编教材整理 · 单文件离线 · 数据只存本机 · 版本 20261212-37300</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -142,6 +142,28 @@ a{color:var(--accent);text-underline-offset:.2em}
   var st={theme:'light',size:17,favs:[],quiz:{},page:'kb',reciteMode:false,dict:{},dictFilter:false,dictSection:'',dictFig:false,drills:{},wrong:{},figfavs:{}};
   try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); if(o&&typeof o==='object') st=Object.assign(st,o);}}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  var SNAPKEY=KEY+'-snaps';
+  function snapSave(){
+    try{
+      var today=new Date().toISOString().slice(0,10);
+      var arr=JSON.parse(localStorage.getItem(SNAPKEY)||'[]');
+      if(!(arr instanceof Array)) arr=[];
+      if(arr.length && arr[0] && arr[0].d===today) return;
+      arr.unshift({d:today, data:JSON.stringify(st)});
+      arr=arr.slice(0,3);
+      localStorage.setItem(SNAPKEY,JSON.stringify(arr));
+    }catch(e){}
+  }
+  function snapList(){
+    try{ var a=JSON.parse(localStorage.getItem(SNAPKEY)||'[]'); return (a instanceof Array)?a:[]; }catch(e){ return []; }
+  }
+  function snapRestore(){
+    var a=snapList();
+    if(!a.length){ toast('还没有自动快照'); return; }
+    if(!confirm('恢复 '+a[0].d+' 的自动快照？当前进度会被覆盖。')) return;
+    try{ var o=JSON.parse(a[0].data); Object.assign(st,o); save(); applyTheme(); toast('已恢复 '+a[0].d+' 的快照'); render(); }catch(e){ toast('快照损坏'); }
+  }
+  snapSave();
   function toast(m){var d=document.getElementById('toast'); d.textContent=m; d.style.display='block'; clearTimeout(d._t); d._t=setTimeout(function(){d.style.display='none';},2000);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function applyTheme(){document.documentElement.setAttribute('data-theme',st.theme); document.documentElement.style.setProperty('--fs',st.size+'px'); var _qb=document.getElementById('themeQuick'); if(_qb){ _qb.textContent=(st.theme==='dark'?'☀':'☾'); _qb.setAttribute('title', st.theme==='dark'?'切到浅色':'切到深色'); } }
@@ -444,7 +466,8 @@ a{color:var(--accent);text-underline-offset:.2em}
   function renderSettings(){
     var html='<h1>设置与备份</h1>'
       +'<div class="card"><h3>外观</h3><p><button id="themeBtn">'+(st.theme==='dark'?'☀ 切到浅色':'☾ 切到深色')+'</button>　字号 <button id="fsMinus">A-</button> <button id="fsReset">A</button> <button id="fsPlus">A+</button></p></div>'
-      +'<div class="card"><h3>数据备份</h3><p class="muted">收藏、小问记录存在本机浏览器；换设备/清缓存前可导出。</p><p><button id="backupBtn">导出全部数据（JSON）</button></p><p><textarea id="importArea" rows="4" style="width:100%" placeholder="粘贴之前导出的 JSON"></textarea></p><p><button id="importBtn">导入恢复</button> <button id="clearBtn">清空本 app 数据</button></p></div>'
+      +'<div class="card"><h3>自动快照</h3><p class="muted">每天首次打开自动存一份快照，最多保留最近 3 天。'+snapList().map(function(s){return ' '+s.d;}).join(' · ')+'</p><p><button id="snapBtn">恢复最近一次自动快照</button></p></div>'
+    +'<div class="card"><h3>数据备份</h3><p class="muted">收藏、小问记录存在本机浏览器；换设备/清缓存前可导出。</p><p><button id="backupBtn">导出全部数据（JSON）</button></p><p><textarea id="importArea" rows="4" style="width:100%" placeholder="粘贴之前导出的 JSON"></textarea></p><p><button id="importBtn">导入恢复</button> <button id="clearBtn">清空本 app 数据</button></p></div>'
       +'<div class="card"><h3>关于</h3><p class="muted">'+esc(DATA.about||'')+'</p><p class="muted">资料背诵型：先背资料，小问只做检验 · 单文件离线 · 零外部链接 · 数据只存本机</p><p class="muted">内容审校：练习题经人工/Codex 抽查 36 道，答案全部正确；讲解逐条抽审 32 讲无错，此前修正 1 处（流水侵蚀—牛轭湖成因）；示意图最近 16 张文字标注抽审无错。</p></div>';
     main.innerHTML=html;
     document.getElementById('themeBtn').onclick=function(){st.theme=st.theme==='dark'?'light':'dark';save();applyTheme();renderSettings();};
@@ -453,6 +476,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     document.getElementById('fsReset').onclick=function(){st.size=17;save();applyTheme();};
     document.getElementById('backupBtn').onclick=function(){var blob=new Blob([JSON.stringify(st)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=DATA.id+'-backup.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);};
     document.getElementById('importBtn').onclick=function(){try{var o=JSON.parse(document.getElementById('importArea').value);Object.assign(st,o);save();applyTheme();toast('已恢复');render();}catch(e){toast('JSON 格式不对');}};
+    var _snapBtn=document.getElementById('snapBtn'); if(_snapBtn) _snapBtn.onclick=snapRestore;
     document.getElementById('clearBtn').onclick=function(){if(confirm('确定清空本 app 的收藏与记录？')){try{localStorage.removeItem(KEY);}catch(e){} location.reload();}};
   }
   (function(){
