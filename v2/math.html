@@ -125,12 +125,16 @@ a{color:var(--accent);text-underline-offset:.2em}
 .secTable{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
 .secTable th,.secTable td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
 .secTable th{font-weight:700;color:var(--muted)}
+.ptag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:8px;margin-left:6px;vertical-align:middle;border:1px solid var(--line)}
+.ptag.warn{color:#a33;border-color:#a33}
+.ptag.hard{color:#8a5a00;border-color:#8a5a00}
+.ptag.hot{color:#2b5d4a;border-color:#2b5d4a}
 .secnav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
 .secnav button{flex:1 1 auto;max-width:48%;text-align:center;font-size:13px;padding:8px 10px}
 .fsgrp{display:inline-flex;gap:2px;align-items:center;margin-right:6px}
 .fsgrp button{padding:4px 8px;font-size:13px}
 .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--mark);border-radius:8px;padding:2px 8px;display:inline-block;margin:2px 0}
-</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261212-41200</footer><div id="toast"></div>
+</style></head><body><header><div class="brandrow"><div class="brand">数学 · 高考<small>知识体系</small></div><div class="sp"></div><span class="fsgrp"><button id="hfsMinus" aria-label="减小字号">A-</button><button id="hfsReset" aria-label="默认字号">100%</button><button id="hfsPlus" aria-label="增大字号">A+</button></span><button id="themeQuick" aria-label="切换深浅色">☾</button></div><nav id="nav"></nav></header><main id="main"></main><footer>按高考数学主干知识整理 · 单文件离线 · 数据只存本机 · 版本 20261213-00200</footer><div id="toast"></div>
 <style>
 #fabMain{position:fixed;right:14px;bottom:74px;z-index:9000;width:52px;height:52px;border-radius:50%;
  border:1px solid var(--line);background:var(--paper);color:inherit;font-size:20px;line-height:1;
@@ -229,8 +233,25 @@ a{color:var(--accent);text-underline-offset:.2em}
     b.textContent=st.figfavs[key]?'★':'☆';
     save();
   });
-  window.__GA={DATA:DATA,st:st,render:render,save:save,esc:esc,renderDictation:renderDictation,renderProgress:renderProgress,setCur:function(v){curSection=v;pendingIndex=null;},getCur:function(){return curSection;},renderCards:renderCards,goCards:function(){st.page='cards';save();render();window.scrollTo(0,0);},goQuiz10:function(){st.page='quiz10';save();render();window.scrollTo(0,0);}};
+  window.__GA={DATA:DATA,st:st,render:render,save:save,esc:esc,renderDictation:renderDictation,renderProgress:renderProgress,setCur:function(v){curSection=v;pendingIndex=null;},getCur:function(){return curSection;},renderCards:renderCards,goCards:function(){st.page='cards';curSection=null;save();render();window.scrollTo(0,0);},goQuiz10:function(){st.page='quiz10';curSection=null;save();render();window.scrollTo(0,0);},goFocus:function(){st.page='focus';curSection=null;save();render();window.scrollTo(0,0);}};
   function bindSearch(){var inp=document.getElementById('search'); if(inp){inp.oninput=function(){search=inp.value;renderSections();var i2=document.getElementById('search');if(i2){i2.focus();i2.setSelectionRange(i2.value.length,i2.value.length);}};}}
+  function _ptTags(title, body){
+    var s=(String(title||'')+' '+String(body||'')).replace(/<[^>]+>/g,' ');
+    var out=[];
+    if(/易错|误区|陷阱|错因/.test(s)) out.push(['易错','warn']);
+    if(/难点|压轴|难点突破|综合题/.test(s)) out.push(['难点','hard']);
+    if(/高频|必考|常考|考点/.test(s)) out.push(['高频','hot']);
+    return out;
+  }
+  function _allFocus(){
+    var groups={warn:[],hard:[],hot:[]};
+    DATA.sections.forEach(function(s){
+      (s.points||[]).forEach(function(p,i){
+        _ptTags(p[0],p[1]).forEach(function(tg){ groups[tg[1]].push({sid:s.id, i:i, title:p[0], st:s.title, tag:tg[0]}); });
+      });
+    });
+    return groups;
+  }
   function renderSection(s){
     if(!s){renderSections();return;}
     var html='<p><button data-back="1">← 返回资料目录</button> <button data-recitemode="1">背诵模式：'+(st.reciteMode?'开':'关')+'</button></p><h1>'+esc(s.title)+'<span class="tag">'+esc(s.tag||'')+'</span></h1><p class="muted">'+esc(s.brief)+'</p>';
@@ -242,7 +263,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     }
     s.points.forEach(function(p,i){
       var star=isFav(s.id,i)?'★':'☆';
-      html+='<div class="card pt" id="pt-'+s.id+'-'+i+'"><h3>'+esc(p[0])+'<button class="star" data-fav="'+s.id+'#'+i+'" data-title="'+esc(p[0])+'" aria-label="收藏">'+star+'</button></h3><div class="ptx '+(st.reciteMode?'blurred':'')+'">'+p[1]+'</div>';
+      html+='<div class="card pt" id="pt-'+s.id+'-'+i+'"><h3>'+esc(p[0])+'<button class="star" data-fav="'+s.id+'#'+i+'" data-title="'+esc(p[0])+'" aria-label="收藏">'+star+'</button>'; if(st.showTags!==false){ _ptTags(p[0],p[1]).forEach(function(tg){ html+='<span class="ptag '+tg[1]+'">'+tg[0]+'</span>'; }); } html+='</h3><div class="ptx '+(st.reciteMode?'blurred':'')+'">'+p[1]+'</div>';
       if(p[2]&&p[2].length>=4){ var dr=p[2];
         html+='<details class="mini drill" data-key="'+s.id+'#'+i+'"><summary>一题一练（点开做）</summary><p><strong>练：</strong>'+esc(dr[0])+'</p>';
         dr[1].forEach(function(opt,oi){ html+='<button class="dopt" data-oi="'+oi+'" data-ans="'+dr[2]+'">'+String.fromCharCode(65+oi)+'. '+esc(opt)+'</button> '; });
@@ -436,6 +457,29 @@ a{color:var(--accent);text-underline-offset:.2em}
         if(oi!==item.drill[2]){ st.wrong=st.wrong||{}; st.wrong[k]=1; } else if(st.wrong){ delete st.wrong[k]; }
         save(); renderQuizTen();
       };
+    });
+  }
+  function renderFocus(){
+    var g=_allFocus();
+    var total=g.warn.length+g.hard.length+g.hot.length;
+    var html='<h1>重点 · 难点 · 易错 <span class="tag">'+total+'</span></h1>';
+    html+='<p class="muted">按关键词自动汇总：含「易错/误区/陷阱」标为易错；含「难点/压轴/综合题」标为难点；含「高频/必考/常考/考点」标为高频。点条目直接跳到该讲。</p>';
+    function block(key,label,cls){
+      var arr=g[key]||[];
+      if(!arr.length) return;
+      html+='<details class="mini" '+(key==='warn'?'open':'')+'><summary><span class="ptag '+cls+'">'+label+'</span> 共 '+arr.length+' 条（点开）</summary>';
+      arr.forEach(function(it){
+        html+='<p><button data-focus="'+it.sid+'" data-pt="'+it.i+'">'+esc(it.title)+'</button> <span class="muted">· '+esc(it.st)+'</span></p>';
+      });
+      html+='</details>';
+    }
+    block('warn','易错','warn');
+    block('hard','难点','hard');
+    block('hot','高频','hot');
+    if(!total) html+='<p class="muted">暂无标记内容。</p>';
+    main.innerHTML=html;
+    main.querySelectorAll('[data-focus]').forEach(function(b){
+      b.onclick=function(){ curSection=b.getAttribute('data-focus'); pendingIndex=Number(b.getAttribute('data-pt')); save(); render(); };
     });
   }
   function renderProgress(){
@@ -650,12 +694,14 @@ a{color:var(--accent);text-underline-offset:.2em}
       +'<li>看一段后可在「进度」看掌握率与分小节练习表。</li>'
       +'<li>「设置」可调字号、深浅色、导出备份、恢复每日自动快照。</li>'
       +'<li>全部数据只存本机（localStorage），不上传。</li></ul></div>'
+      +'<div class="card"><h3>重点标记</h3><p class="muted">在每讲标题右侧标出「易错 / 难点 / 高频」，方便一眼看到要重点看的地方。</p>'+'<p><button id="tagToggle">当前：'+(st.showTags===false?'隐藏':'显示')+'</button></p></div>'
       +'<div class="card"><h3>外观</h3><p><button id="themeBtn">'+(st.theme==='dark'?'☀ 切到浅色':'☾ 切到深色')+'</button>　字号 <button id="fsMinus">A-</button> <button id="fsReset">A</button> <button id="fsPlus">A+</button></p></div>'
       +'<div class="card"><h3>自动快照</h3><p class="muted">每天首次打开自动存一份快照，最多保留最近 3 天。'+snapList().map(function(s){return ' '+s.d;}).join(' · ')+'</p><p><button id="snapBtn">恢复最近一次自动快照</button></p></div>'
     +'<div class="card"><h3>数据备份</h3><p class="muted">收藏、小问记录存在本机浏览器；换设备/清缓存前可导出。</p><p><button id="backupBtn">导出全部数据（JSON）</button></p><p><textarea id="importArea" rows="4" style="width:100%" placeholder="粘贴之前导出的 JSON"></textarea></p><p><button id="importBtn">导入恢复</button> <button id="clearBtn">清空本 app 数据</button></p></div>'
       +'<div class="card"><h3>关于</h3><p class="muted">'+esc(DATA.about||'')+'</p><p class="muted">资料背诵型：先背资料，小问只做检验 · 单文件离线 · 零外部链接 · 数据只存本机</p><p class="muted">内容审校：练习题经人工/Codex 抽查 36 道，答案全部正确；讲解逐条抽审 32 讲无错，此前修正 1 处（流水侵蚀—牛轭湖成因）；示意图最近 16 张文字标注抽审无错。</p></div>';
     main.innerHTML=html;
     document.getElementById('themeBtn').onclick=function(){st.theme=st.theme==='dark'?'light':'dark';save();applyTheme();renderSettings();};
+    var _tt=document.getElementById('tagToggle'); if(_tt) _tt.onclick=function(){ st.showTags=(st.showTags===false); save(); renderSettings(); toast(st.showTags!==false?'已显示重点标记':'已隐藏重点标记'); };
     document.getElementById('fsMinus').onclick=function(){st.size=Math.max(14,st.size-1);save();applyTheme();};
     document.getElementById('fsPlus').onclick=function(){st.size=Math.min(26,st.size+1);save();applyTheme();};
     document.getElementById('fsReset').onclick=function(){st.size=17;save();applyTheme();};
@@ -688,6 +734,7 @@ a{color:var(--accent);text-underline-offset:.2em}
     if(st.page==='progress'){renderProgress();return;}
     if(st.page==='cards'){renderCards();return;}
     if(st.page==='quiz10'){renderQuizTen();return;}
+    if(st.page==='focus'){renderFocus();return;}
     renderSections();
   }
   /* ---------- 阅读进度条 + 位置记忆 ---------- */
@@ -909,7 +956,7 @@ a{color:var(--accent);text-underline-offset:.2em}
       built=true;
       var h='<div class="fabHead"><b>快速跳转</b><button id="fabClose" class="fabX">✕ 关闭</button></div>';
       h+='<div class="fabRow"><button data-fab="home">资料目录</button><button data-fab="top">回到顶部</button>'
-        +'<button data-fab="dict">默写</button><button data-fab="prog">进度</button><button data-fab="random">随机一讲</button><button data-fab="cards">闪卡模式</button><button data-fab="quiz10">10 题小测</button>'
+        +'<button data-fab="dict">默写</button><button data-fab="prog">进度</button><button data-fab="random">随机一讲</button><button data-fab="cards">闪卡模式</button><button data-fab="quiz10">10 题小测</button><button data-fab="focus">重点难点</button>'
         +'<button data-fab="ann">批注（'+window.__ANN.count()+'）</button><button data-fab="speak">朗读本页</button></div>';
       h+='<div class="fabList">';
       A.DATA.sections.forEach(function(s){ h+='<button data-fabsec="'+s.id+'">'+A.esc(s.title)+'</button>'; });
@@ -925,6 +972,7 @@ a{color:var(--accent);text-underline-offset:.2em}
           if(act2==='random'){ if(window.__RANDOM) window.__RANDOM(); hidePanel(); return; }
           if(act2==='cards'){ if(A2.goCards) A2.goCards(); hidePanel(); return; }
           if(act2==='quiz10'){ if(A2.goQuiz10) A2.goQuiz10(); hidePanel(); return; }
+          if(act2==='focus'){ if(A2.goFocus) A2.goFocus(); hidePanel(); return; }
           if(act2==='prog'){ A2.renderProgress(); hidePanel(); window.scrollTo(0,0); return; }
           A2.setCur(null); A2.render(); hidePanel(); window.scrollTo(0,0);
         };
