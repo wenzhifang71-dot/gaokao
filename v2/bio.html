@@ -401,6 +401,33 @@ const compareSets=[
 ['条件控制','主要凭经验，控制较粗','严格控制温度、pH、溶氧','可控性'],
 ['规模','家庭或作坊','工业化大规模','生产规模'],
 ['产品','风味食品','抗生素、氨基酸、单细胞蛋白等','产品类型']]}
+,
+{t:'有氧呼吸 vs 无氧呼吸',n:'分解程度与场所不同。',h:['对比项','有氧呼吸','无氧呼吸','判据'],r:[
+['场所','细胞质基质与线粒体（真核）','细胞质基质','真核细胞看有无线粒体参与'],
+['条件','需O₂和酶','不需O₂，需酶','是否依赖氧气'],
+['产物','CO₂和H₂O','酒精和CO₂，或乳酸','产物类型'],
+['分解程度','彻底氧化分解','不彻底，仍有有机物','有机物是否被彻底分解'],
+['能量','释放大量能量','释放少量能量','释放能量多少'],
+['判据','看CO₂释放量与O₂吸收量的关系','看是否产生酒精或乳酸','先判类型再写反应式']]},
+{t:'转录 vs 翻译',n:'模板、原料与产物不同。',h:['对比项','转录','翻译','判据'],r:[
+['场所','细胞核（主要）、线粒体、叶绿体','核糖体','模板所在与合成机器'],
+['模板','DNA的一条链','mRNA','模板是DNA还是RNA'],
+['原料','4种核糖核苷酸','氨基酸','原料类别'],
+['产物','mRNA等RNA','多肽链（蛋白质）','产物是核酸还是蛋白质'],
+['碱基配对','A—U、T—A、G—C、C—G','A—U、U—A、G—C、C—G','转录有T—A配对'],
+['酶','RNA聚合酶','核糖体与相关酶','酶的种类不同']]},
+{t:'兴奋的传导 vs 传递',n:'是否跨越突触是核心区别。',h:['对比项','神经纤维上的传导','神经元之间的传递','判据'],r:[
+['方式','电信号（局部电流）','电信号→化学信号→电信号','是否经过突触'],
+['方向','离体可双向，体内单向','单向（递质由突触前膜释放）','能否反向传递'],
+['速度','较快','较慢（突触延搁）','时间差'],
+['结构基础','神经纤维','突触（前膜、间隙、后膜）','结构名称'],
+['判据','看是否跨突触','看是否出现突触延搁或递质','先找突触再判断']]},
+{t:'能量流动 vs 物质循环',n:'单向递减与循环往复。',h:['对比项','能量流动','物质循环','判据'],r:[
+['形式','光能→化学能→热能','化学元素在群落与无机环境间循环','能量还是元素'],
+['特点','单向流动、逐级递减','全球性、循环往复','能否重复利用'],
+['范围','食物链、食物网（群落内）','生物圈（全球）','范围大小'],
+['联系','物质循环的动力','能量流动的载体','同时进行、相互依存'],
+['判据','问“是否递减”选能量','问“能否再利用”选物质','抓关键词']]}
 ];
 function compareView(){const q=(compareView.q||'').trim().toLowerCase();const sets=compareSets.filter(s=>!q||JSON.stringify(s).toLowerCase().includes(q));
 return shell('五册复习','易混对比',para('把高考选择题最常成对出现的概念放在同一张表里对照。每组给出判据——做题时先找判据，再下结论。')+
@@ -917,7 +944,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDe
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261213-12300";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261213-12400";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
