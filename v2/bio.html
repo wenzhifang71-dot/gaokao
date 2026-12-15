@@ -433,7 +433,7 @@ function compareView(){const q=(compareView.q||'').trim().toLowerCase();const se
 return shell('五册复习','易混对比',para('把高考选择题最常成对出现的概念放在同一张表里对照。每组给出判据——做题时先找判据，再下结论。')+
 '<div class="review-filters"><label>搜索 <input id="compare-search" class="search" type="search" placeholder="输入概念，如 光合、减数、主动运输" value="'+(compareView.q||'')+'"></label></div>'+
 '<div id="compare-list">'+(sets.length?sets.map((s,i)=>'<section class="compare-block"><h2>'+(i+1)+'. '+safe(s.t)+'</h2><p class="source">'+safe(s.n)+'</p><div class="tabular"><table><thead><tr>'+s.h.map(h=>'<th scope="col">'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+s.r.map(row=>'<tr>'+row.map(c=>'<td>'+safe(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>').join(''):'<p>没有匹配的对比组，换个关键词试试。</p>')+'</div>')}
-function reviewCards(){return '<div class="hub-grid">'+homeReview.map(([r,t,d,i],j)=>hubCard('review/'+r,t,d,i,'review-card review-'+j)).join('')+hubCard('compare','易混对比','光合/呼吸、有丝/减数、原核/真核等成对概念对照','loop','review-card review-4')+hubCard('calc','计算专项','净光合、能量传递、种群增长、细胞分裂数量变化','dot','review-card review-5')+hubCard('quiz','自测','把每节的易错点变成判断题和选择题，答完立刻看解析','check','review-card review-6')+hubCard('exp','实验专题','16 个必做实验：原理、材料、关键步骤、现象与结论、易错点','dot','review-card review-7')+hubCard('genetics-foundation/seg','遗传与分子基础速查','分离定律、自由组合、伴性遗传与 DNA 计算','search','review-card review-3')+'</div>'}
+function reviewCards(){return '<div class="hub-grid">'+homeReview.map(([r,t,d,i],j)=>hubCard('review/'+r,t,d,i,'review-card review-'+j)).join('')+hubCard('compare','易混对比','光合/呼吸、有丝/减数、原核/真核等成对概念对照','loop','review-card review-4')+hubCard('calc','计算专项','净光合、能量传递、种群增长、细胞分裂数量变化','dot','review-card review-5')+hubCard('quiz','自测','把每节的易错点变成判断题和选择题，答完立刻看解析','check','review-card review-6')+hubCard('exp','实验专题','20 个必做实验：原理、材料、关键步骤、现象与结论、易错点','dot','review-card review-7')+hubCard('genetics-foundation/seg','遗传与分子基础速查','分离定律、自由组合、伴性遗传与 DNA 计算','search','review-card review-3')+'</div>'}
 function home(){
  const last=idx.get(state.last), current=last&&pct(last)===100?all[all.indexOf(last)+1]||last:last||all[0];
  const restart=current===last&&pct(last)>0&&pct(last)<100;
@@ -745,6 +745,31 @@ const expData=[
   step:'每天同一时间取样→稀释（浓度过高时）→滴入计数板→加盖玻片→显微镜计数→计算并作曲线。',
   res:'数量先近似 J 型增长，随后因资源与空间限制呈 S 型，最后可能下降。',
   trap:'取样前要摇匀；计数时压线细胞按「计上不计下、计左不计右」；计数板使用前要擦净。'}
+,
+ {book:'必修 2 · 遗传与进化',n:'实验 17',t:'低温诱导植物细胞染色体数目的变化',
+  why:'低温抑制纺锤体形成，使染色体不能移向两极，细胞内染色体数目加倍。',
+  mat:'洋葱（或蒜）根尖、卡诺氏液、体积分数95%酒精、解离液（15%盐酸+95%酒精）、改良苯酚品红染液、显微镜。',
+  step:'培养洋葱生根→4℃低温诱导36 h→剪取根尖0.5–1 cm→卡诺氏液固定→95%酒精冲洗→解离→漂洗→染色→制片→观察。',
+  res:'部分分生区细胞染色体数目加倍（如2n→4n），可观察到染色体数目变化。',
+  trap:'取根尖分生区；卡诺氏液固定后要用95%酒精冲洗；解离后需漂洗；显微镜下看不到纺锤体，只看染色体数目。'},
+ {book:'选必 2 · 生物与环境',n:'实验 18',t:'研究土壤中小动物类群的丰富度',
+  why:'土壤小动物身体微小、活动能力强，常用取样器取样法调查；丰富度指物种数目的多少。',
+  mat:'取样器、诱虫器（带灯）、体积分数70%酒精、镊子、放大镜、土壤样本。',
+  step:'确定样地→取样（五点取样或等距取样）→用诱虫器（利用趋暗、趋湿、避高温）或简易采集法收集→70%酒精保存→分类计数→统计丰富度。',
+  res:'不同样地、不同土层中小动物类群与数量不同，可统计物种数与相对数量。',
+  trap:'身体微小、活动能力强的用取样器取样；蚜虫、跳蝻等活动能力弱的用样方法；丰富度强调物种数目，不只是个体总数。'},
+ {book:'选必 3 · 生物技术与工程',n:'实验 19',t:'微生物的实验室培养',
+  why:'培养基提供碳源、氮源、水、无机盐等；纯化微生物常用平板划线法和稀释涂布平板法。',
+  mat:'牛肉膏蛋白胨培养基、培养皿、接种环、酒精灯、涂布器、恒温培养箱、高压蒸汽灭菌锅。',
+  step:'配制培养基→高压蒸汽灭菌（培养基、培养皿等）→倒平板→接种（平板划线或稀释涂布）→恒温培养→观察菌落。',
+  res:'平板划线末端或稀释涂布的适宜稀释度平板上可出现单个菌落；菌落特征可用于初步鉴定。',
+  trap:'接种环灼烧灭菌并冷却后再接种；倒平板在酒精灯火焰旁进行；稀释涂布要设重复；培养基灭菌后不宜立即倒平板。'},
+ {book:'选必 3 · 生物技术与工程',n:'实验 20',t:'DNA的粗提取与鉴定',
+  why:'DNA在NaCl溶液中的溶解度随浓度变化（约0.14 mol/L时最低）；DNA不溶于冷酒精；遇二苯胺沸水浴呈蓝色。',
+  mat:'洋葱（或菜花、猪肝）、研磨液、NaCl溶液、体积分数95%冷酒精、二苯胺试剂、沸水浴、纱布或离心机。',
+  step:'研磨材料→过滤或离心取上清→加冷酒精析出DNA→挑取絮状物→溶于2 mol/L NaCl溶液→加二苯胺沸水浴→观察颜色。',
+  res:'析出白色丝状或絮状DNA；二苯胺沸水浴后呈蓝色。',
+  trap:'用冷酒精析出DNA；二苯胺需沸水浴；粗提取物含蛋白质等杂质；NaCl浓度影响DNA溶解度。'}
 ];
 
 let quizBook=0,quizSec=0,quizAns={};
@@ -944,7 +969,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDe
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261213-12400";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261213-12500";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
