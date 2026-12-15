@@ -433,7 +433,7 @@ function compareView(){const q=(compareView.q||'').trim().toLowerCase();const se
 return shell('五册复习','易混对比',para('把高考选择题最常成对出现的概念放在同一张表里对照。每组给出判据——做题时先找判据，再下结论。')+
 '<div class="review-filters"><label>搜索 <input id="compare-search" class="search" type="search" placeholder="输入概念，如 光合、减数、主动运输" value="'+(compareView.q||'')+'"></label></div>'+
 '<div id="compare-list">'+(sets.length?sets.map((s,i)=>'<section class="compare-block"><h2>'+(i+1)+'. '+safe(s.t)+'</h2><p class="source">'+safe(s.n)+'</p><div class="tabular"><table><thead><tr>'+s.h.map(h=>'<th scope="col">'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+s.r.map(row=>'<tr>'+row.map(c=>'<td>'+safe(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>').join(''):'<p>没有匹配的对比组，换个关键词试试。</p>')+'</div>')}
-function reviewCards(){return '<div class="hub-grid">'+homeReview.map(([r,t,d,i],j)=>hubCard('review/'+r,t,d,i,'review-card review-'+j)).join('')+hubCard('compare','易混对比','光合/呼吸、有丝/减数、原核/真核等成对概念对照','loop','review-card review-4')+hubCard('calc','计算专项','净光合、能量传递、种群增长、细胞分裂数量变化','dot','review-card review-5')+hubCard('quiz','自测','把每节的易错点变成判断题和选择题，答完立刻看解析','check','review-card review-6')+hubCard('exp','实验专题','20 个必做实验：原理、材料、关键步骤、现象与结论、易错点','dot','review-card review-7')+hubCard('genetics-foundation/seg','遗传与分子基础速查','分离定律、自由组合、伴性遗传与 DNA 计算','search','review-card review-3')+'</div>'}
+function reviewCards(){return '<div class="hub-grid">'+homeReview.map(([r,t,d,i],j)=>hubCard('review/'+r,t,d,i,'review-card review-'+j)).join('')+hubCard('compare','易混对比','光合/呼吸、有丝/减数、原核/真核等成对概念对照','loop','review-card review-4')+hubCard('calc','计算专项','净光合、能量传递、种群增长、氨基酸与微生物计数等 9 类','dot','review-card review-5')+hubCard('quiz','自测','把每节的易错点变成判断题和选择题，答完立刻看解析','check','review-card review-6')+hubCard('exp','实验专题','20 个必做实验：原理、材料、关键步骤、现象与结论、易错点','dot','review-card review-7')+hubCard('genetics-foundation/seg','遗传与分子基础速查','分离定律、自由组合、伴性遗传与 DNA 计算','search','review-card review-3')+'</div>'}
 function home(){
  const last=idx.get(state.last), current=last&&pct(last)===100?all[all.indexOf(last)+1]||last:last||all[0];
  const restart=current===last&&pct(last)>0&&pct(last)<100;
@@ -865,7 +865,7 @@ function calcPage(){
      + '</article>';
  }).join('');
  return '<div class="page"><p class="eyebrow">复习 · 计算题</p><h1>计算专项</h1>'
-  + '<p>生物计算题的共同点：先写公式，再代数，最后检查单位。下面五类在高考中出现频率最高。</p>'
+  + '<p>生物计算题的共同点：先写公式，再代数，最后检查单位。下面九类在高考中出现频率最高。</p>'
   + blocks
   + '<article class="calc-block"><h2>遗传概率</h2><p>分离定律、自由组合、伴性遗传的概率计算，数量多且需要配图，单独放在一页。</p>'
   + '<p><a class="button" href="#genetics-ratios">打开「遗传比例」</a>　<a class="button" href="#genetics-foundation/dna">打开「DNA 计算」</a></p></article>'
@@ -905,13 +905,38 @@ const calcBlocks=[
   solution:'保留 K/2 = 500 尾，此时种群增长速率最大，恢复最快。',
   trap:'把「增长速率最大」和「增长率最大」混为一谈，后者在种群最小时最大。'},
  {h:'⑤ 细胞分裂中的数量变化',
-  formula:'染色体数看者丝点；DNA 数看染色单体；染色单体在着丝点分裂后为 0',
+  formula:'染色体数看着丝点；DNA 数看染色单体；染色单体在着丝点分裂后为 0',
   steps:['有丝分裂后期：着丝点分裂，染色体数加倍（4N），染色单体为 0，DNA 为 4N。',
          '减数第一次分裂结束：染色体数减半（N），DNA 为 2N（每条含两条单体）。',
          '减数第二次分裂后期：着丝点分裂，染色体数暂时回到 2N，染色单体为 0。'],
   example:'人体细胞（2N = 46）在减数第二次分裂后期，染色体数和 DNA 数各是多少？',
   solution:'染色体 46 条，DNA 46 个，染色单体 0。（此时着丝点已分裂。）',
   trap:'把减Ⅱ后期当成 23 条。着丝点分裂后染色体数临时加倍。'}
+,
+ {h:'⑥ 氨基酸与肽链计算',
+  formula:'肽键数 = 脱水数 = 氨基酸数 − 肽链数；蛋白质相对分子质量 = 氨基酸数×平均相对分子质量 − 18×脱水数；至少游离氨基（羧基）数 = 肽链数',
+  steps:['先数氨基酸数与肽链数，肽键数 = n − m。', '环状肽：肽键数 = 氨基酸数（首尾相连再脱一分子水）。', '至少游离氨基/羧基只算每条肽链一端各一个，R 基中的另计。'],
+  example:'某蛋白质由 2 条肽链、100 个氨基酸组成，求肽键数、脱去的水分子数，以及至少含有的游离氨基数。',
+  solution:'肽键数 = 100 − 2 = 98；脱水数 = 98；至少游离氨基数 = 肽链数 = 2。',
+  trap:'把肽键数算成 100；忽略“至少”二字——R 基中可能还有氨基。'},
+ {h:'⑦ 显微镜放大倍数与细胞数量',
+  formula:'放大倍数 = 目镜倍数 × 物镜倍数；一行细胞数 ∝ 1/放大倍数；充满视野的细胞数 ∝ 1/放大倍数²',
+  steps:['先算换镜头前后放大倍数的比值 k。', '视野中“一行”细胞数变为原来的 1/k。', '“充满视野”的细胞数变为原来的 1/k²。'],
+  example:'在 10×10 视野中，一行可看到 64 个细胞。换用 10×40 物镜后，一行看到多少个？若细胞充满视野，又能看到多少个？',
+  solution:'放大倍数由 100 倍变为 400 倍，k = 4。一行看到 64 ÷ 4 = 16 个；充满视野看到 64 ÷ 4² = 4 个。',
+  trap:'把“一行”和“充满视野”都除以同一个倍数；放大倍数不是面积倍数，面积按平方放大。'},
+ {h:'⑧ 一昼夜有机物积累（光合与呼吸）',
+  formula:'一昼夜有机物积累量 = 白天净光合速率×白天时长 − 夜间呼吸速率×夜间时长；一昼夜总光合 = 白天净光合×白天时长 + 白天呼吸×白天时长 + 夜间呼吸×夜间时长',
+  steps:['分清“净光合”“总光合”“呼吸”三个量。', '白天净光合已扣除了白天的呼吸。', '夜间无光，只消耗不积累。'],
+  example:'某植物白天净光合速率为 10 mg·h⁻¹，白天 12 h；夜间呼吸速率为 2 mg·h⁻¹，夜间 12 h。求一昼夜有机物积累量。',
+  solution:'白天积累 = 10×12 = 120 mg；夜间消耗 = 2×12 = 24 mg；一昼夜积累 = 120 − 24 = 96 mg。',
+  trap:'把白天净光合直接乘 24 h，忘记夜间只呼吸不进行光合。'},
+ {h:'⑨ 稀释涂布平板计数',
+  formula:'每 mL（或每 g）样品菌数 = 平均菌落数 ÷ 涂布体积(mL) × 稀释倍数',
+  steps:['选菌落数在 30–300 之间的平板计数，取平均值。', '看清涂布体积（常为 0.1 mL）与稀释倍数。', '结果按“个/mL”或“个/g”写，注意数量级。'],
+  example:'将样品稀释 10⁵ 倍，取 0.1 mL 涂布，三个平板菌落数分别为 30、32、34。求每 mL 样品中的菌数。',
+  solution:'平均菌落数 = (30+32+34)/3 = 32；每 mL 菌数 = 32 ÷ 0.1 × 10⁵ = 3.2×10⁷ 个/mL。',
+  trap:'忘记除以涂布体积 0.1 mL；把稀释倍数当成 10⁵ 与 10⁶ 之间的数；不选 30–300 的平板。'}
 ];
 
 function renderGuide(){
@@ -969,7 +994,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDe
  vis();
 })();
 </script>
-<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261213-12500";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+<script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261213-12600";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
