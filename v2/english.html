@@ -951,6 +951,7 @@ app.innerHTML='<h1>收藏夹</h1><p><button data-export-fav onclick="window.__ex
 }
 function highlightWords(){for(const p of app.querySelectorAll('[lang=en].en')){const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){if(node.parentElement.closest('.gloss,button'))continue;const frag=document.createDocumentFragment();let cursor=0;for(const m of node.textContent.matchAll(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)){frag.append(node.textContent.slice(cursor,m.index));const span=document.createElement('span');span.className='tap-word';span.dataset.word=m[0];span.textContent=m[0];frag.append(span);cursor=m.index+m[0].length}frag.append(node.textContent.slice(cursor));node.replaceWith(frag)}}}
 const addFavorite=(text,meaning='',kind='sentence',pos='')=>{if(text.trim()&&!data.favorites.some(x=>x.text===text&&(x.kind||(x.meaning?'word':'sentence'))===kind)){data.favorites.unshift({text,meaning,kind,pos});save()}};
+window.__enCollectText=function(text){try{var t=String(text||'').replace(/\s+/g,' ').trim();if(!t)return false;data.favorites=data.favorites||[];addFavorite(t);return true;}catch(e){return false;}};
 const dialog=document.createElement('dialog');
 document.body.append(dialog);
 const lookupGlosses=Object.fromEntries("actually|adv. 实际上；事实上\nagree|v. 同意；一致\nargue|v. 争论；主张；论证\narrive|v. 到达；达成（结论）\nassume|v. 假定；承担；呈现\nbad|adj. 坏的；严重的\nbatch|n. 一批；一组\nbecome|v. 成为；变得\nbe|v. 是；存在；作助动词构成进行时或被动语态\nbegin|v. 开始\nbelieve|v. 相信；认为\nbring|v. 带来；导致\nbuild|v. 建造；建立；增强\nbusy|adj. 忙碌的；繁忙的\nbuy|v. 买；相信（说法）\ncome|v. 来；达到；出现\ncampus|n. 校园\ncannot|情态动词否定式 不能；无法\ncareful|adj. 仔细的；谨慎的\ncarefully|adv. 仔细地；谨慎地\ncarefulness|n. 仔细；谨慎\ncatch|v. 抓住；赶上；听清；感染；被挂住\nchange|v. 改变；更换；n. 变化；零钱\nchoice|n. 选择；选项\nchoose|v. 选择；决定\nclassmate|n. 同班同学\nclose|v. 关闭；结束；adj. 近的；亲密的；adv. 靠近地\nclosely|adv. 仔细地；紧密地\ncoastal|adj. 沿海的\ncommunity|n. 社区；群体；群落\ncompare|v. 比较；把……比作\ncompatible|adj. 相容的；兼容的\ncomplaint|n. 抱怨；投诉\nconfidence|n. 信心；信任\nconstraint|n. 限制；约束\ncontinue|v. 继续；持续\ncontrast|n. 对比；差别；v. 形成对照；对比\ncooperation|n. 合作；协作\ncan|情态动词 能；可以；n. 罐头\ncouncil|n. 委员会；地方议会\ncurrent|adj. 当前的；n. 水流；电流；趋势\ndad|n. 爸爸\ndamage|n. 损害；v. 损坏\nday|n. 天；白天；时期\ndecide|v. 决定；判定\ndisagree|v. 不同意；意见不一\ndisplay|v. 展示；表现；n. 展示；显示\ndramatic|adj. 显著的；激动人心的；戏剧性的\ndraw|v. 画；拉；吸引；得出；提取；n. 平局\nefficient|adj. 高效的\nencourage|v. 鼓励；促进\nengine|n. 发动机；引擎\nentirely|adv. 完全地\nestablish|v. 建立；确立；证实\nestimate|v. 估计；估算；n. 估计\nexperience|n. 经验；经历；v. 经历；体验\nexperienced|adj. 有经验的\neye|n. 眼睛；眼光；v. 注视\nfeel|v. 感觉；觉得；摸起来\nfigure|n. 数字；人物；图形；身材；v. 认为；计算\nfinally|adv. 最后；终于\nfootbridge|n. 人行桥\nfootprint|n. 脚印；占用范围；影响\ngap|n. 缺口；差距；空白\ngive|v. 给；提供；产生\ngo|v. 去；运行；变得\ngood|adj. 好的；有益的；n. 好处\ngrow|v. 生长；增长；种植；变得\nhave|v. 有；经历；使；助动词 构成完成时\nhold|v. 握；保持；容纳；举办；认为\nhum|v. 哼唱；嗡嗡作响；n. 嗡嗡声\nidentify|v. 识别；确定；找出；认同\ninjure|v. 使受伤；损害\ninjured|adj. 受伤的\ninvite|v. 邀请；招致\nisolated|adj. 孤立的；偏远的；个别的\nissue|n. 问题；期号；v. 发布；发放\nitem|n. 项目；物品\nkeep|v. 保留；保持；继续；饲养\nkneel|v. 跪下\nknow|v. 知道；认识；了解\nlarge|adj. 大的；大量的\nlayout|n. 布局；版面\nleave|v. 离开；留下；使处于；n. 假期\nlead|v. 带领；导致；通向；n. 领先；线索；铅\nleo|专有名词 利奥（人名）\nlina|专有名词 丽娜（人名）\nlittle|adj. 小的；det. 很少的；adv. 几乎不\nlocation|n. 地点；位置；定位\nlong-term|adj. 长期的\nlose|v. 失去；输掉；迷失\nlunchtime|n. 午餐时间\nmake|v. 制造；使得；构成；赶上；n. 品牌\nmaintain|v. 保持；维护；坚称\nmanage|v. 管理；设法做到；应付\nmany|det./pron. 许多\nmean|v. 意思是；打算；意味着；adj. 吝啬的；n. 平均值\nmeasure|v. 测量；衡量；n. 措施；度量\nmeet|v. 遇见；开会；满足\nmia|专有名词 米娅（人名）\nminute|n. 分钟；会议记录；adj. 微小的\nmisleading|adj. 误导人的\nmoderate|adj. 适度的；温和的；v. 缓和；主持\nmoisture|n. 水分；湿气\nmuch|det./pron. 许多；adv. 很；非常\nmust|情态动词 必须；想必；n. 必不可少的事物\nnavigate|v. 导航；找到路线；应对复杂情形\nnecessarily|adv. 必然地；不可避免地\nnotice|v. 注意到；n. 通知；注意\nobservation|n. 观察；观察结果；评论\nparticipant|n. 参与者\nplace|n. 地点；位置；v. 放置；安排\nprioritize|v. 优先考虑；确定优先顺序\nprofessional|adj. 职业的；专业的；n. 专业人员\nprompt|v. 促使；提示；adj. 迅速的；n. 提示\nproportion|n. 比例；部分\nproposal|n. 提议；方案\npropose|v. 提出；打算；求婚\nquieten|v. 安静下来；使平静\nquietly|adv. 安静地；不声张地\nquietness|n. 安静；宁静\nrun|v. 跑；运转；经营；延伸；n. 奔跑；一段时期\nrarely|adv. 很少\nreader|n. 读者；读本\nrealize|v. 意识到；实现\nrefuse|v. 拒绝；n. 废弃物\nrelate|v. 有关；联系；讲述\nremove|v. 移走；去除；解除\nreopen|v. 重新开放；重新开始\nreplace|v. 替换；取代；放回\nrequire|v. 需要；要求\nresident|n. 居民；adj. 居住的\nresponse|n. 回应；反应\nrestore|v. 恢复；修复；归还\nretire|v. 退休；退下\nretired|adj. 退休的\nrevise|v. 修改；复习\nrise|v. 上升；起立；增加；n. 上涨\nriverside|n. 河边；adj. 河畔的\nroute|n. 路线；途径；v. 按路线发送\nrule|n. 规则；规律；v. 统治；裁定\nsafely|adv. 安全地\nsay|v. 说；表明；写着\nsample|n. 样本；样品；v. 抽样；品尝\nsee|v. 看见；理解；会见；目睹\nscrewdriver|n. 螺丝刀\nsend|v. 发送；派遣；使进入某种状态\nserve|v. 服务；供应；用作；对……有用\nset|v. 放置；设置；制定；n. 一组；一套\nshare|v. 分享；共同使用；n. 份额；股份\nshelf|n. 架子；搁板\nshift|n. 轮班；转变；v. 移动；改变\nsignificant|adj. 重要的；显著的；意味深长的\nslightly|adv. 略微地\nslippery|adj. 滑的；难以把握的\nsource|n. 来源；源头；v. 获取\nspeak|v. 说；演讲\nspend|v. 花费（金钱或时间）；度过\nstock|n. 储备；库存；股票；v. 储备\nstand|v. 站立；处于；忍受；n. 架子；立场\nstore|v. 储存；存放；n. 商店；储备\nsupply|v. 供给；n. 供应；储备\nsurvey|n. 调查；勘测；v. 调查；察看\ntake|v. 拿；携带；花费；接受；采取\ntemperature|n. 温度；体温\nthink|v. 想；认为；思考\nthreaten|v. 威胁；危及；可能发生\nthrow|v. 扔；投；使突然处于\ntiming|n. 时间安排；时机；计时\ntell|v. 告诉；辨别；讲述\ntear|v. 撕裂；n. 眼泪；裂口\ntown|n. 城镇；镇上居民\ntransition|n. 过渡；转变；v. 转变\ntree|n. 树；树状结构\ntry|v. 尝试；试用；审理；n. 尝试\nunfamiliar|adj. 不熟悉的\nunusually|adv. 不寻常地；格外地\nus|pron. 我们（宾格）\nuse|v. 使用；利用；n. 用途；使用\nvariation|n. 变化；差异；变体\nvehicle|n. 车辆；媒介\nvillage|n. 村庄\nvisible|adj. 看得见的；明显的\nworktable|n. 工作台\nwrite|v. 写；写信；创作\ning|词尾 表示现在分词或动名词的英语构词形式".split("\n").map(x=>x.split("|")));
@@ -1530,7 +1531,7 @@ try{
   }
   function show(){
     var t=selText();
-    if(!t||t.length>60){hide();return;}
+    if(!t||t.length>240){hide();return;}
     var s=window.getSelection();
     var r=s.getRangeAt(0).getBoundingClientRect();
     if(!r||(!r.width&&!r.height))return;
@@ -2437,13 +2438,15 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
     ];
     for(var i=0;i<c.length;i++){
       var el=document.querySelector(c[i]);
-      if(el&&!el.disabled&&el.offsetParent!==null)return el;
+      if(el&&!bar.contains(el)&&!el.disabled&&el.offsetParent!==null)return el;
     }
     // 兜底：文字含「收藏所选」的按钮
     var all=document.querySelectorAll('button');
     for(var j=0;j<all.length;j++){
-      var tx=(all[j].textContent||'').trim();
-      if(tx.indexOf('收藏所选')>=0||tx==='收藏')return all[j];
+      var el2=all[j];
+      if(bar.contains(el2)||el2.offsetParent===null)continue;
+      var tx=(el2.textContent||'').trim();
+      if(tx.indexOf('收藏所选')>=0||tx==='收藏')return el2;
     }
     return null;
   }
@@ -2452,6 +2455,19 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
     var t=e.target&&e.target.closest?e.target.closest('[data-sel="collect"]'):null;
     if(!t)return;
     e.preventDefault();e.stopPropagation();
+    var sel='';
+    try{ if(typeof lastSelection!=='undefined') sel=String(lastSelection||'').replace(/\s+/g,' ').trim(); }catch(err){}
+    try{ if(!sel&&window.getSelection) sel=String(window.getSelection()).replace(/\s+/g,' ').trim(); }catch(err2){}
+    if(typeof window.__enCollectText==='function'){
+      if(!sel){ if(btn){ btn.textContent='先选文字'; setTimeout(function(){ if(btn.textContent==='先选文字')btn.textContent='收藏'; },1200); } return; }
+      if(window.__enCollectText(sel)){
+        if(btn){ btn.textContent='已收藏'; setTimeout(function(){ if(btn.textContent==='已收藏')btn.textContent='收藏'; },1200); }
+        try{ bar.style.display='none'; }catch(err4){}
+        try{ window.getSelection().removeAllRanges(); }catch(err5){}
+        if(document.getElementById('favorite-text')){ try{ if(typeof render==='function') render(); }catch(err3){} }
+      }
+      return;
+    }
     var el=nativeCollect();
     if(el){ try{ el.click(); }catch(err){} }
     else { alert('这个软件没有单条收藏功能：划好的句子会出现在左下角「批注」里，可以随时回看。'); }
@@ -2461,7 +2477,7 @@ mark.ann-flash{outline:3px solid #ff9c3c;outline-offset:2px}
 
   // 没有原生收藏入口的 app，把按钮隐藏，不误导
   setTimeout(function(){
-    if(!nativeCollect())btn.style.display='none';
+    if(!nativeCollect() && typeof window.__enCollectText!=='function')btn.style.display='none';
   },800);
 })();
 </script>
@@ -2658,7 +2674,6 @@ try{
       return (a.textContent||'').length-(b.textContent||'').length;
     });
     for(i=0;i<kids.length;i++) box.appendChild(kids[i]);
-    box.style.display='flex';
     box.style.flexDirection='column';
     box.style.alignItems='stretch';
     box.style.gap='6px';
@@ -3413,7 +3428,7 @@ try{
 })();
 </script>
 
-<!-- BUILD: 20261213-26600 -->
+<!-- BUILD: 20261213-26700 -->
 <style id="qjStyle">
 #qjBtn{position:fixed;right:14px;bottom:18px;z-index:99999;width:48px;height:48px;border-radius:50%;
  border:1px solid rgba(128,128,128,.45);background:rgba(127,127,127,.16);color:inherit;font-size:20px;
