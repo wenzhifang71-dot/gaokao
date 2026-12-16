@@ -19,6 +19,10 @@
 </script><script>window.placeBar=window.placeBar||function(){};</script><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><style id="target-list-style">
 .targets{margin:18px 0 6px;padding:12px 14px;border:1px solid #d8c9b4;border-radius:12px;background:#fffdf8}
 .targets h3{margin:0 0 8px;font-size:15px;color:#7a4a1c}
+.targets-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.targets-head h3{margin:0}
+.tcn-btn{border:1px solid #d3c3ac;border-radius:999px;background:#fff;color:#7a4a1c;font:inherit;font-size:13px;padding:4px 12px;cursor:pointer;white-space:nowrap}
+.targets.cn-off .tchip i{display:none}
 .tgrid{display:flex;flex-wrap:wrap;gap:8px}
 .tchip{cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid #d3c3ac;border-radius:999px;padding:3px 6px 3px 10px;background:#fff;font-size:14px}
 .tchip.on{border-color:#bd7527;background:#ffe6a9}
@@ -27,7 +31,7 @@
 .tchip button{border:0;background:transparent;cursor:pointer;font-size:15px;line-height:1;padding:2px 4px;color:#bd7527}
 html[data-theme="dark"] button,[data-theme="dark"] select{background:#3a3128;color:#f3e9da;border-color:#8a7256}[data-theme="dark"] button.on,[data-theme="dark"] button.primary{background:#ffd9a8;color:#2c2620;border-color:#ffd9a8}[data-theme="dark"] .article-fav{background:#3a3128;color:#ffd9a8}
 [data-theme="dark"] .targets{background:#2c2620;border-color:#57483b}
-html[data-theme="dark"] .targets h3{color:#ffc37c}
+html[data-theme="dark"] .targets h3{color:#ffc37c} html[data-theme="dark"] .tcn-btn{background:#3a3128;border-color:#8a7256;color:#ffd9a8}
 html[data-theme="dark"] .tchip{background:#3a3128;border-color:#8a7256;color:#f3e9da}
 html[data-theme="dark"] .tchip.on{background:#503d23;border-color:#c99a5e}
 html[data-theme="dark"] .tchip i{color:#ccbcaa}
@@ -72,17 +76,35 @@ html[data-theme="dark"] .article-fav[aria-pressed="true"]{background:#503d23;bor
     }
     return Array.from(seen.values());
   };
+  function targetsCnOn(){
+    return !(data.settings && data.settings.targetCn === false);
+  }
   window.targetsHtml=function(l){
     const ts=window.__articleTargets(l);
     if(!ts.length) return '';
+    const cnOn=targetsCnOn();
     const chips=ts.map(function(t){
       const on=isFavWord(t.w);
       return '<span class="tchip'+(on?' on':'')+'"><b lang="en">'+esc(t.w)+'</b><i>'+esc(t.g)+'</i>'+
         '<button type="button" data-tfav="'+esc(t.w)+'" data-tmean="'+esc(t.g)+'" aria-label="收藏 '+esc(t.w)+'" aria-pressed="'+on+'">'+(on?'\u2605':'\u2606')+'</button></span>';
     }).join('');
-    return '<section class="targets"><h3>本篇目标词 · '+ts.length+' 个（点\u2606收藏，已收藏的在上方尖角标里）</h3><div class="tgrid">'+chips+'</div></section>';
+    return '<section class="targets'+(cnOn?'':' cn-off')+'"><div class="targets-head"><h3>本篇目标词 · '+ts.length+' 个（点\u2606收藏，已收藏的在上方尖角标里）</h3><button type="button" class="tcn-btn" data-target-cn aria-pressed="'+cnOn+'" title="显示或隐藏上面目标词的中文翻译">中文翻译：'+(cnOn?'开':'关')+'</button></div><div class="tgrid">'+chips+'</div></section>';
   };
   document.addEventListener('click',function(e){
+    const tg=e.target&&e.target.closest&&e.target.closest('[data-target-cn]');
+    if(tg){
+      e.preventDefault();e.stopPropagation();
+      const on=!targetsCnOn();
+      data.settings=data.settings||{};
+      data.settings.targetCn=on;
+      try{ save(); }catch(err){}
+      document.querySelectorAll('.targets').forEach(function(sec){ sec.classList.toggle('cn-off',!on); });
+      document.querySelectorAll('[data-target-cn]').forEach(function(b){
+        b.textContent='中文翻译：'+(on?'开':'关');
+        b.setAttribute('aria-pressed',String(on));
+      });
+      return;
+    }
     const hit=e.target&&e.target.closest&&e.target.closest('.tchip');
     if(!hit) return;
     const b=hit.querySelector('[data-tfav]');
@@ -3428,7 +3450,7 @@ try{
 })();
 </script>
 
-<!-- BUILD: 20261213-26800 -->
+<!-- BUILD: 20261213-26900 -->
 <style id="qjStyle">
 #qjBtn{position:fixed;right:14px;bottom:18px;z-index:99999;width:48px;height:48px;border-radius:50%;
  border:1px solid rgba(128,128,128,.45);background:rgba(127,127,127,.16);color:inherit;font-size:20px;
