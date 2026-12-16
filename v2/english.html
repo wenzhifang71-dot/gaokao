@@ -1310,8 +1310,8 @@ body.dark .tense-table thead th{background:rgba(255,255,255,.08)}
  function vis(){B.style.display=(cur&&cur!==HOME)?'block':'none';}
  function go(){var p=st.pop()||HOME;cur=p;vis();if(typeof ac==='function')ac.call(window,p);}
  B.onclick=go;
- document.addEventListener('touchstart',function(e){var t=e.touches&&e.touches[0]?e.touches[0]:e.target;var list=pops();for(var i=0;i<list.length;i++){var p=list[i];if(!vis(p))continue;if(p.contains(t)&&p!==t)continue;closeOne(p);}},true);
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();go();}});
+ // 已移除一段失效的 touchstart 监听：它引用了未定义的 pops()/closeOne()，导致每次触摸都抛 ReferenceError（对开关、点击都无任何作用）
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();go();}});
  vis();
 })();
 </script>
@@ -3263,11 +3263,20 @@ try{
       btn.style.cssText='position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:300px;z-index:2147483647;border:2px solid #fff;border-radius:16px;padding:12px 16px;font:700 16px/1.25 -apple-system,"PingFang SC",sans-serif;background:#0b6b52;color:#fff;box-shadow:0 8px 24px #0008;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none';
       label(); document.body.appendChild(btn);
       try{ var pos=JSON.parse(localStorage.getItem(BK)||'null'); if(pos&&pos.l){btn.style.left=pos.l;btn.style.top=pos.t;btn.style.bottom='auto';} }catch(e){}
-      var sx=0,sy=0,dx=0,dy=0;
+      var sx=0,sy=0,dx=0,dy=0,active=false,dragFlag=false,suppressClickUntil=0;
+      function cleanup(){
+        document.removeEventListener('pointermove',move);
+        document.removeEventListener('touchmove',move);
+        document.removeEventListener('pointerup',end,true);
+        document.removeEventListener('touchend',end,true);
+        document.removeEventListener('pointercancel',end,true);
+        document.removeEventListener('touchcancel',end,true);
+      }
       function start(e){
-        e.preventDefault&&e.preventDefault();
+        if(active) return;
         var p=(e.touches&&e.touches[0])?e.touches[0]:e;
-        sx=p.clientX; sy=p.clientY; drag=false;
+        active=true; dragFlag=false; drag=false;
+        sx=p.clientX; sy=p.clientY;
         var r=btn.getBoundingClientRect(); dx=p.clientX-r.left; dy=p.clientY-r.top;
         try{btn.setPointerCapture&&e.pointerId&&btn.setPointerCapture(e.pointerId);}catch(err){}
         document.addEventListener('pointermove',move,{passive:false});
@@ -3276,31 +3285,42 @@ try{
         document.addEventListener('touchend',end,true);
         document.addEventListener('pointercancel',end,true);
         document.addEventListener('touchcancel',end,true);
+        // 不在 touchstart/pointerdown 里 preventDefault：iPad 上那样做会阻止系统派发 click，
+        // 按钮就“点不动”；只有真正拖动（move 超过 8px）时才拦截。
       }
       function move(e){
+        if(!active) return;
         var q=(e.touches&&e.touches[0])?e.touches[0]:e;
-        if(Math.abs(q.clientX-sx)>8||Math.abs(q.clientY-sy)>8) drag=true;
-        if(drag){
+        if(Math.abs(q.clientX-sx)>8||Math.abs(q.clientY-sy)>8) dragFlag=true;
+        if(dragFlag){
+          drag=true;
           var L=Math.max(4,Math.min(window.innerWidth-110,q.clientX-dx));
           var T=Math.max(4,Math.min(window.innerHeight-44,q.clientY-dy));
           btn.style.left=L+'px'; btn.style.top=T+'px'; btn.style.right='auto'; btn.style.bottom='auto';
+          e.preventDefault&&e.preventDefault();
         }
-        e.preventDefault&&e.preventDefault();
       }
-      function end(){
-        document.removeEventListener('pointermove',move);
-        document.removeEventListener('touchmove',move);
-        document.removeEventListener('pointerup',end,true);
-        document.removeEventListener('touchend',end,true);
-        document.removeEventListener('pointercancel',end,true);
-        document.removeEventListener('touchcancel',end,true);
-        if(drag){ try{localStorage.setItem(BK,JSON.stringify({l:btn.style.left,t:btn.style.top}));}catch(e){} }
-        setTimeout(function(){drag=false;},120);
+      function end(e){
+        if(!active) return;
+        active=false; cleanup();
+        if(dragFlag){
+          drag=true;
+          try{localStorage.setItem(BK,JSON.stringify({l:btn.style.left,t:btn.style.top}));}catch(err){}
+          suppressClickUntil=Date.now()+600;
+          try{if(e&&e.cancelable)e.preventDefault();}catch(err){}
+          setTimeout(function(){drag=false;},350);
+          return;
+        }
+        // 轻点：直接在抬手时开关，不依赖 click（iPad Safari 上 click 可能被系统手势吞掉）
+        suppressClickUntil=Date.now()+600;
+        try{ if(typeof window.__enPosToggle==='function') window.__enPosToggle(); }catch(err){}
+        label();
+        try{if(e&&e.cancelable)e.preventDefault();}catch(err){}
       }
       btn.addEventListener('pointerdown',start,{passive:false});
       btn.addEventListener('touchstart',start,{passive:false});
       btn.addEventListener('click',function(e){
-        if(drag){ e.preventDefault&&e.preventDefault(); return; }
+        if(Date.now()<suppressClickUntil || drag || active){ e.preventDefault&&e.preventDefault(); return; }
         try{ if(typeof window.__enPosToggle==='function') window.__enPosToggle(); }catch(err){}
         label();
       });
@@ -3450,7 +3470,7 @@ try{
 })();
 </script>
 
-<!-- BUILD: 20261213-26900 -->
+<!-- BUILD: 20261213-27000 -->
 <style id="qjStyle">
 #qjBtn{position:fixed;right:14px;bottom:18px;z-index:99999;width:48px;height:48px;border-radius:50%;
  border:1px solid rgba(128,128,128,.45);background:rgba(127,127,127,.16);color:inherit;font-size:20px;
