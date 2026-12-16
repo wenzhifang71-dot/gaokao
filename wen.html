@@ -4745,7 +4745,7 @@ for (const category of new Set(fixedExpressions.map(item => item.category))) {
   group.append(list);
   byId('fixed-list').append(group);
 }
-const grammarTypes = ['判断句','被动句','宾语前置','状语后置','定语后置','省略句','反问句','排比','并列结构','疑问判断句','双重否定','条件复句','使动用法','名词作动词'];
+const grammarTypes = ['判断句','被动句','宾语前置','状语后置','定语后置','省略句','反问句','排比','并列结构','疑问判断句','双重否定','条件复句','使动用法','名词作动词','意动用法','名词作状语','主谓倒装'];
 // 范围为内嵌语料的起止行号，两端均包含。
 const grammar = [[[1,2,0,"者……也","老师是用来传授道理、教授学业、解答疑惑的人。"],
 [8,8,3,"乎，相当于“于”","（那个人）在我之前出生。"],
@@ -6167,7 +6167,11 @@ function buildTraining(entry) {
     const correct = grammarTypes[type];
     if (!correct) return null;
     return {prompt:'这是什么句式？', quote: originalText(lines.slice(start, end + 1)), correct,
-      choices:[correct, ...grammarTypes.filter(name => name !== correct).slice(0, 3)],
+      choices:(() => {
+        const others = grammarTypes.filter(name => name !== correct);
+        const offset = (entry.index + start * 3) % others.length;
+        return [correct, ...[0,1,2].map(k => others[(offset + k) % others.length])];
+      })(),
       explanation:'判定依据：' + marker + '。还原：' + restored};
   })).filter(Boolean);
   const vocab = vocabularyItems.map(item => safe(() => {
@@ -6888,7 +6892,7 @@ cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261213-219000";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
+</script><script>(function(){function f(){if(document.getElementById("__ver"))return;var d=document.createElement("div");d.id="__ver";var lm=document.lastModified||"";d.textContent="v "+(lm?new Date(lm).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"?");d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.55;pointer-events:none;z-index:99999;font-family:monospace";document.body.appendChild(d);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script><script>(function(){var B="20261213-220000";function go(t){try{if(/[?&]vchk=/.test(location.search))return;var u=location.pathname+"?vchk="+encodeURIComponent(t);location.replace(u);}catch(e){}}try{if(!navigator.onLine)return;fetch("version.txt?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){t=(t||"").trim();if(t&&t!==B)go(t);}).catch(function(){});}catch(e){}})();</script><style id="sel-tool-style">
 #selTool{position:fixed;z-index:2147483000;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(28,28,32,.95);box-shadow:0 6px 22px rgba(0,0,0,.38);-webkit-user-select:none;user-select:none}
 #selTool button{appearance:none;border:0;border-radius:8px;padding:9px 13px;font-size:15px;line-height:1;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-family:inherit}
 #selTool button:active{background:rgba(255,255,255,.3)}
